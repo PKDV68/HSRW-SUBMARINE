@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buoyancy &amp; Trim</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: mission-control software; black, quiet, precise; colour only where it means something
@@ -296,17 +295,15 @@ const SAMPLE=[
 ['Main steel cylinder','Air system',12,1.125,2.4,0,150,1300],['Secondary 3 L alu cylinder','Air system',4.3,1.14,0.7,-120,200,540],
 ['Regs, hoses, SPG','Air system',0.6,3.17,0,0,-150,600],['Pop-up buoy','Safety',0.68,0.1,0,0,-320,1600,'PVC foam core']];
 const SETK=['wt','sal','unc','rf','rl','yf','z0','z1','dia','yax','up','gmin','ntol','amax'];
-// ===== Shared storage (Supabase). Paste your project's URL and anon key here. =====
-const SB_URL='PASTE_SUPABASE_URL';
-const SB_KEY='PASTE_SUPABASE_ANON_KEY';
-const LK='trim-local-v1',NEG='#ff6a2b',POS='#6fd3ff',LN='#2a2a2a',POLL=4000;
+// Shared storage: Netlify function at /api/trim (netlify/functions/trim.mjs), keyed by team code.
+const API='/api/trim',LK='trim-local-v1',NEG='#ff6a2b',POS='#6fd3ff',LN='#2a2a2a',POLL=8000,IDLE_POLL=60000,IDLE_AFTER=180000;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f=(v,d=1)=>isFinite(v)?(Math.abs(v)<5*10**-(d+1)?0:v).toFixed(d).replace('-','−'):'–';
 const sg=(v,d=2)=>(v>5*10**-(d+1)?'+':'')+f(v,d);
 const mk=a=>({name:String(a[0]),cat:a[1],V:+a[2]||0,rho:+a[3]||0,air:+a[4]||0,x:+a[5]||0,y:+a[6]||0,z:+a[7]||0,mat:a[8]||'Custom'});
 let db={cur:null,fill:1,cfgs:{}},items=[],hist=[],sel=-1,drag=null;
-let sb=null,live=false,me={name:'',team:''},pending=null;const cid=Math.random().toString(36).slice(2),synced={},remoteAt={},timers={};
+let live=false,lastAct=Date.now(),me={name:'',team:''},pending=null;const cid=Math.random().toString(36).slice(2),synced={},remoteAt={},timers={};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const cname=()=>db.cfgs[db.cur]?db.cfgs[db.cur].name:'';
@@ -327,17 +324,19 @@ function loadCur(){const keep=sel,c=db.cfgs[db.cur];items=clone(c.items);putSet(
 function setSync(st,t){const el=$('sync');el.className='dot '+({ok:'ok',saving:'warn',error:'bad',local:''}[st]||'');
   el.textContent=t||({ok:'Live · synced',saving:'Saving…',error:'Sync error',local:'Local only'}[st]);el.title=t||''}
 function queueSave(id){if(!live)return;clearTimeout(timers[id]);setSync('saving');timers[id]=setTimeout(()=>push(id),700)}
+async function api(method,q,body){
+  const r=await fetch(API+(q||''),{method,cache:'no-store',headers:{'x-team-code':me.team,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||('HTTP '+r.status));e.status=r.status;throw e}return d}
 async function push(id){const c=db.cfgs[id];if(!c||!live)return;const k=ckey(c);
-  const row={id,workspace:me.team,name:c.name,data:{items:c.items,set:c.set,cid},updated_by:me.name,updated_at:c.at||new Date().toISOString()};
-  const {error}=await sb.from('trim_configs').upsert(row);
-  if(error){setSync('error','Sync error · '+error.message);return}
-  synced[id]=k;remoteAt[id]=+new Date(row.updated_at);delete timers[id];if(!Object.keys(timers).length)setSync('ok')}
-async function remove(id){if(!live)return;const {error}=await sb.from('trim_configs').delete().eq('id',id);if(error)setSync('error','Sync error · '+error.message);delete remoteAt[id];delete synced[id]}
+  try{const r=await api('PUT','',{id,name:c.name,data:{items:c.items,set:c.set,cid},updated_by:me.name});
+    synced[id]=k;remoteAt[id]=+new Date(r.updated_at);c.at=r.updated_at}
+  catch(e){setSync('error','Sync error · '+e.message);timers[id]=setTimeout(()=>push(id),8000);return}
+  delete timers[id];if(!Object.keys(timers).length)setSync('ok')}
+async function remove(id){if(!live)return;try{await api('DELETE','?id='+encodeURIComponent(id))}catch(e){setSync('error','Sync error · '+e.message)}delete remoteAt[id];delete synced[id]}
 const editing=()=>!!drag||!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rows,#tools,#analysis,#configs input'));
 async function pull(first){
   if(!live||(!first&&document.hidden))return;
-  const {data,error}=await sb.from('trim_configs').select('id,name,data,updated_by,updated_at').eq('workspace',me.team);
-  if(error){setSync('error','Sync error · '+error.message);return}
+  let data;try{data=await api('GET')}catch(e){if(first&&e.status===404){live=false;setSync('local','Local only · shared storage not deployed');return}setSync('error','Sync error · '+e.message);return}
   if(first&&!data.length){for(const id in db.cfgs)queueSave(id);setSync('saving','New team workspace · uploading');return}
   const seen={};let curChanged=false,other=false,who='';
   for(const r of data){seen[r.id]=1;const t=+new Date(r.updated_at);
@@ -354,11 +353,12 @@ async function pull(first){
   if(!Object.keys(timers).length)setSync('ok')}
 async function connect(){
   $('who').textContent=me.name?`Signed in as ${me.name}`:'Join team workspace';
-  if(!/^https:\/\//.test(SB_URL)||!window.supabase){setSync('local','Local only · not connected');return}
+  if(location.protocol==='file:'){setSync('local','Local only · open from the website to sync');return}
   if(!me.team||!me.name){showJoin();setSync('local','Not joined');return}
-  sb=window.supabase.createClient(SB_URL,SB_KEY,{global:{headers:{'x-team-code':me.team}}});
-  setSync('saving','Connecting…');live=true;await pull(true);
-  setInterval(()=>pull(false),POLL);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull(false)})}
+  setSync('saving','Connecting…');live=true;await pull(true);if(!live)return;
+  const loop=async()=>{await pull(false);setTimeout(loop,Date.now()-lastAct>IDLE_AFTER?IDLE_POLL:POLL)};setTimeout(loop,POLL);
+  for(const ev of['pointerdown','keydown','input'])document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastAct=Date.now();pull(false)}})}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),4200)}
 function showJoin(){$('jName').value=me.name||'';$('jTeam').value=me.team||'';$('join').hidden=false;$('jName').focus()}
 $('jForm').addEventListener('submit',e=>{e.preventDefault();const n=$('jName').value.trim(),t=$('jTeam').value.trim();
