@@ -245,9 +245,9 @@ footer.foot a{color:var(--cyan)}
 
  <div class="sec" id="t-body">
   <h2>Equalize every air space, or it gets squeezed</h2>
-  <p class="lead">Barotrauma = pressure (baro) damage (trauma). Tap a yellow dot on the diver.</p>
+  <p class="lead">Barotrauma = pressure (baro) damage (trauma). Tap a label or a number on the diver.</p>
   <div class="grid2">
-   <svg id="body" class="d" viewBox="0 0 300 330" role="img" aria-label="Diver with air spaces to tap"></svg>
+   <svg id="body" class="d" style="max-width:480px;margin:0 auto" viewBox="0 0 420 360" role="img" aria-label="Diver with air spaces to tap"></svg>
    <div><div class="info" id="binfo" aria-live="polite"></div>
     <h3 style="margin-top:16px">Equalizing rules</h3>
     <ul class="k"><li>Start early, before it hurts</li><li>Never by force: go up a little and retry</li><li>Cold? Don't dive. Never use earplugs</li><li>Mask: blow air out through your nose</li></ul>
@@ -369,6 +369,23 @@ footer.foot a{color:var(--cyan)}
     <div id="csteps" style="font-size:15px"></div>
    </div>
   </div>
+  <h3 style="margin-top:28px">Dive planner: build your own profile</h3>
+  <p class="lead">Pick a depth and bottom time. The planner draws the dive with the course's ascent rates and safety stop, and uses the tank and breathing settings above to show the air left when you surface.</p>
+  <div class="calc" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+   <div>
+    <label class="l" for="pd">Max depth: <span id="pdv"></span> m</label><input id="pd" type="range" min="5" max="30" step="1" value="18">
+    <label class="l" for="pt">Bottom time: <span id="ptv"></span> min</label><input id="pt" type="range" min="5" max="60" step="1" value="30">
+    <div class="read" style="margin-top:12px;color:#061a2e">
+     <div style="background:#e9f1fb"><b id="pTot">0</b><span style="color:#4a6076">total dive time</span></div>
+     <div style="background:#e9f1fb"><b id="pAsc">0</b><span style="color:#4a6076">ascent incl. stop</span></div>
+     <div style="background:#e9f1fb"><b id="pAir">0</b><span style="color:#4a6076">left at the surface</span></div>
+     <div style="background:#e9f1fb"><b id="pUse">0</b><span style="color:#4a6076">air breathed</span></div>
+    </div>
+    <p id="pWarn" style="font-weight:600;margin:12px 0 0"></p>
+   </div>
+   <div class="scroll"><svg id="psvg" viewBox="0 0 760 300" role="img" aria-label="Your planned dive profile" style="width:100%;min-width:480px;height:auto;display:block"></svg></div>
+  </div>
+  <p style="color:var(--soft);font-size:13px;margin-top:8px">Descent is assumed at about 10 m per minute. A planning aid for study only: on real dives follow your instructor, tables or dive computer.</p>
  </div>
 </section>
 
@@ -434,18 +451,26 @@ $('#depth').addEventListener('input',depth);depth();
 
 /* body map */
 const spots=[
- {id:'ear',x:168,y:70,n:'Ear',s:'Pain, then it stops suddenly, often with a loud bang (eardrum)',p:'Equalize early and often while descending'},
- {id:'sinus',x:146,y:52,n:'Sinuses',s:'Sharp pain in the sinus, often above the eyes',p:'Equalize; never dive with a cold'},
- {id:'mask',x:128,y:62,n:'Eyes / mask',s:'Red eyes after the dive (mask squeeze)',p:'Breathe out through your nose into the mask now and then'},
- {id:'lung',x:150,y:160,n:'Lungs',s:'Wheezing, up to paralysis. The most serious barotrauma',p:'NEVER HOLD YOUR BREATH. Causes: breath held on ascent (SCUBA), freediving too deep'},
- {id:'gut',x:150,y:225,n:'Stomach / intestines',s:'Flatulence, cramps',p:'No gassy food before diving'}];
-function drawBody(sel){let s=`<rect width="300" height="330" rx="14" fill="#1f8fb0"/>
- <ellipse cx="150" cy="70" rx="38" ry="44" fill="#f0c9a6"/><rect x="108" y="48" width="58" height="30" rx="10" fill="#0c2430" opacity=".85"/><rect x="113" y="53" width="48" height="20" rx="7" fill="#8fe0f0"/>
- <path d="M90 330V170q0-50 60-56q60 6 60 56V330z" fill="#0c2430"/><rect x="200" y="140" width="34" height="140" rx="16" fill="#9aa9b0"/>`;
- spots.forEach(o=>{const on=o.id===sel;s+=`<g class="hot" data-id="${o.id}" tabindex="0" role="button" aria-label="${o.n}"><circle cx="${o.x}" cy="${o.y}" r="${on?16:12}" fill="${on?'#ff6b4a':'#ffcc2e'}" stroke="#fff" stroke-width="3"/></g>`});
+ {id:'sinus',n:'1',x:242,y:58,lx:312,ly:52,t:'Sinuses',s:'Sharp pain in the sinus, often above the eyes',p:'Equalize; never dive with a cold'},
+ {id:'mask',n:'2',x:262,y:96,lx:312,ly:104,t:'Mask / eyes',s:'Red eyes after the dive (mask squeeze)',p:'Breathe out through your nose into the mask now and then'},
+ {id:'ear',n:'3',x:192,y:108,lx:18,ly:96,t:'Ears',s:'Pain, then it stops suddenly, often with a loud bang (eardrum)',p:'Equalize early and often while descending, never by force'},
+ {id:'lung',n:'4',x:212,y:228,lx:312,ly:212,t:'Lungs',s:'Wheezing, up to paralysis. The most serious barotrauma',p:'NEVER HOLD YOUR BREATH. Causes: breath held on ascent (SCUBA), freediving too deep'},
+ {id:'gut',n:'5',x:212,y:304,lx:312,ly:300,t:'Stomach / gut',s:'Flatulence, cramps',p:'No gassy food before diving'}];
+function drawBody(sel){let s=`<rect width="420" height="360" rx="16" fill="#d6eff6"/>
+ <rect x="112" y="176" width="40" height="150" rx="16" fill="#9aa9b0"/><rect x="120" y="166" width="24" height="16" rx="4" fill="#7d8d95"/>
+ <path d="M150 360V214q0-46 56-52q56 6 60 52V360z" fill="#0c3b52"/>
+ <path d="M196 150h30v18h-30z" fill="#e8bf9b"/>
+ <ellipse cx="212" cy="100" rx="56" ry="60" fill="#f0c9a6"/><path d="M266 104q12 6 2 16" fill="#f0c9a6" stroke="#d9a984" stroke-width="2"/>
+ <path d="M160 92Q212 72 264 86" stroke="#0c2430" stroke-width="6" fill="none"/>
+ <rect x="236" y="78" width="40" height="34" rx="9" fill="#0c2430"/><rect x="242" y="83" width="30" height="24" rx="6" fill="#8fe0f0"/>
+ <ellipse cx="192" cy="108" rx="9" ry="15" fill="#e8bf9b" stroke="#c99470" stroke-width="2"/>
+ <ellipse cx="200" cy="228" rx="34" ry="44" fill="#ffb3a4" opacity=".55"/><ellipse cx="208" cy="304" rx="30" ry="20" fill="#ffd9a8" opacity=".6"/>
+ <path d="M268 132q16 4 18 18" stroke="#0c2430" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+ spots.forEach(o=>{const on=o.id===sel,c=on?'#ff6b4a':'#ffcc2e',left=o.lx<100;
+  s+=`<g class="hot" data-id="${o.id}" tabindex="0" role="button" aria-label="${o.t}"><line x1="${o.x}" y1="${o.y}" x2="${left?o.lx+92:o.lx-6}" y2="${o.ly-4}" stroke="#0c3b52" stroke-opacity=".45"/><circle cx="${o.x}" cy="${o.y}" r="${on?14:11}" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${o.x}" y="${o.y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#061a2e" font-family="Inter">${o.n}</text><rect x="${o.lx-4}" y="${o.ly-20}" width="${left?100:104}" height="26" rx="13" fill="${on?'#ff6b4a':'#fff'}"/><text x="${o.lx+8}" y="${o.ly-2}" font-size="13" font-weight="600" fill="${on?'#fff':'#061a2e'}" font-family="Inter">${o.t}</text></g>`});
  $('#body').innerHTML=s;
  const o=spots.find(x=>x.id===sel);
- $('#binfo').innerHTML=o?`<h3>${o.n}</h3><p style="margin:8px 0"><b>Symptom:</b> ${o.s}</p><p style="margin:0"><b>Prevention:</b> ${o.p}</p>`:'<h3>Tap a yellow dot</h3><p>Ears, sinuses, mask, lungs and gut are the five air spaces.</p>';
+ $('#binfo').innerHTML=`<h3>${o.n}. ${o.t}</h3><p style="margin:8px 0"><b>Symptom:</b> ${o.s}</p><p style="margin:0"><b>Prevention:</b> ${o.p}</p>`;
  document.querySelectorAll('#body .hot').forEach(g=>{const f=()=>drawBody(g.dataset.id);g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})})}
 drawBody('lung');
 
@@ -460,6 +485,34 @@ function calc(){const t=+$('#ct').value,f=+$('#cf').value,r=+$('#cr').value,b=+$
  $('#cout').textContent=(Math.round(min*10)/10)+' min';$('#cbar').style.width=Math.min(100,min/150*100)+'%';
  $('#csteps').innerHTML=`<p style="margin:4px 0">Air supply: ${t} × ${f} = <b>${sup.toLocaleString('en')} bar·l</b></p><p style="margin:4px 0">Reserve: ${t} × ${r} = ${res.toLocaleString('en')} → usable <b>${use.toLocaleString('en')} bar·l</b></p><p style="margin:4px 0">At ${d} m (${p.toFixed(1)} bar): ${use.toLocaleString('en')} ÷ (${b} × ${p.toFixed(1)}) = <b>${(Math.round(min*10)/10)} min</b></p>`}
 ['ct','cf','cr','cb','cd'].forEach(id=>$('#'+id).addEventListener('input',calc));calc();
+/* dive planner */
+function plan(){const D=+$('#pd').value,BT=+$('#pt').value;$('#pdv').textContent=D;$('#ptv').textContent=BT;
+ const seg=[];let t=0,d=0;const go=(to,rate,lab)=>{const dt=Math.abs(d-to)/rate;seg.push({t0:t,t1:t+dt,d0:d,d1:to,lab});t+=dt;d=to};
+ const hold=(min,lab)=>{seg.push({t0:t,t1:t+min,d0:d,d1:d,lab});t+=min};
+ go(D,10,'down');hold(BT,'bottom');const as=t;
+ if(D>10)go(10,10,'a10');go(5,6,'a6');hold(3,'stop');go(0,6,'a6b');
+ const tank=+$('#ct').value,fill=+$('#cf').value,res=+$('#cr').value,br=+$('#cb').value;
+ let used=0;seg.forEach(g=>{const pm=1+((g.d0+g.d1)/2)/10;used+=br*pm*(g.t1-g.t0)});
+ const left=fill-used/tank;
+ $('#pTot').textContent=Math.round(t)+' min';$('#pAsc').textContent=(Math.round((t-as)*10)/10)+' min';
+ $('#pAir').textContent=Math.max(0,Math.round(left))+' bar';$('#pUse').textContent=Math.round(used).toLocaleString('en')+' l';
+ const w=$('#pWarn');
+ if(left<res){w.style.color='#d9472a';w.textContent=left<=0?'Out of air before the surface! Shorten the dive or go shallower.':'You surface below your '+res+' bar reserve. Shorten the bottom time.'}
+ else if(D>18){w.style.color='#b07800';w.textContent='Deeper than the usual 18 m Open Water limit.'}
+ else{w.style.color='#1d9a6c';w.textContent='Plan OK: you surface with '+Math.round(left)+' bar, above your '+res+' bar reserve.'}
+ const X=v=>60+v/t*660,mx=Math.max(D,20),Y=v=>46+v/mx*200;
+ let g=`<rect width="760" height="300" rx="14" fill="#eaf4fa"/><line x1="40" y1="46" x2="740" y2="46" stroke="#1e6fd9" stroke-width="2"/>`;
+ [5,10].concat(D>12?[D]:[]).forEach(v=>{g+=`<line x1="60" y1="${Y(v)}" x2="730" y2="${Y(v)}" stroke="#9db2c6" stroke-dasharray="4 4"/><text x="52" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#4a6076" font-family="Inter">${v} m</text>`});
+ g+=`<text x="52" y="50" text-anchor="end" font-size="12" fill="#4a6076" font-family="Inter">0 m</text>`;
+ seg.forEach(q=>{const c=q.lab==='a6'||q.lab==='a6b'?'#ff6b4a':q.lab==='stop'?'#e0a800':'#0c3b52';g+=`<line x1="${X(q.t0)}" y1="${Y(q.d0)}" x2="${X(q.t1)}" y2="${Y(q.d1)}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`});
+ const st=seg.find(q=>q.lab==='stop'),bt=seg.find(q=>q.lab==='bottom');
+ g+=`<text x="${(X(bt.t0)+X(bt.t1))/2}" y="${Y(D)-12}" text-anchor="middle" font-size="13" font-weight="600" fill="#061a2e" font-family="Inter">bottom time ${BT} min</text>`;
+ g+=`<text x="${Math.min(X(st.t0),640)}" y="${Y(5)-12}" text-anchor="end" font-size="13" font-weight="600" fill="#b07800" font-family="Inter">safety stop 5 m · 3 min</text>`;
+ g+=`<g font-family="Inter" font-size="12" fill="#4a6076"><text x="60" y="284">0 min</text><text x="720" y="284" text-anchor="end">${Math.round(t)} min</text></g>`;
+ g+=`<g font-family="Inter" font-size="12"><rect x="300" y="262" width="12" height="12" rx="3" fill="#0c3b52"/><text x="318" y="272" fill="#061a2e">≤10 m/min</text><rect x="400" y="262" width="12" height="12" rx="3" fill="#ff6b4a"/><text x="418" y="272" fill="#061a2e">6 m/min (last 10 m)</text></g>`;
+ $('#psvg').innerHTML=g}
+['pd','pt','ct','cf','cr','cb'].forEach(id=>$('#'+id).addEventListener('input',plan));plan();
+
 
 /* signals */
 const SIG=[
