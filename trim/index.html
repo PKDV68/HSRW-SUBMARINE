@@ -53,8 +53,8 @@ main{padding:0 clamp(18px,4vw,64px) 80px;max-width:1440px;width:100%}
 .kpi{padding:32px 28px 34px;border-right:1px solid var(--ln)}
 .kpi:first-child{padding-left:0}.kpi:last-child{border-right:0}
 .kpi .h{display:flex;justify-content:space-between;gap:8px}
-.kpi .v{font:300 clamp(36px,4vw,56px)/1.05 "IBM Plex Sans",sans-serif;margin:22px 0 14px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.kpi .v small{font-size:.42em;color:var(--dim);margin-left:4px}
+.kpi{min-width:0;overflow:hidden}.kpi .v{font:300 clamp(34px,3.4vw,52px)/1.05 "IBM Plex Sans",sans-serif;margin:22px 0 14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:.42em;color:var(--dim);margin-left:4px}.kpi .v small.br{display:block;margin:8px 0 0;font-size:.32em}
 .kpi .s{font:400 11.5px/1.8 "IBM Plex Mono",monospace;color:var(--dim)}
 section{padding:64px 0 0}
 .sh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-bottom:16px;margin-bottom:28px;border-bottom:1px solid var(--ln)}
@@ -159,7 +159,7 @@ footer{margin-top:72px;padding-top:22px;border-top:1px solid var(--ln);display:f
     <a href="#overview"><i></i>Overview</a><a href="#schedule"><i></i>Schedule</a><a href="#analysis"><i></i>Trim &amp; drift</a><a href="#tools"><i></i>Tools</a><a href="#configs"><i></i>Configurations</a><a href="#method"><i></i>Method</a>
   </nav>
   <div class="side-sec"><div class="lab"><span>Configurations</span><button id="saveAs2" style="min-height:26px;padding:0 8px" aria-label="Save as new configuration">+ New</button></div><div class="cfgs" id="cfgList"></div></div>
-  <div class="side-sec" style="padding-top:8px"><button id="whoBtn" style="width:100%;justify-content:space-between;display:flex;align-items:center;text-transform:none;letter-spacing:.02em;font-size:12px"><span id="who">Not joined</span><span>Change</span></button></div>
+  <div class="side-sec" style="padding-top:8px"><button id="whoBtn" style="width:100%;justify-content:space-between;display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:.02em;font-size:12px"><span id="who" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left">Not joined</span><span style="flex:none;color:var(--dim)">Change</span></button></div>
   <div class="air"><div class="row"><span class="lab">Air in tanks</span><output id="fillo" class="n">100%</output></div><input type="range" id="fill" min="0" max="100" step="5" value="100" aria-label="Air remaining in tanks, percent"><div class="row" style="margin:4px 0 0"><span class="lab" style="font-size:10px">Empty</span><span class="lab" style="font-size:10px">Full</span></div></div>
 </aside>
 
@@ -431,8 +431,8 @@ function update(){
   const K4=[
     [S.neutral,'Net buoyancy',`${sg(r.net)}<small>kg</small>`,`full ${sg(rF.net)} · empty ${sg(rE.net)}<br>±${f(r.band,1)} kg at ±${f(p.unc*100,0)}% ρ`,S.neutral==='ok'?'Neutral':r.net<0?'Sinks':'Floats'],
     [S.stab,'CB above CG',`${f(r.dh,0)}<small>mm</small>`,`target ≥ ${p.gmin} mm<br>righting ${f(r.rm,2)} N·m/°`],
-    [S.att,'Attitude',isFinite(r.pitch)?`${f(Math.abs(r.pitch),1)}°<small>${f(Math.abs(r.roll),1)}° roll</small>`:'—',isFinite(r.pitch)?`pitch ${nd(r.pitch)}<br>untrimmed equilibrium`:'CB below CG<br>no equilibrium'],
-    [S.d7,'CG offset',`${f(S.gc,0)}<small>mm</small>`,`from hull centre · D7 ≤ 650<br>${S.inHull?'inside hull':'outside hull'}`]];
+    [S.att,'Attitude',isFinite(r.pitch)?`${f(Math.abs(r.pitch),1)}°<small>pitch</small><small class="br">${f(Math.abs(r.roll),1)}° roll</small>`:'—',isFinite(r.pitch)?`pitch ${nd(r.pitch)}<br>untrimmed equilibrium`:'CB below CG<br>no equilibrium'],
+    [S.d7,'CG offset',`${f(S.gc,0)}<small>mm</small>`,`D7 limit 650 mm<br>${S.inHull?'inside hull':'outside hull'}`]];
   $('kpis').innerHTML=K4.map(([s,l,v,t,c])=>`<div class="kpi"><div class="h"><span class="lab">${l}</span><span class="dot ${s}">${c||lab[s]}</span></div><div class="v">${v}</div><div class="s">${t}</div></div>`).join('');
   const fails=K4.filter(k=>k[0]==='bad').length,checks=K4.filter(k=>k[0]==='warn').length;
   $('state').innerHTML=`<span class="dot ${fails?'bad':checks?'warn':'ok'}">${fails?fails+' failing':checks?checks+' to check':'All clear'}</span><span class="dot">Air ${Math.round(p.fill*100)}%</span><span class="dot">Water ${p.rw.toFixed(4)} kg/L</span>`;
