@@ -433,19 +433,24 @@ document.querySelectorAll('[data-j]').forEach(a=>a.addEventListener('click',e=>{
 
 /* depth gauge */
 const ds=$('#dsvg');
-function depth(){const d=+$('#depth').value,p=1+d/10,v=1/p,r=46*Math.sqrt(v);
+function depth(){const d=+$('#depth').value,p=1+d/10,v=1/p,r=40*Math.sqrt(v);
  $('#dval').textContent=d;$('#rp').textContent=p.toFixed(1)+' bar';$('#rv').textContent=Math.round(v*100)+'%';$('#rn').textContent=(0.78*p).toFixed(2);$('#ra').textContent=Math.round(20*p)+' l';
- const cols=[['#e43b3b',10],['#ff9a2e',20],['#ffd93b',30],['#2f6bff',60]];
- const y=60+d*5;
- let s=`<rect x="0" y="0" width="420" height="300" fill="none"/>`;
- s+=`<line x1="30" y1="60" x2="30" y2="260" stroke="#bfe3ec" stroke-width="2"/>`;
- for(let m=0;m<=40;m+=10)s+=`<line x1="24" y1="${60+m*5}" x2="36" y2="${60+m*5}" stroke="#bfe3ec" stroke-width="2"/><text x="42" y="${64+m*5}" fill="#eaf8fb" font-size="12" font-family="Inter">${m} m</text>`;
- s+=`<text x="0" y="40" fill="#eaf8fb" font-size="12" font-family="Inter">surface</text>`;
- s+=`<circle cx="160" cy="${y}" r="${r}" fill="#ffcc2e" fill-opacity=".85" stroke="#fff" stroke-width="2"/><path d="M160 ${y+r}l-6 10h12z" fill="#ffcc2e"/><text x="160" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#0c2430" font-family="Inter">${Math.round(v*100)}%</text>`;
- s+=`<text x="290" y="44" fill="#eaf8fb" font-size="12" font-family="Inter">colours left</text>`;
- cols.forEach(([c,lim],i)=>{const alive=Math.max(0,1-d/lim);s+=`<rect x="290" y="${60+i*42}" width="110" height="30" rx="8" fill="${c}" opacity="${(0.12+alive*0.88).toFixed(2)}"/>`});
+ const Y=m=>40+m*6.2,y=Y(d);
+ let s=`<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc3e0"/><stop offset=".5" stop-color="#0f6b8f"/><stop offset="1" stop-color="#03202e"/></linearGradient></defs>
+ <rect width="420" height="300" rx="12" fill="url(#wg)"/><rect width="420" height="40" fill="#bfeaf5" rx="12"/><rect y="28" width="420" height="12" fill="#bfeaf5"/>
+ <path d="M0 40q15-6 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
+ <circle cx="390" cy="18" r="10" fill="#ffd93b"/>`;
+ for(let m=0;m<=40;m+=10)s+=`<line x1="10" y1="${Y(m)}" x2="22" y2="${Y(m)}" stroke="#eaf8fb" stroke-width="2"/><text x="26" y="${Y(m)+(m?4:16)}" fill="#eaf8fb" font-size="11" font-family="Inter">${m} m</text>`;
+ s+=`<line x1="60" y1="${Y(18)}" x2="290" y2="${Y(18)}" stroke="#ffcc2e" stroke-dasharray="5 5" opacity=".7"/><text x="286" y="${Y(18)-5}" text-anchor="end" fill="#ffe48a" font-size="11" font-family="Inter">18 m OWD limit</text>`;
+ const dx=150;
+ for(let i=1;i<6;i++){const by=y-14-i*((y-44)/6);if(by>44)s+=`<circle cx="${dx-34+(i%2)*6}" cy="${by}" r="${2+i*0.6}" fill="none" stroke="#fff" stroke-opacity=".7"/>`}
+ s+=`<g transform="translate(${dx},${y})"><rect x="-28" y="-20" width="50" height="11" rx="5" fill="#9aa9b0"/><ellipse cx="0" cy="0" rx="42" ry="11" fill="#061a2e"/><circle cx="-46" cy="-3" r="10" fill="#061a2e"/><rect x="-55" y="-7" width="10" height="6" rx="2" fill="#8fe0f0"/><path d="M40 -2l30 -10l4 12z" fill="#ffcc2e"/><path d="M-20 6l14 14" stroke="#061a2e" stroke-width="6" stroke-linecap="round"/></g>`;
+ s+=`<line x1="${dx-4}" y1="${y+18}" x2="${dx+60}" y2="${y-r+6}" stroke="#fff" stroke-width="1.5"/><circle cx="${dx+70}" cy="${y-r-2}" r="${r}" fill="#ffcc2e" fill-opacity=".9" stroke="#fff" stroke-width="2"/><text x="${dx+70}" y="${y-r+3}" text-anchor="middle" font-size="12" font-weight="700" fill="#061a2e" font-family="Inter">${Math.round(v*100)}%</text>`;
+ const cols=[['#e43b3b','red',10],['#ff9a2e','orange',20],['#ffd93b','yellow',30],['#2f6bff','blue',60]];
+ s+=`<rect x="306" y="${70}" width="104" height="${4*44+22}" rx="10" fill="#000" fill-opacity=".25"/><text x="318" y="90" fill="#eaf8fb" font-size="12" font-weight="600" font-family="Inter">colours left</text>`;
+ cols.forEach(([c,n,lim],i)=>{const alive=Math.max(0,1-d/lim),cy=118+i*44;s+=`<circle cx="332" cy="${cy}" r="14" fill="${c}" opacity="${(0.1+alive*0.9).toFixed(2)}" stroke="#fff" stroke-opacity=".5"/><text x="354" y="${cy+4}" fill="#eaf8fb" font-size="12" font-family="Inter">${alive>0?n:'gone'}</text>`});
  ds.innerHTML=s;
- let tip=d===0?'At the surface: 1 bar of air pressure.':d<=10?'The first 10 m double the pressure. This is where volume changes most.':d<=18?'Typical Open Water limit is 18 m.':'Beyond Open Water range. Red is long gone, yellow fading.';
+ let tip=d===0?'At the surface: 1 bar of air pressure.':d<=10?'The first 10 m double the pressure. Equalize early: this is where volume changes most.':d<=18?'Open Water range. Red is gone, the balloon is a third of its size or less.':'Beyond the usual 18 m Open Water limit.';
  $('#dtip').textContent=tip}
 $('#depth').addEventListener('input',depth);depth();
 
@@ -533,7 +538,8 @@ const SIG=[
  {id:'sok',n:'OK at the surface',m:'Hand on top of the head (or both arms forming a big O).',h:'✋',x:80,y:16},
  {id:'help',n:'Help at the surface',m:'Waving an arm from side to side.',h:'✋',x:124,y:20,a:'wave',t:'Emergency: come to me now.'}];
 function sigSvg(o,size){let s=`<svg viewBox="0 0 160 140" role="img" aria-label="${esc(o.n)}"${size?` width="${size}"`:''}>`;
- s+=`<path d="M40 140V112q0-26 40-30q40 4 40 30V140z" fill="#0c2430"/><circle cx="80" cy="56" r="22" fill="#f0c9a6"/><rect x="60" y="42" width="40" height="18" rx="7" fill="#0c2430"/><rect x="64" y="45" width="32" height="12" rx="5" fill="#8fe0f0"/><circle cx="80" cy="72" r="5" fill="#ffcc2e"/>`;
+ s+=`<path d="M40 140V112q0-26 40-30q40 4 40 30V140z" fill="#0c2430"/><circle cx="80" cy="56" r="22" fill="#f0c9a6"/><rect x="60" y="42" width="40" height="18" rx="7" fill="#0c2430"/><rect x="64" y="45" width="32" height="12" rx="5" fill="#8fe0f0"/><circle cx="80" cy="72" r="5" fill="#ffcc2e"/><path d="M80 77v8" stroke="#0c2430" stroke-width="4"/><circle cx="58" cy="30" r="3" fill="none" stroke="#fff" stroke-opacity=".7"/><circle cx="54" cy="18" r="4" fill="none" stroke="#fff" stroke-opacity=".7"/>`;
+ if(o.h&&o.a!=='cross'){const hx=o.x,hy=o.y+10,sx=hx<80?54:106,sy=96,ex=hx<80?Math.min(sx,hx)-22:Math.max(sx,hx)+22,ey=Math.max(sy,hy)+16;s+=`<path d="M${sx} ${sy}Q${ex} ${ey} ${hx} ${hy}" fill="none" stroke="#0c2430" stroke-width="13" stroke-linecap="round"/>`}
  if(o.a==='cross')s+=`<path d="M46 98L114 124M114 98L46 124" stroke="#f0c9a6" stroke-width="12" stroke-linecap="round"/>`;
  if(o.h)s+=`<text x="${o.x}" y="${o.y}" font-size="34" text-anchor="middle" dominant-baseline="middle">${o.h}</text>`;
  const A='stroke="#ffcc2e" stroke-width="3" fill="none" stroke-linecap="round"';
