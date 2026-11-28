@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buoyancy &amp; Trim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mission-control software; black, quiet, precise; colour only where it means something
+   IDEA: a flight-ops console for the sub: sidebar of configurations, telemetry strip, GA drawing, schedule, solver
+   PICTURE: hairline side + plan elevations on black, numbered hollow markers, white CG symbol, cyan CB crosshair
+   COLOUR and TYPE: #000 ground, #0b0b0b panels, #1e1e1e hairlines; orange = sinks, cyan = floats; IBM Plex Sans light numerals and body, IBM Plex Mono labels (user asked for this look)
+   LAYOUT: fixed left sidebar (nav, configurations, air level), main column of hairline-ruled sections */
+:root{color-scheme:dark;--bg:#000;--p:#0a0a0a;--p2:#111;--ln:#1e1e1e;--ln2:#2a2a2a;--ink:#e8e8e8;--dim:#8a8a8a;--faint:#555;
+--neg:#ff6a2b;--pos:#6fd3ff;--ok:#3ccf8a;--warn:#f2b43c;--bad:#ff5a3c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-feature-settings:"tnum"}
+.mono,.lab{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:500}
+.n{font-family:"IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+aside{align-self:start;border-right:1px solid var(--ln);background:var(--p);position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:12px;padding:20px 20px 18px;border-bottom:1px solid var(--ln)}
+.logo b{font:500 15px "IBM Plex Sans",sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.logo span{display:block;font:400 10px "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+nav{padding:16px 12px;border-bottom:1px solid var(--ln);display:grid;gap:4px}
+nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:3px;color:var(--dim);text-decoration:none;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;min-height:42px}
+nav a:hover{color:var(--ink);background:var(--p2)}
+nav a i{width:5px;height:5px;border:1px solid currentColor;transform:rotate(45deg);flex:none}
+.side-sec{padding:22px 12px 12px}
+.side-sec .lab{padding:0 10px 8px;display:flex;justify-content:space-between;align-items:center}
+.cfgs{display:grid;gap:4px}
+.cfgs button{all:unset;box-sizing:border-box;display:block;padding:12px 14px;border-radius:3px;cursor:pointer;border-left:2px solid transparent}
+.cfgs button:hover{background:var(--p2)}
+.cfgs button.on{background:#161616;border-left-color:var(--ink)}
+.cfgs button b{display:block;font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfgs button span{font:400 11px "IBM Plex Mono",monospace;color:var(--dim)}
+.cfgs button:focus-visible{outline:1px solid var(--ink)}
+.air{margin-top:auto;padding:22px 22px 26px;border-top:1px solid var(--ln)}
+.air .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.air output{font:300 26px "IBM Plex Sans",sans-serif}
+input[type=range]{width:100%;accent-color:#fff;min-height:28px;padding:0;border:0;background:none}
+main{padding:0 clamp(18px,4vw,64px) 80px;max-width:1440px;width:100%}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:44px 0 32px;border-bottom:1px solid var(--ln)}
+.top h1{margin:10px 0 0;font:300 clamp(28px,3.4vw,40px)/1.05 "IBM Plex Sans",sans-serif;letter-spacing:.01em}
+.state{display:flex;gap:24px;flex-wrap:wrap}
+.dot{display:inline-flex;align-items:center;gap:8px;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--faint));box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--faint)) 18%,transparent)}
+.ok{--c:var(--ok)}.warn{--c:var(--warn)}.bad{--c:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--ln)}
+.kpi{padding:32px 28px 34px;border-right:1px solid var(--ln)}
+.kpi:first-child{padding-left:0}.kpi:last-child{border-right:0}
+.kpi .h{display:flex;justify-content:space-between;gap:8px}
+.kpi .v{font:300 clamp(36px,4vw,56px)/1.05 "IBM Plex Sans",sans-serif;margin:22px 0 14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:.42em;color:var(--dim);margin-left:4px}
+.kpi .s{font:400 11.5px/1.8 "IBM Plex Mono",monospace;color:var(--dim)}
+section{padding:64px 0 0}
+.sh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-bottom:16px;margin-bottom:28px;border-bottom:1px solid var(--ln)}
+.sh h2{margin:0;font:500 13px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.sh p{margin:0;color:var(--dim);font-size:13px}
+.grid-ga{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0;border:1px solid var(--ln)}
+.ga{padding:28px 32px;border-right:1px solid var(--ln)}
+.rp{display:grid;align-content:start}
+.rp>div{padding:28px 28px;border-bottom:1px solid var(--ln)}.rp>div:last-child{border-bottom:0}
+.fig{position:relative;min-height:330px;margin-top:10px}.fig.t{min-height:260px}.fig.z{min-height:270px}.fig.c{min-height:190px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#side g[data-i],#top g[data-i]{touch-action:none;cursor:grab}
+.legend{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;padding-top:18px;border-top:1px solid var(--ln)}
+.legend span{display:inline-flex;align-items:center;gap:8px;font:400 11px "IBM Plex Mono",monospace;color:var(--dim)}
+.legend i{width:9px;height:9px;border-radius:50%;border:1.5px solid}
+.kv{width:100%;border-collapse:collapse}
+.kv td,.kv th{padding:12px 0;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kv tr:last-child td{border-bottom:0}
+.kv th{font:500 10px "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.kv td:first-child,.kv th:first-child{text-align:left;color:var(--dim)}
+button,.btn{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;min-height:44px;padding:0 18px;border-radius:2px;border:1px solid var(--ln2);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:#555;background:var(--p2)}
+button.pri{background:#f2f2f2;border-color:#f2f2f2;color:#000}button.pri:hover{background:#fff}
+button:disabled{opacity:.35;cursor:default;background:transparent}
+:focus-visible{outline:1px solid #fff;outline-offset:2px}
+input,select,textarea{font:14px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--p);border:1px solid var(--ln2);border-radius:2px;padding:9px 12px;min-height:44px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:#777;outline:0}
+select option{background:#111}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{font:400 11px "IBM Plex Mono",monospace;color:var(--ok)}
+.scroll{overflow-x:auto}
+.sch{border-collapse:collapse;width:100%}
+.sch th{font:500 10px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:left;padding:12px 7px;border-bottom:1px solid var(--ln2);white-space:nowrap}
+.sch th.r{text-align:right}
+.sch td{border-bottom:1px solid var(--ln);padding:0}
+.sch td input,.sch td select{border:1px solid transparent;background:transparent;min-height:48px;padding:6px 7px;font-size:14.5px}
+.sch td input:hover,.sch td select:hover{border-color:var(--ln2)}
+.sch td input:focus,.sch td select:focus{background:#0d0d0d;border-color:#777}
+.sch td input[type=number]{text-align:right;min-width:58px}
+.sch td input.nm{min-width:180px}.sch td select{min-width:110px}.sch td select.mt{min-width:135px}
+.sch td.c{padding:0 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sch td.id{padding:0 8px;color:var(--faint);font:400 11px "IBM Plex Mono",monospace;text-align:center;width:36px}
+.sch tr.it.on td{background:#141414}.sch tr.it.on td.id{color:#fff;box-shadow:inset 2px 0 #fff}
+.sch tr.grp td{padding:30px 10px 10px;border-bottom:1px solid var(--ln2)}
+.sch tr.grp td span{font:500 10px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.sch tr.grp td b{font:500 10px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-right:12px}
+.sch tr.tot td{padding:20px 14px;border-top:1px solid #444;border-bottom:0;font-weight:600}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.del{min-height:30px;padding:0 9px;border-color:transparent;color:var(--faint);font-size:14px;letter-spacing:0}
+.del:hover{color:var(--bad);background:none;border-color:transparent}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ln)}
+.cols>div{padding:30px 30px 34px;border-right:1px solid var(--ln)}.cols>div:last-child{border-right:0}
+.cols h3{margin:0 0 8px;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.cols .d{color:var(--dim);font-size:14px;margin:0 0 26px;max-width:46ch}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:20px 16px}
+.fields label{display:block;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.fields label input,.fields label select{margin-top:8px;text-transform:none;letter-spacing:0}
+.res{list-style:none;padding:0;margin:28px 0 0}
+.res li{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--ln);font-size:13.5px;color:var(--dim)}
+.res li b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res li.big{color:var(--ink);padding-bottom:18px;align-items:baseline}.res li.big b{font:300 38px/1 "IBM Plex Sans",sans-serif}
+.wtxt{font:400 11.5px/1.8 "IBM Plex Mono",monospace;color:var(--warn);margin:16px 0 0}
+.note{font:400 11.5px/1.8 "IBM Plex Mono",monospace;color:var(--faint);margin:20px 0 0;max-width:110ch}
+.mini{font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:24px 0 4px}
+.brk{display:grid;gap:18px}
+.brk .r{display:grid;grid-template-columns:100px 1fr 1fr 64px;align-items:center;font-size:14px}
+.brk .r>span:first-child{color:var(--dim)}
+.brk .r>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.brk .tr{height:8px;position:relative}
+.brk .b{position:absolute;top:0;height:100%}
+.brk .l .b{right:0;background:var(--neg)}.brk .rr .b{left:0;background:var(--pos)}
+.brk .l{box-shadow:1px 0 0 #444}
+.cmp{border-collapse:collapse;width:100%}
+.cmp th{font:500 10px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:right;padding:12px 14px;border-bottom:1px solid var(--ln2);white-space:nowrap}
+.cmp td{padding:18px 14px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp th:first-child,.cmp td:first-child{text-align:left;white-space:normal;padding-left:0}
+.cmp tr.cur td{color:#fff}.cmp tr.cur td:first-child::before{content:"";display:inline-block;width:6px;height:6px;background:#fff;margin-right:10px;vertical-align:1px}
+.cmp tbody tr{cursor:pointer}.cmp tbody tr:hover td{background:var(--p)}
+.vres{font:300 44px/1 "IBM Plex Sans",sans-serif;margin:28px 0 24px}
+details summary{cursor:pointer;list-style:none;min-height:40px;display:flex;align-items:center;justify-content:space-between}
+details summary::after{content:"+";font:300 22px "IBM Plex Sans",sans-serif;color:var(--dim)}details[open] summary::after{content:"−"}
+.method{font-size:14.5px;line-height:1.75;color:#bdbdbd;columns:2 360px;column-gap:56px;padding-top:24px}
+.method p{margin:0 0 18px;break-inside:avoid}
+code{font:12px "IBM Plex Mono",monospace;color:#fff;background:#141414;padding:1px 5px;border-radius:2px;overflow-wrap:anywhere}
+textarea{min-height:96px;font:12px "IBM Plex Mono",monospace}
+footer{margin-top:72px;padding-top:22px;border-top:1px solid var(--ln);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:20px;z-index:20}.modal[hidden]{display:none}
+.mbox{background:var(--p);border:1px solid var(--ln2);padding:36px;width:min(100%,460px)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#f2f2f2;color:#000;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.04em;padding:12px 18px;border-radius:2px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1180px){.cols{grid-template-columns:minmax(0,1fr)}.cols>div{border-right:0;border-bottom:1px solid var(--ln)}.cols>div:last-child{border-bottom:0}}
+@media(max-width:1050px){.grid-ga{grid-template-columns:minmax(0,1fr)}.ga{border-right:0;border-bottom:1px solid var(--ln)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.kpi:nth-child(3){padding-left:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--ln)}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--ln)}nav{display:flex;overflow-x:auto}nav a{flex:none}.cfgs{max-height:180px;overflow:auto}.air{margin-top:0}}
+@media(max-width:520px){section{padding-top:44px}.ga,.rp>div,.cols>div{padding:20px 18px}.kpis{grid-template-columns:minmax(0,1fr)}.kpi{padding:24px 0;border-right:0;border-bottom:1px solid var(--ln)}.fig{min-height:190px}.fig.t{min-height:160px}.brk .r{grid-template-columns:78px 1fr 1fr 50px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><path d="M1.5 10c0-4.5 4.5-7 12-7h9l9.5 7-9.5 7h-9c-7.5 0-12-2.5-12-7z" fill="none" stroke="#fff" stroke-width="1.2"/><line x1="1.5" y1="10" x2="32" y2="10" stroke="#fff" stroke-width=".6" stroke-dasharray="2 2"/><circle cx="13" cy="10" r="2.2" fill="#ff6a2b"/></svg><div><b>Trim</b><span>HSRW Submarine</span></div></div>
+  <nav aria-label="Sections">
+    <a href="#overview"><i></i>Overview</a><a href="#schedule"><i></i>Schedule</a><a href="#analysis"><i></i>Trim &amp; drift</a><a href="#tools"><i></i>Tools</a><a href="#configs"><i></i>Configurations</a><a href="#method"><i></i>Method</a>
+  </nav>
+  <div class="side-sec"><div class="lab"><span>Configurations</span><button id="saveAs2" style="min-height:26px;padding:0 8px" aria-label="Save as new configuration">+ New</button></div><div class="cfgs" id="cfgList"></div></div>
+  <div class="side-sec" style="padding-top:8px"><button id="whoBtn" style="width:100%;justify-content:space-between;display:flex;align-items:center;text-transform:none;letter-spacing:.02em;font-size:12px"><span id="who">Not joined</span><span>Change</span></button></div>
+  <div class="air"><div class="row"><span class="lab">Air in tanks</span><output id="fillo" class="n">100%</output></div><input type="range" id="fill" min="0" max="100" step="5" value="100" aria-label="Air remaining in tanks, percent"><div class="row" style="margin:4px 0 0"><span class="lab" style="font-size:10px">Empty</span><span class="lab" style="font-size:10px">Full</span></div></div>
+</aside>
+
+<main>
+  <div class="top" id="overview">
+    <div><div class="lab">Submarine / STT 2027 / Buoyancy &amp; trim</div><h1 id="title"></h1><div class="lab" id="edited" style="margin-top:10px;text-transform:none;letter-spacing:.04em"></div></div>
+    <div class="state"><span class="dot" id="sync">Local only</span><span class="state" id="state"></span></div>
+  </div>
+  <div class="kpis" id="kpis" aria-live="polite"></div>
+
+  <section>
+    <div class="sh"><h2>General arrangement</h2><p>Drag a marker to move it · units mm</p></div>
+    <div class="grid-ga">
+      <div class="ga">
+        <div class="lab">Side elevation</div><div class="fig"><svg id="side" role="img" aria-label="Side view of hull with item positions"></svg></div>
+        <div class="lab" style="margin-top:6px">Plan view</div><div class="fig t"><svg id="top" role="img" aria-label="Top view of hull with item positions"></svg></div>
+        <div class="legend"><span><i style="border-color:var(--neg)"></i>Net negative</span><span><i style="border-color:var(--pos)"></i>Net positive</span><span><i style="border-color:#fff;background:#fff"></i>CG</span><span><i style="border-color:var(--pos);border-radius:0;transform:rotate(45deg);width:7px;height:7px"></i>CB</span><span>Size ∝ mass</span></div>
+      </div>
+      <div class="rp">
+        <div><div class="sh" style="margin-bottom:6px;padding-bottom:10px"><h2>Hydrostatics</h2><span class="lab" id="hsState" style="font-size:10px"></span></div><table class="kv" id="hs"></table></div>
+        <div><div class="lab">CB relative to CG · magnified</div><div class="fig z"><svg id="zoom" role="img" aria-label="Magnified CB position relative to CG"></svg></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="schedule">
+    <div class="sh"><h2>Weight schedule</h2><div class="tools"><span class="msg" id="msg" role="status"></span><button class="pri" id="add">+ Add item</button><button id="undo">Undo</button><button id="copy">Copy for Excel</button><button id="sum">Copy summary</button></div></div>
+    <div class="scroll"><table class="sch">
+      <thead><tr><th>#</th><th>Item</th><th>Subsystem</th><th>Material</th><th class="r">Vol L</th><th class="r">Dens kg/L</th><th class="r">Mass kg</th><th class="r">Air kg</th><th class="r">x</th><th class="r">y</th><th class="r">z</th><th class="r">Net kg</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="note" id="srcnote"></p>
+  </section>
+
+  <section id="analysis">
+    <div class="sh"><h2>Trim &amp; drift</h2><p>All at the current air level</p></div>
+    <div class="cols">
+      <div>
+        <h3>Trim solver</h3><p class="d">Gives the float or lead needed for neutral, placed so the CB lines up with the CG.</p>
+        <div class="fields">
+          <label>Float kg/L<input type="number" step="0.01" id="rf" value="0.10"></label>
+          <label>Lead kg/L<input type="number" step="0.1" id="rl" value="11.3"></label>
+          <label>Mount y mm<input type="number" step="10" id="yf" value="-300"></label>
+        </div>
+        <ul class="res" id="trim"></ul>
+        <p class="wtxt" id="trimwarn"></p>
+        <button class="pri" id="apply" style="margin-top:14px">Add to schedule</button>
+      </div>
+      <div>
+        <h3>Drift with air use</h3><p class="d">Full on the left, empty on the right.</p>
+        <div class="mini">Net buoyancy · kg</div><div class="fig c"><svg id="dNet" role="img" aria-label="Net buoyancy against air remaining"></svg></div>
+        <div class="mini">Pitch · ° (+ nose down)</div><div class="fig c"><svg id="dPitch" role="img" aria-label="Pitch against air remaining"></svg></div>
+      </div>
+      <div>
+        <h3>Net by subsystem</h3><p class="d">Sinking left, floating right, kg.</p>
+        <div class="brk" id="brk"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="sh"><h2>Tools &amp; settings</h2></div>
+    <div class="cols">
+      <div>
+        <h3>Volume helper</h3><p class="d">Solid volume from a part's dimensions.</p>
+        <div class="fields"><label>Shape<select id="shape"><option value="cyl">Solid cylinder</option><option value="tube">Tube</option><option value="box">Box</option><option value="sphere">Sphere</option><option value="shell">Shell, area × thickness</option></select></label></div>
+        <div class="fields" id="dims" style="margin-top:12px"></div>
+        <div class="vres n" id="vres"></div>
+        <div class="tools"><button id="vSet">Set selected</button><button id="vAdd">Add as item</button></div>
+      </div>
+      <div>
+        <h3>Water, hull &amp; criteria</h3><p class="d" id="rwtxt"></p>
+        <div class="fields">
+          <label>Water °C<input type="number" step="0.5" id="wt" value="15"></label>
+          <label>Salinity g/kg<input type="number" step="1" id="sal" value="0"></label>
+          <label>Density ±%<input type="number" step="1" id="unc" value="5"></label>
+          <label>Nose z mm<input type="number" step="10" id="z0" value="-700"></label>
+          <label>Tail z mm<input type="number" step="10" id="z1" value="2600"></label>
+          <label>Max Ø mm<input type="number" step="10" id="dia" value="700"></label>
+          <label>Hull axis y mm<input type="number" step="10" id="yax" value="0"></label>
+          <label>Up direction<select id="up"><option value="-1">−y up (CAD)</option><option value="1">+y up</option></select></label>
+          <label>Min CB–CG mm<input type="number" step="1" id="gmin" value="20"></label>
+          <label>Neutral ± kg<input type="number" step="0.05" id="ntol" value="0.2"></label>
+          <label>Max trim °<input type="number" step="0.5" id="amax" value="2"></label>
+        </div>
+      </div>
+      <div>
+        <h3>Import / export</h3><p class="d">Paste Excel rows in the order Item, Subsystem, Vol L, ρ kg/L, x, y, z, Air kg, or paste a copied configuration.</p>
+        <textarea id="paste" placeholder="Hull shell	Hull	30	0.9	0	0	950	0"></textarea>
+        <div class="tools" style="margin-top:10px"><button id="pAdd">Append</button><button id="pRep">Replace</button><button id="exp">Copy config</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="configs">
+    <div class="sh"><h2>Configurations</h2>
+      <div class="tools"><input id="cfgName" style="width:230px" aria-label="Configuration name"><button id="saveAs">Save as new</button><button id="delCfg">Delete</button><button id="reset">Load sample</button></div></div>
+    <div class="scroll"><table class="cmp" id="cmp"></table></div>
+    <p class="note">Configurations are compared with the current water and hull settings and saved in this browser only. Use Copy config to share one.</p>
+  </section>
+
+  <section id="method">
+    <details><summary><span class="sh" style="border:0;margin:0;padding:0"><h2>Method &amp; assumptions</h2></span></summary>
+    <div class="method">
+      <p>The sub is free-flooding, so buoyancy comes only from solid material and sealed air: <code>B = ρw · ΣV</code>. Mass is <code>m = V·ρ + air · fill</code>, and net buoyancy is <code>B − Σm</code> in kg, positive meaning it floats.</p>
+      <p>Water density comes from the standard fresh-water equation for temperature, plus about 0.78 kg/m³ per g/kg of salinity. Haslar (about 15 °C, fresh) gives 0.9991 kg/L.</p>
+      <p>The CG is <code>Σ(m·p)/Σm</code> and the CB is <code>Σ(V·p)/ΣV</code>. Submerged, the sub rotates until the CB is directly above the CG, so the pitch is <code>atan(Δz/Δh)</code> and the roll is <code>atan(Δx/Δh)</code>, with Δh the height of the CB above the CG.</p>
+      <p>The righting moment is <code>W · Δh · sin θ</code>. A larger Δh makes the sub stiffer and less sensitive to the pilot moving or the air running down.</p>
+      <p>The trim item goes where the buoyancy and weight moments cancel: <code>p = (ρw·Σ(V·p) − Σ(m·p)) / net</code>, solved separately for z and x.</p>
+      <p>The uncertainty band is the worst case, with every density off by ±u in the same direction: <code>±u · Σ(V·ρ)</code>. The pilot is taken as neutral. Confirm everything in a pool trim test.</p>
+    </div></details>
+  </section>
+  <footer><span class="lab" style="font-size:10px">HSRW Submarine Team · eISR STT 2027 · Haslar</span><span class="lab" style="font-size:10px" id="foot"></span></footer>
+</main>
+</div>
+<div id="join" class="modal" hidden><form id="jForm" class="mbox" autocomplete="off">
+  <div class="lab">HSRW Submarine · Trim</div><h2 style="font:300 30px/1.1 'IBM Plex Sans',sans-serif;margin:10px 0 8px">Join the team workspace</h2>
+  <p style="color:var(--dim);margin:0 0 24px">Everyone who enters the same team code sees and edits the same configurations. Ask Pablo for the code.</p>
+  <div class="fields" style="grid-template-columns:minmax(0,1fr)"><label>Your name<input id="jName" maxlength="40" placeholder="e.g. Pablo K"></label><label>Team code<input id="jTeam" type="password" maxlength="80" placeholder="At least 8 characters"></label></div>
+  <p id="jErr" class="wtxt"></p>
+  <div class="tools" style="margin-top:22px"><button class="pri" type="submit">Join</button><button type="button" id="jCancel">Work offline</button></div>
+</form></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const CATS=['Hull','Pilot','Propulsion','Control','Air system','Safety','Structure','Trim','Other'];
+const MAT={'GFRP laminate':1.85,'CFRP laminate':1.55,'Epoxy resin':1.15,'Cork core':0.20,'PVC foam core':0.10,'Syntactic foam':0.45,'Marine plywood':0.60,'Polycarbonate':1.20,'Acrylic (PMMA)':1.19,'POM (Delrin)':1.41,'Nylon PA6':1.14,'HDPE':0.95,'PVC':1.40,'Aluminium':2.70,'Steel':7.85,'Stainless steel':8.00,'Brass':8.50,'Lead':11.34};
+const SAMPLE=[
+['Hull shell (GFRP/cork)','Hull',30,0.9,0,0,0,950],['Nose, 3 mm polycarbonate','Hull',2,1.2,0,0,0,-500,'Polycarbonate'],['Hatch','Hull',3,1.05,0,0,-300,700],
+['Pilot + wetsuit (neutral)','Pilot',60,0.999,0,0,-60,850],['Seabike drive','Propulsion',3,1.317,0,0,150,1500],
+['Fins','Control',2,1.3,0,0,0,2450],['Steering gearbox','Control',0.5,2.4,0,0,0,2250],['Joystick','Control',0.4,2.75,0,0,0,400],
+['Main steel cylinder','Air system',12,1.125,2.4,0,150,1300],['Secondary 3 L alu cylinder','Air system',4.3,1.14,0.7,-120,200,540],
+['Regs, hoses, SPG','Air system',0.6,3.17,0,0,-150,600],['Pop-up buoy','Safety',0.68,0.1,0,0,-320,1600,'PVC foam core']];
+const SETK=['wt','sal','unc','rf','rl','yf','z0','z1','dia','yax','up','gmin','ntol','amax'];
+// ===== Shared storage (Supabase). Paste your project's URL and anon key here. =====
+const SB_URL='PASTE_SUPABASE_URL';
+const SB_KEY='PASTE_SUPABASE_ANON_KEY';
+const LK='trim-local-v1',NEG='#ff6a2b',POS='#6fd3ff',LN='#2a2a2a',POLL=4000;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(v,d=1)=>isFinite(v)?(Math.abs(v)<5*10**-(d+1)?0:v).toFixed(d).replace('-','−'):'–';
+const sg=(v,d=2)=>(v>5*10**-(d+1)?'+':'')+f(v,d);
+const mk=a=>({name:String(a[0]),cat:a[1],V:+a[2]||0,rho:+a[3]||0,air:+a[4]||0,x:+a[5]||0,y:+a[6]||0,z:+a[7]||0,mat:a[8]||'Custom'});
+let db={cur:null,fill:1,cfgs:{}},items=[],hist=[],sel=-1,drag=null;
+let sb=null,live=false,me={name:'',team:''},pending=null;const cid=Math.random().toString(36).slice(2),synced={},remoteAt={},timers={};
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const cname=()=>db.cfgs[db.cur]?db.cfgs[db.cur].name:'';
+const ckey=c=>JSON.stringify([c.name,c.items,c.set]);
+const ago=t=>{if(!t)return'';const s=(Date.now()-new Date(t))/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'};
+const getSet=()=>Object.fromEntries(SETK.map(k=>[k,$(k).value]));
+function putSet(s){if(s)for(const k of SETK)if(s[k]!=null)$(k).value=s[k]}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({db,me}))}catch(e){}}
+function persist(){const c=db.cfgs[db.cur];if(!c)return;c.items=items;c.set=getSet();
+  if(ckey(c)!==synced[db.cur]){c.by=me.name||c.by;c.at=new Date().toISOString();queueSave(db.cur)}saveLocal()}
+function boot(){try{const s=JSON.parse(localStorage.getItem(LK));if(s){if(s.db&&s.db.cfgs)db=s.db;if(s.me)me=s.me}}catch(e){}
+  if(!Object.keys(db.cfgs).length){const id=uid();db.cfgs[id]={name:'v1 baseline (sample)',items:SAMPLE.map(mk),set:null};db.cur=id}
+  if(!db.cfgs[db.cur])db.cur=Object.keys(db.cfgs)[0];
+  $('fill').value=Math.round((db.fill??1)*100);openCfg(db.cur);connect()}
+function openCfg(id){db.cur=id;const c=db.cfgs[id];items=clone(c.items);items.forEach(i=>{if(!i.mat)i.mat='Custom'});putSet(c.set);hist=[];sel=-1;pending=null;$('cfgName').value=c.name;renderRows();update()}
+function loadCur(){const keep=sel,c=db.cfgs[db.cur];items=clone(c.items);putSet(c.set);sel=keep<items.length?keep:-1;$('cfgName').value=c.name;renderRows();update()}
+// ---- sync ----
+function setSync(st,t){const el=$('sync');el.className='dot '+({ok:'ok',saving:'warn',error:'bad',local:''}[st]||'');
+  el.textContent=t||({ok:'Live · synced',saving:'Saving…',error:'Sync error',local:'Local only'}[st]);el.title=t||''}
+function queueSave(id){if(!live)return;clearTimeout(timers[id]);setSync('saving');timers[id]=setTimeout(()=>push(id),700)}
+async function push(id){const c=db.cfgs[id];if(!c||!live)return;const k=ckey(c);
+  const row={id,workspace:me.team,name:c.name,data:{items:c.items,set:c.set,cid},updated_by:me.name,updated_at:c.at||new Date().toISOString()};
+  const {error}=await sb.from('trim_configs').upsert(row);
+  if(error){setSync('error','Sync error · '+error.message);return}
+  synced[id]=k;remoteAt[id]=+new Date(row.updated_at);delete timers[id];if(!Object.keys(timers).length)setSync('ok')}
+async function remove(id){if(!live)return;const {error}=await sb.from('trim_configs').delete().eq('id',id);if(error)setSync('error','Sync error · '+error.message);delete remoteAt[id];delete synced[id]}
+const editing=()=>!!drag||!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rows,#tools,#analysis,#configs input'));
+async function pull(first){
+  if(!live||(!first&&document.hidden))return;
+  const {data,error}=await sb.from('trim_configs').select('id,name,data,updated_by,updated_at').eq('workspace',me.team);
+  if(error){setSync('error','Sync error · '+error.message);return}
+  if(first&&!data.length){for(const id in db.cfgs)queueSave(id);setSync('saving','New team workspace · uploading');return}
+  const seen={};let curChanged=false,other=false,who='';
+  for(const r of data){seen[r.id]=1;const t=+new Date(r.updated_at);
+    if(remoteAt[r.id]===t)continue;remoteAt[r.id]=t;
+    const c={name:r.name,items:(r.data&&r.data.items)||[],set:(r.data&&r.data.set)||null,by:r.updated_by,at:r.updated_at},k=ckey(c);
+    if(synced[r.id]===k&&db.cfgs[r.id])continue;
+    if(timers[r.id])continue; // our own unsent edit wins locally until it is pushed
+    db.cfgs[r.id]=c;synced[r.id]=k;
+    if(r.id===db.cur){curChanged=true;who=r.updated_by}else other=true}
+  if(first){for(const id in db.cfgs)if(!seen[id])delete db.cfgs[id];if(!db.cfgs[db.cur])db.cur=Object.keys(db.cfgs)[0];openCfg(db.cur);setSync('ok');return}
+  for(const id in db.cfgs)if(!seen[id]&&remoteAt[id]){delete db.cfgs[id];delete remoteAt[id];if(id===db.cur){const n=Object.keys(db.cfgs)[0];if(n)openCfg(n);toast('This configuration was deleted by a teammate');return}other=true}
+  if(curChanged){if(editing()){pending=db.cur;toast(`${who||'A teammate'} changed this configuration · applying when you finish editing`)}else{loadCur();toast(`Updated by ${who||'a teammate'}`)}}
+  else if(other){cfgList();compare()}
+  if(!Object.keys(timers).length)setSync('ok')}
+async function connect(){
+  $('who').textContent=me.name?`Signed in as ${me.name}`:'Join team workspace';
+  if(!/^https:\/\//.test(SB_URL)||!window.supabase){setSync('local','Local only · not connected');return}
+  if(!me.team||!me.name){showJoin();setSync('local','Not joined');return}
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{global:{headers:{'x-team-code':me.team}}});
+  setSync('saving','Connecting…');live=true;await pull(true);
+  setInterval(()=>pull(false),POLL);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull(false)})}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),4200)}
+function showJoin(){$('jName').value=me.name||'';$('jTeam').value=me.team||'';$('join').hidden=false;$('jName').focus()}
+$('jForm').addEventListener('submit',e=>{e.preventDefault();const n=$('jName').value.trim(),t=$('jTeam').value.trim();
+  if(!n){$('jErr').textContent='Enter your name.';return}if(t.length<8){$('jErr').textContent='The team code needs at least 8 characters.';return}
+  const changed=t!==me.team;me={name:n,team:t};saveLocal();$('join').hidden=true;if(changed)location.reload();else connect()});
+$('jCancel').onclick=()=>{$('join').hidden=true};
+$('whoBtn').onclick=showJoin;
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!editing()){pending=null;loadCur();toast('Applied a teammate’s changes')}},50));
+function snap(){hist.push(JSON.stringify(items));if(hist.length>60)hist.shift()}
+function waterRho(T,S){return (1000*(1-(T+288.9414)/(508929.2*(T+68.12963))*(T-3.9863)**2)+0.78*S)/1000}
+const P=()=>({rw:waterRho(+$('wt').value,+$('sal').value),up:+$('up').value,fill:db.fill,z0:+$('z0').value,z1:+$('z1').value,D:+$('dia').value,yax:+$('yax').value,rf:+$('rf').value,rl:+$('rl').value,yf:+$('yf').value,gmin:+$('gmin').value,ntol:+$('ntol').value,amax:+$('amax').value,unc:+$('unc').value/100});
+const mass=(it,fill)=>it.V*it.rho+fill*it.air;
+const uyF=p=>y=>p.up===-1?-y:y;
+
+function calc(fill,arr){
+  arr=arr||items;const p=P();if(fill!=null)p.fill=fill;let M=0,V=0,Ms=0;const m={x:0,y:0,z:0},v={x:0,y:0,z:0};
+  for(const it of arr){const w=mass(it,p.fill);M+=w;Ms+=it.V*it.rho;V+=it.V;for(const a of'xyz'){m[a]+=w*it[a];v[a]+=it.V*it[a]}}
+  const G={},C={};for(const a of'xyz'){G[a]=M?m[a]/M:0;C[a]=V?v[a]/V:0}
+  const B=V*p.rw,net=B-M,dh=-p.up*(G.y-C.y),dir=p.z1>=p.z0?1:-1,dz=(C.z-G.z)*dir,dx=C.x-G.x;
+  const Pm={x:p.rw*v.x-m.x,z:p.rw*v.z-m.z};
+  const pitch=dh>0?Math.atan(dz/dh)*180/Math.PI:NaN,roll=dh>0?Math.atan(dx/dh)*180/Math.PI:NaN;
+  return {p,M,V,B,net,G,C,dh,dz,dx,Pm,pitch,roll,rm:B*9.81*dh/1000*Math.sin(Math.PI/180),band:Ms*p.unc};
+}
+function solve(r){
+  const p=r.p;if(Math.abs(r.net)<0.005)return null;const t={};
+  if(r.net<0){t.kind='Float';t.rho=p.rf;t.V=-r.net/(p.rw-p.rf)}else{t.kind='Lead';t.rho=p.rl;t.V=r.net/(p.rl-p.rw)}
+  t.m=t.V*t.rho;t.z=r.Pm.z/r.net;t.x=r.Pm.x/r.net;t.y=p.yf;
+  const M2=r.M+t.m,V2=r.V+t.V,gy=(r.G.y*r.M+t.m*t.y)/M2,cy=(r.C.y*r.V+t.V*t.y)/V2;
+  t.dh=-p.up*(gy-cy);t.rm=M2*9.81*t.dh/1000*Math.sin(Math.PI/180);return t;
+}
+function status(r){const p=r.p,zc=(p.z0+p.z1)/2,gc=Math.hypot(r.G.x,r.G.y-p.yax,r.G.z-zc);
+  const inHull=Math.min(p.z0,p.z1)<=r.G.z&&r.G.z<=Math.max(p.z0,p.z1)&&Math.hypot(r.G.x,r.G.y-p.yax)<=p.D/2;
+  const amx=Math.max(Math.abs(r.pitch),Math.abs(r.roll));
+  return {gc,inHull,neutral:Math.abs(r.net)<=p.ntol?'ok':'warn',stab:r.dh<=0?'bad':r.dh<p.gmin?'warn':'ok',att:!isFinite(r.pitch)?'bad':amx<=p.amax?'ok':amx<=5*p.amax?'warn':'bad',d7:inHull&&gc<=650?'ok':'bad'}}
+const order=()=>items.map((it,i)=>i).sort((a,b)=>(CATS.indexOf(items[a].cat)-CATS.indexOf(items[b].cat))||a-b);
+const matOpts=cur=>['Custom',...Object.keys(MAT)].map(m=>`<option value="${esc(m)}"${m===cur?' selected':''}>${esc(m)}${MAT[m]?` · ${MAT[m]}`:''}</option>`).join('');
+
+function renderRows(){
+  let h='',last=null;
+  for(const i of order()){const it=items[i];
+    if(it.cat!==last){h+=`<tr class="grp" data-g="${esc(it.cat)}"><td colspan="13"></td></tr>`;last=it.cat}
+    h+=`<tr class="it${i===sel?' on':''}" data-i="${i}"><td class="id">${String(i+1).padStart(2,'0')}</td>
+    <td><input class="nm" data-k="name" value="${esc(it.name)}" aria-label="Item name"></td>
+    <td><select data-k="cat" aria-label="Subsystem">${CATS.map(c=>`<option${c===it.cat?' selected':''}>${c}</option>`).join('')}</select></td>
+    <td><select class="mt" data-k="mat" aria-label="Material">${matOpts(it.mat)}</select></td>
+    <td><input type="number" step="0.1" data-k="V" value="${+it.V.toFixed(4)}" aria-label="Volume L"></td>
+    <td><input type="number" step="0.01" data-k="rho" value="${+it.rho.toFixed(4)}" aria-label="Density"></td>
+    <td><input type="number" step="0.1" data-k="m" value="${+(it.V*it.rho).toFixed(3)}" aria-label="Mass kg"></td>
+    <td><input type="number" step="0.1" data-k="air" value="${it.air}" aria-label="Air kg"></td>
+    <td><input type="number" step="10" data-k="x" value="${it.x}" aria-label="x mm"></td>
+    <td><input type="number" step="10" data-k="y" value="${it.y}" aria-label="y mm"></td>
+    <td><input type="number" step="10" data-k="z" value="${it.z}" aria-label="z mm"></td>
+    <td class="c" data-net></td><td><button class="del" aria-label="Delete ${esc(it.name)}">×</button></td></tr>`}
+  h+=`<tr class="tot" id="tot"></tr>`;$('rows').innerHTML=h;
+}
+function rowSync(i){const tr=document.querySelector(`#rows tr[data-i="${i}"]`);if(!tr)return;for(const k of['x','y','z'])tr.querySelector(`[data-k=${k}]`).value=items[i][k]}
+function cfgList(){
+  $('cfgList').innerHTML=Object.entries(db.cfgs).map(([id,c])=>{const arr=id===db.cur?items:c.items,r=calc(null,arr);
+    return `<button class="${id===db.cur?'on':''}" data-id="${esc(id)}"><b>${esc(c.name)}</b><span>net ${sg(r.net)} kg${c.by?` · ${esc(c.by)} · ${ago(c.at)}`:''}</span></button>`}).join('')}
+
+function update(){
+  const r=calc(),p=r.p,rF=calc(1),rE=calc(0),S=status(r);
+  $('fillo').textContent=Math.round(p.fill*100)+'%';$('title').textContent=cname();const cc=db.cfgs[db.cur];$('edited').textContent=cc&&cc.by?`Last edited by ${cc.by} · ${ago(cc.at)}`:'';
+  const g={};
+  document.querySelectorAll('#rows tr.it').forEach(tr=>{const it=items[+tr.dataset.i],n=it.V*p.rw-mass(it,p.fill),c=tr.querySelector('[data-net]');c.textContent=sg(n);c.className='c '+(n>=0?'pos':'neg');
+    const s=g[it.cat]||(g[it.cat]={n:0,m:0,c:0});s.n+=n;s.m+=mass(it,p.fill);s.c++});
+  document.querySelectorAll('#rows tr.grp').forEach(tr=>{const s=g[tr.dataset.g];if(!s)return;tr.firstElementChild.innerHTML=`<b>${esc(tr.dataset.g)}</b><span>${s.c} item${s.c>1?'s':''} · ${f(s.m,2)} kg · net <em class="${s.n>=0?'pos':'neg'}" style="font-style:normal">${sg(s.n)}</em></span>`});
+  $('tot').innerHTML=`<td></td><td colspan="3"><span class="lab">Total · ${items.length} items</span></td><td class="c">${f(r.V,2)}</td><td></td><td class="c">${f(r.M,2)}</td><td colspan="4"></td><td class="c ${r.net>=0?'pos':'neg'}">${sg(r.net)}</td><td></td>`;
+  const lab={ok:'Pass',warn:'Check',bad:'Fail'},nd=v=>Math.abs(v)<0.05?'level':v<0?'nose up':'nose down';
+  const K4=[
+    [S.neutral,'Net buoyancy',`${sg(r.net)}<small>kg</small>`,`full ${sg(rF.net)} · empty ${sg(rE.net)}<br>±${f(r.band,1)} kg at ±${f(p.unc*100,0)}% ρ`,S.neutral==='ok'?'Neutral':r.net<0?'Sinks':'Floats'],
+    [S.stab,'CB above CG',`${f(r.dh,0)}<small>mm</small>`,`target ≥ ${p.gmin} mm<br>righting ${f(r.rm,2)} N·m/°`],
+    [S.att,'Attitude',isFinite(r.pitch)?`${f(Math.abs(r.pitch),1)}°<small>${f(Math.abs(r.roll),1)}° roll</small>`:'—',isFinite(r.pitch)?`pitch ${nd(r.pitch)}<br>untrimmed equilibrium`:'CB below CG<br>no equilibrium'],
+    [S.d7,'CG offset',`${f(S.gc,0)}<small>mm</small>`,`from hull centre · D7 ≤ 650<br>${S.inHull?'inside hull':'outside hull'}`]];
+  $('kpis').innerHTML=K4.map(([s,l,v,t,c])=>`<div class="kpi"><div class="h"><span class="lab">${l}</span><span class="dot ${s}">${c||lab[s]}</span></div><div class="v">${v}</div><div class="s">${t}</div></div>`).join('');
+  const fails=K4.filter(k=>k[0]==='bad').length,checks=K4.filter(k=>k[0]==='warn').length;
+  $('state').innerHTML=`<span class="dot ${fails?'bad':checks?'warn':'ok'}">${fails?fails+' failing':checks?checks+' to check':'All clear'}</span><span class="dot">Air ${Math.round(p.fill*100)}%</span><span class="dot">Water ${p.rw.toFixed(4)} kg/L</span>`;
+  const air=items.reduce((s,i)=>s+i.air,0);
+  $('hsState').textContent=`Air ${Math.round(p.fill*100)}%`;
+  $('hs').innerHTML=`<thead><tr><th></th><th>CG</th><th>CB</th><th>Δ</th></tr></thead><tbody>
+    ${['x','y','z'].map(a=>`<tr><td>${a} mm</td><td>${f(r.G[a],0)}</td><td>${f(r.C[a],0)}</td><td>${sg(r.C[a]-r.G[a],0)}</td></tr>`).join('')}
+    <tr><td>Mass</td><td colspan="3">${f(r.M,2)} kg</td></tr><tr><td>Displacement</td><td colspan="3">${f(r.V,2)} L</td></tr>
+    <tr><td>Buoyancy</td><td colspan="3">${f(r.B,2)} kg</td></tr><tr><td>Air on board</td><td colspan="3">${f(air*p.fill,2)} / ${f(air,2)} kg</td></tr>
+    <tr><td>Uncertainty</td><td colspan="3">±${f(r.band,2)} kg</td></tr></tbody>`;
+  $('rwtxt').textContent=`Water ρ ${p.rw.toFixed(4)} kg/L, from temperature and salinity.`;
+  const t=solve(r);
+  if(!t){$('trim').innerHTML='<li class="big"><span>Neutral</span><b>✓</b></li>';$('trimwarn').textContent='';$('apply').disabled=true}
+  else{$('apply').disabled=false;
+    $('trim').innerHTML=[[`${t.kind} required`,t.kind==='Float'?`${f(t.V,2)} L`:`${f(t.m,2)} kg`,1],[t.kind==='Float'?'Float mass':'Lead volume',t.kind==='Float'?`${f(t.m,2)} kg`:`${f(t.V,3)} L`],['z · levels pitch',`${f(t.z,0)} mm`],['x · levels roll',`${f(t.x,0)} mm`],['y · chosen',`${f(t.y,0)} mm`],['CB above CG after',`${f(t.dh,0)} mm`],['Righting after',`${f(t.rm,2)} N·m/°`]]
+      .map(([a,b,big])=>`<li${big?' class="big"':''}><span>${a}</span><b>${b}</b></li>`).join('');
+    const w=[];if(t.z<Math.min(p.z0,p.z1)||t.z>Math.max(p.z0,p.z1))w.push('The z position is outside the hull, so split the trim fore and aft.');
+    if(Math.abs(t.x)>p.D/2)w.push('The x position is outside the hull width.');
+    if(t.dh<p.gmin)w.push(`The CB–CG gap stays under ${p.gmin} mm, so mount the float higher or add lead low.`);
+    $('trimwarn').textContent=w.join(' ')}
+  const cs=CATS.filter(c=>g[c]),mx=Math.max(0.1,...cs.map(c=>Math.abs(g[c].n)));
+  $('brk').innerHTML=cs.map(c=>{const n=g[c].n,w=Math.abs(n)/mx*100;return `<div class="r"><span>${c}</span><span class="tr l">${n<0?`<i class="b" style="width:${w}%"></i>`:''}</span><span class="tr rr">${n>0?`<i class="b" style="width:${w}%"></i>`:''}</span><span class="${n>=0?'pos':'neg'}">${sg(n)}</span></div>`}).join('')+
+    `<div class="r" style="border-top:1px solid var(--ln2);padding-top:8px;margin-top:4px"><span class="lab" style="font-size:10px">Total</span><span></span><span></span><span class="${r.net>=0?'pos':'neg'}">${sg(r.net)}</span></div>`;
+  $('srcnote').textContent=cname().includes('sample')?'Sample data is rebuilt from the team estimate of 26 Nov 2026 and matches it with the tanks empty. Air for 200 bar fills is added on top, and positions are placeholders.':'';
+  $('vSet').disabled=sel<0;$('vSet').textContent=sel<0?'Select an item':`Set #${String(sel+1).padStart(2,'0')}`;
+  $('foot').textContent=`${items.length} items · ${f(r.M,1)} kg`;
+  draw();if(!drag){compare();cfgList()}persist();
+}
+
+// drawings
+function nice(span){const r=span/6,e=10**Math.floor(Math.log10(r||1)),n=r/e;return (n<1.5?1:n<3.5?2:n<7.5?5:10)*e}
+const cgSym=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#000" stroke="#fff" stroke-width="1.2"/><path d="M${x},${y}V${y-r}A${r},${r} 0 0 1 ${x+r},${y}ZM${x},${y}V${y+r}A${r},${r} 0 0 1 ${x-r},${y}Z" fill="#fff"/>`;
+const cbSym=(x,y,r)=>`<path d="M${x},${y-r}L${x+r},${y}L${x},${y+r}L${x-r},${y}Z" fill="none" stroke="${POS}" stroke-width="1.4"/><path d="M${x-r-6},${y}h${2*r+12}M${x},${y-r-6}v${2*r+12}" stroke="${POS}" stroke-width=".8"/>`;
+function view(svg,mode){
+  const r=calc(),p=r.p,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const uy=uyF(p);
+  const ax=it=>mode==='side'?uy(it.y):it.x,c0=mode==='side'?uy(p.yax):0,RB=24;
+  let fr;
+  if(drag&&drag.mode===mode)fr=drag.fr;
+  else{const lo=Math.min(p.z0,p.z1,...items.map(i=>i.z))-80,hi=Math.max(p.z0,p.z1,...items.map(i=>i.z))+80;
+    const half=Math.max(p.D/2*1.5,...items.map(i=>Math.abs(ax(i)-c0)+50));
+    fr={lo,hi,k:Math.min((W-24)/(hi-lo),(H-RB-12)/(2*half)),flip:p.z1<p.z0?-1:1,W,H,c0,up:p.up}}
+  svg._fr=fr;const {lo,hi,k,flip}=fr;
+  const sx=z=>W/2+flip*(z-(lo+hi)/2)*k,cy=(H-RB)/2,sy=u=>cy-(u-c0)*k;
+  const R=p.D/2,pts=[];
+  for(let i=0;i<=72;i++){const s=i/72;let rr;
+    if(s<0.2){const q=(0.2-s)/0.2;rr=R*Math.sqrt(1-q*q)}else if(s<0.58)rr=R;else{const q=(s-0.58)/0.42;rr=R*(1-0.86*(3*q*q-2*q*q*q))}
+    pts.push([p.z0+(p.z1-p.z0)*s,rr])}
+  const top=pts.map(([z,rr])=>`${sx(z).toFixed(1)},${sy(c0+rr).toFixed(1)}`),bot=pts.slice().reverse().map(([z,rr])=>`${sx(z).toFixed(1)},${sy(c0-rr).toFixed(1)}`);
+  const zf=p.z0+(p.z1-p.z0)*0.88,rt=R*0.18,sp=R*0.6;
+  const fin=d=>`M${sx(zf)},${sy(c0+d*R*0.42)} L${sx(p.z1-(p.z1-p.z0)*0.02)},${sy(c0+d*(rt+sp))} L${sx(p.z1)},${sy(c0+d*(rt+sp))} L${sx(p.z1)},${sy(c0+d*rt)}Z`;
+  let s=`<defs><pattern id="gd${mode}" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#fff" fill-opacity=".09"/></pattern></defs><rect width="${W}" height="${H-RB}" fill="url(#gd${mode})"/>`;
+  s+=`<path d="${fin(1)}${fin(-1)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>`;
+  s+=`<polygon points="${top.concat(bot).join(' ')}" fill="#fff" fill-opacity=".025" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>`;
+  s+=`<line x1="${sx(lo)}" x2="${sx(hi)}" y1="${sy(c0)}" y2="${sy(c0)}" stroke="#fff" stroke-opacity=".18" stroke-dasharray="12 4 2 4"/>`;
+  const st=nice(hi-lo),y0=H-RB+4;s+=`<line x1="${sx(lo)}" x2="${sx(hi)}" y1="${y0}" y2="${y0}" stroke="${LN}"/>`;
+  for(let z=Math.ceil(lo/st)*st;z<=hi;z+=st){const X=sx(z);s+=`<line x1="${X}" x2="${X}" y1="${y0}" y2="${y0+5}" stroke="#555"/>`;if(W>380||Math.round(z/st)%2===0)s+=`<text x="${X}" y="${y0+17}" fill="#666" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle">${z}</text>`}
+  const mm=Math.max(1,...items.map(i=>mass(i,p.fill)));
+  const ord=items.map((it,i)=>i).sort((a,b)=>(a===sel)-(b===sel)||mass(items[b],p.fill)-mass(items[a],p.fill));
+  for(const i of ord){const it=items[i],m=mass(it,p.fill),n=it.V*p.rw-m,rad=Math.max(8,7+10*Math.sqrt(m/mm)),X=sx(it.z),Y=sy(ax(it)),on=i===sel,col=n>=0?POS:NEG;
+    s+=`<g data-i="${i}"><circle cx="${X}" cy="${Y}" r="${rad}" fill="${on?col:'#000'}" fill-opacity="${on?1:.85}" stroke="${col}" stroke-width="1.3"/><text x="${X}" y="${Y+3.5}" fill="${on?'#000':'#fff'}" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="middle" pointer-events="none">${String(i+1).padStart(2,'0')}</text><title>${i+1}. ${esc(it.name)} · ${f(m,2)} kg · net ${sg(n)} kg</title></g>`;
+    if(on&&W>420){const lbl=drag&&drag.i===i?`${esc(it.name)} · z ${it.z} ${mode==='side'?'y '+it.y:'x '+it.x}`:esc(it.name),rt2=X>W-220;
+      s+=`<line x1="${X}" y1="${Y-rad}" x2="${X}" y2="${Y-rad-10}" stroke="#fff" stroke-opacity=".5"/><text x="${X}" y="${Y-rad-15}" fill="#fff" font-size="11" font-family="IBM Plex Mono,monospace" text-anchor="${rt2?'end':X<200?'start':'middle'}" pointer-events="none">${lbl.toUpperCase()}</text>`}}
+  const G={x:sx(r.G.z),y:sy(mode==='side'?uy(r.G.y):r.G.x)},B={x:sx(r.C.z),y:sy(mode==='side'?uy(r.C.y):r.C.x)};
+  s+=`<g pointer-events="none">${cbSym(B.x,B.y,8)}${cgSym(G.x,G.y,7.5)}</g>`;
+  s+=`<text x="${sx(p.z0)}" y="12" fill="#666" font-size="11" letter-spacing="1.5" font-family="IBM Plex Mono,monospace" text-anchor="${flip>0?'start':'end'}" pointer-events="none">NOSE</text><text x="${sx(p.z1)}" y="12" fill="#666" font-size="11" letter-spacing="1.5" font-family="IBM Plex Mono,monospace" text-anchor="${flip>0?'end':'start'}" pointer-events="none">TAIL</text>`;
+  svg.innerHTML=s;
+}
+function zoom(){
+  const svg=$('zoom'),r=calc(),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const ext=Math.max(15,Math.abs(r.dz),Math.abs(r.dh))*1.45,k=Math.min(W,H-22)/2/ext,cx=W/2,cy=(H-22)/2,st=nice(ext*2);let s='';
+  for(let v=-Math.floor(ext/st)*st;v<=ext;v+=st){const o=v?'#161616':'#333';s+=`<line x1="${cx+v*k}" x2="${cx+v*k}" y1="0" y2="${H-22}" stroke="${o}"/><line y1="${cy-v*k}" y2="${cy-v*k}" x1="0" x2="${W}" stroke="${o}"/>`}
+  const bx=cx+r.dz*k,by=cy-r.dh*k;
+  s+=`<line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="${POS}" stroke-opacity=".6" stroke-dasharray="3 3"/>`+cbSym(bx,by,9)+cgSym(cx,cy,8);
+  const T=(x,y,a,t,c='#666')=>`<text x="${x}" y="${y}" font-size="11" font-family="IBM Plex Mono,monospace" fill="${c}" text-anchor="${a}">${t}</text>`;
+  s+=T(W-2,12,'end',`GRID ${st} MM`)+T(2,H-4,'start','← NOSE')+T(W-2,H-4,'end','TAIL →')+T(W/2,H-4,'middle',`ΔZ ${sg(r.dz,0)}  ΔH ${sg(r.dh,0)}`,'#ccc');
+  svg.innerHTML=s;
+}
+function line(svg,ys,cur,col,d){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const L=40,B=18,T=10,Rr=8,ok=ys.filter(isFinite);
+  const tx=(x,y,a,t,c='#666')=>`<text x="${x}" y="${y}" font-size="11" font-family="IBM Plex Mono,monospace" fill="${c}" text-anchor="${a}">${t}</text>`;
+  if(!ok.length){svg.innerHTML=tx(W/2,H/2,'middle','NO EQUILIBRIUM');return}
+  let lo=Math.min(...ok,0),hi=Math.max(...ok,0);if(hi-lo<1e-6){hi+=1;lo-=1}const pad=(hi-lo)*0.12;lo-=pad;hi+=pad;
+  const X=i=>L+(W-L-Rr)*i/(ys.length-1),Y=v=>T+(H-T-B)*(hi-v)/(hi-lo),st=nice((hi-lo)*1.6);let s='';
+  for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)s+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<1e-9?'#444':'#181818'}"/>`+tx(L-6,Y(v)+3.5,'end',f(v,st<1?1:0));
+  [100,50,0].forEach((q,j)=>{s+=tx(X(j*(ys.length-1)/2),H-3,j===0?'start':j===2?'end':'middle',q+'%')});
+  s+=`<polyline points="${ys.map((v,i)=>isFinite(v)?`${X(i).toFixed(1)},${Y(v).toFixed(1)}`:'').filter(Boolean).join(' ')}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const ci=(1-cur.fill)*(ys.length-1);if(isFinite(cur.v))s+=`<line x1="${X(ci)}" x2="${X(ci)}" y1="${T}" y2="${H-B}" stroke="#fff" stroke-opacity=".2"/><circle cx="${X(ci)}" cy="${Y(cur.v)}" r="3.5" fill="#000" stroke="${col}" stroke-width="1.5"/>`+tx(Math.min(Math.max(X(ci),L+30),W-36),Math.max(Y(cur.v)-9,10),'middle',sg(cur.v,d),'#fff');
+  svg.innerHTML=s;
+}
+function drift(){const N=20,ns=[],ps=[];for(let i=0;i<=N;i++){const r=calc(1-i/N);ns.push(r.net);ps.push(r.pitch)}const r=calc();
+  line($('dNet'),ns,{fill:r.p.fill,v:r.net},NEG,2);line($('dPitch'),ps,{fill:r.p.fill,v:r.pitch},POS,1)}
+function draw(){view($('side'),'side');view($('top'),'top');zoom();drift()}
+const ro=new ResizeObserver(()=>draw());['side','top','zoom','dNet','dPitch'].forEach(i=>ro.observe($(i)));
+
+function compare(){
+  const rows=Object.entries(db.cfgs).map(([id,c])=>{const arr=id===db.cur?items:c.items,a=calc(1,arr),e=calc(0,arr),t=solve(a);
+    return `<tr class="${id===db.cur?'cur':''}" data-id="${esc(id)}"><td>${esc(c.name)}${c.by?`<br><span class="lab" style="font-size:10px;letter-spacing:.06em;text-transform:none">${esc(c.by)} · ${ago(c.at)}</span>`:''}</td><td>${arr.length}</td><td>${f(a.M,1)}</td><td class="${a.net>=0?'pos':'neg'}">${sg(a.net)}</td><td class="${e.net>=0?'pos':'neg'}">${sg(e.net)}</td><td>${f(a.dh,0)}</td><td>${isFinite(a.pitch)?f(a.pitch,1):'–'}</td><td>${t?(t.kind==='Float'?f(t.V,2)+' L float':f(t.m,2)+' kg lead'):'—'}</td></tr>`}).join('');
+  $('cmp').innerHTML=`<thead><tr><th>Configuration</th><th>Items</th><th>Mass kg</th><th>Net full</th><th>Net empty</th><th>CB–CG mm</th><th>Pitch °</th><th>Trim (full)</th></tr></thead><tbody>${rows}</tbody>`;
+}
+const go=id=>{if(id&&id!==db.cur&&db.cfgs[id]){persist();openCfg(id)}};
+$('cmp').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)go(tr.dataset.id)});
+$('cfgList').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)go(b.dataset.id)});
+
+function select(i,scroll){sel=i;document.querySelectorAll('#rows tr.it').forEach(tr=>tr.classList.toggle('on',+tr.dataset.i===i));update();
+  if(scroll){const tr=document.querySelector(`#rows tr[data-i="${i}"]`);tr&&tr.scrollIntoView({block:'nearest'})}}
+
+for(const id of['side','top']){const svg=$(id),mode=id;
+  svg.addEventListener('pointerdown',e=>{const g=e.target.closest('g[data-i]');if(!g)return;e.preventDefault();
+    drag={i:+g.dataset.i,mode,fr:{...svg._fr},x0:e.clientX,y0:e.clientY,moved:false};svg.setPointerCapture(e.pointerId)});
+  svg.addEventListener('pointermove',e=>{if(!drag||drag.mode!==mode)return;
+    if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<4)return;snap();drag.moved=true;sel=drag.i;document.querySelectorAll('#rows tr.it').forEach(tr=>tr.classList.toggle('on',+tr.dataset.i===sel))}
+    const rc=svg.getBoundingClientRect(),fr=drag.fr,X=e.clientX-rc.left,Y=e.clientY-rc.top,cy=(fr.H-24)/2;
+    const z=(X-fr.W/2)/(fr.flip*fr.k)+(fr.lo+fr.hi)/2,u=fr.c0-(Y-cy)/fr.k,it=items[drag.i];
+    it.z=Math.round(z/5)*5;if(mode==='side')it.y=Math.round((fr.up===-1?-u:u)/5)*5;else it.x=Math.round(u/5)*5;
+    rowSync(drag.i);update()});
+  const end=()=>{if(!drag||drag.mode!==mode)return;const d=drag;drag=null;if(!d.moved)select(d.i,true);else{update();msg(`Moved #${d.i+1} · undo to revert`)}};
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end)}
+
+const R=$('rows');
+R.addEventListener('focusin',e=>{const tr=e.target.closest('tr.it');if(!tr)return;if(+tr.dataset.i!==sel){sel=+tr.dataset.i;document.querySelectorAll('#rows tr.it').forEach(t=>t.classList.toggle('on',t===tr));update()}if(e.target.dataset.k&&!e.target._s){snap();e.target._s=1}});
+R.addEventListener('focusout',e=>{e.target._s=0});
+R.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||k==='cat'||k==='mat')return;const tr=e.target.closest('tr'),it=items[+tr.dataset.i],v=e.target.value;
+  if(k==='name')it.name=v;
+  else if(k==='m'){if(it.V>0){it.rho=(+v||0)/it.V;tr.querySelector('[data-k=rho]').value=+it.rho.toFixed(4);it.mat='Custom';tr.querySelector('[data-k=mat]').value='Custom'}}
+  else{it[k]=+v||0;if(k==='V'||k==='rho')tr.querySelector('[data-k=m]').value=+(it.V*it.rho).toFixed(3);if(k==='rho'){it.mat='Custom';tr.querySelector('[data-k=mat]').value='Custom'}}
+  update()});
+R.addEventListener('change',e=>{const k=e.target.dataset.k,tr=e.target.closest('tr');if(!tr||!tr.dataset.i)return;const it=items[+tr.dataset.i];
+  if(k==='cat'){it.cat=e.target.value;renderRows();update()}
+  if(k==='mat'){it.mat=e.target.value;if(MAT[it.mat]){it.rho=MAT[it.mat];tr.querySelector('[data-k=rho]').value=it.rho;tr.querySelector('[data-k=m]').value=+(it.V*it.rho).toFixed(3)}update()}});
+R.addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;snap();items.splice(+b.closest('tr').dataset.i,1);sel=-1;renderRows();update();msg('Deleted · undo to restore')});
+const msg=t=>{$('msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('msg').textContent='',3500)};
+const addItem=it=>{snap();items.push(it);sel=items.length-1;renderRows();update();const inp=document.querySelector(`#rows tr[data-i="${sel}"] input`);inp&&(inp.focus(),inp.select())};
+$('add').onclick=()=>{const p=P();addItem(mk(['New item','Other',1,1,0,0,p.yax,Math.round((p.z0+p.z1)/2)]))};
+$('undo').onclick=()=>{if(!hist.length)return msg('Nothing to undo');items=JSON.parse(hist.pop());sel=-1;renderRows();update();msg('Undone')};
+for(const id of SETK)$(id).addEventListener('input',()=>update());
+$('fill').addEventListener('input',e=>{db.fill=+e.target.value/100;update()});
+$('apply').onclick=()=>{const t=solve(calc());if(!t)return;snap();items.push({name:`Trim ${t.kind.toLowerCase()}`,cat:'Trim',V:+t.V.toFixed(3),rho:t.rho,air:0,x:Math.round(t.x),y:t.y,z:Math.round(t.z),mat:t.kind==='Lead'?'Lead':'Custom'});sel=items.length-1;renderRows();update();msg('Trim item added')};
+const clip=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);msg(ok)}catch(e){msg('Copy blocked by browser')}};
+$('copy').onclick=()=>{const p=P();clip([['#','Item','Subsystem','Material','Volume L','Density kg/L','x mm','y mm','z mm','Air kg','Mass kg','Net kg'],...items.map((i,n)=>[n+1,i.name,i.cat,i.mat,i.V,+i.rho.toFixed(4),i.x,i.y,i.z,i.air,+mass(i,p.fill).toFixed(3),+(i.V*p.rw-mass(i,p.fill)).toFixed(3)])].map(r=>r.join('\t')).join('\n'),'Copied · paste into Excel')};
+$('sum').onclick=()=>{const r=calc(),p=r.p,F=calc(1),E=calc(0),t=solve(r),nd=v=>v<0?'nose up':'nose down';
+  const L=[`Buoyancy and trim, ${cname()}`,`Water ${$('wt').value} °C, ${$('sal').value} g/kg salinity (${p.rw.toFixed(4)} kg/L), air at ${Math.round(p.fill*100)}%`,
+  `Mass ${f(r.M,1)} kg, displaced volume ${f(r.V,1)} L`,`Net buoyancy ${sg(r.net)} kg (full ${sg(F.net)}, empty ${sg(E.net)}), ±${f(r.band,1)} kg if densities are ${f(p.unc*100,0)}% off`,
+  `CG at x ${f(r.G.x,0)}, y ${f(r.G.y,0)}, z ${f(r.G.z,0)} mm and CB at x ${f(r.C.x,0)}, y ${f(r.C.y,0)}, z ${f(r.C.z,0)} mm`,
+  `CB sits ${f(r.dh,0)} mm above the CG, so untrimmed it settles at ${isFinite(r.pitch)?f(Math.abs(r.pitch),1)+'° '+nd(r.pitch)+' and '+f(Math.abs(r.roll),1)+'° roll':'no stable attitude'}`,
+  t?`To trim it out it needs ${t.kind==='Float'?f(t.V,2)+' L of float':f(t.m,2)+' kg of lead'} at z ${f(t.z,0)}, x ${f(t.x,0)}, y ${f(t.y,0)} mm, which leaves the CB ${f(t.dh,0)} mm above the CG`:'It is already neutral'];
+  clip(L.join('\n'),'Summary copied')};
+$('exp').onclick=()=>clip(JSON.stringify({name:cname(),items,set:getSet()}),'Configuration copied');
+function parse(){const t=$('paste').value.trim();
+  if(t.startsWith('{')){try{const o=JSON.parse(t);if(Array.isArray(o.items))return{cfg:o,rows:o.items.map(i=>mk([i.name,CATS.includes(i.cat)?i.cat:'Other',i.V,i.rho,i.air,i.x,i.y,i.z,MAT[i.mat]?i.mat:'Custom']))}}catch(e){}return{rows:[]}}
+  const rows=[];for(const ln of t.split(/\r?\n/)){const c=ln.split(/\t|;/).map(s=>s.trim());if(c.length<4||!isFinite(parseFloat(c[2])))continue;
+    rows.push(mk([c[0]||'Item',CATS.includes(c[1])?c[1]:'Other',parseFloat(c[2]),parseFloat(c[3]),parseFloat(c[7])||0,parseFloat(c[4])||0,parseFloat(c[5])||0,parseFloat(c[6])||0]))}return{rows}}
+$('pAdd').onclick=()=>{const {rows}=parse();if(!rows.length)return msg('No valid rows');snap();items=items.concat(rows);renderRows();update();msg(`${rows.length} rows added`)};
+$('pRep').onclick=()=>{const {rows,cfg}=parse();if(!rows.length)return msg('No valid rows');snap();items=rows;if(cfg)putSet(cfg.set);sel=-1;renderRows();update();msg(`Replaced · ${rows.length} rows · undo to revert`)};
+const names=()=>Object.values(db.cfgs).map(c=>c.name);
+const uniq=n=>{let b=n.trim()||'Untitled',x=b,i=2;while(names().includes(x))x=`${b} (${i++})`;return x};
+const newCfg=(name,its,set)=>{persist();const id=uid();db.cfgs[id]={name:uniq(name),items:clone(its),set,by:me.name,at:new Date().toISOString()};openCfg(id)};
+const saveAs=()=>{newCfg($('cfgName').value===cname()?cname()+' copy':$('cfgName').value,items,getSet());msg('Saved as new configuration')};
+$('saveAs').onclick=saveAs;$('saveAs2').onclick=saveAs;
+$('cfgName').addEventListener('change',e=>{const n=e.target.value.trim();if(!n||n===cname()||names().includes(n)){e.target.value=cname();return}db.cfgs[db.cur].name=n;update()});
+$('delCfg').onclick=()=>{if(Object.keys(db.cfgs).length<2)return msg('Keep at least one');const id=db.cur;delete db.cfgs[id];clearTimeout(timers[id]);delete timers[id];remove(id);openCfg(Object.keys(db.cfgs)[0]);msg('Configuration deleted')};
+$('reset').onclick=()=>{newCfg('v1 baseline (sample)',SAMPLE.map(mk),null);msg('Sample loaded as new configuration')};
+const SH={cyl:[['Ø mm',100],['Length mm',300]],tube:[['Outer Ø mm',150],['Inner Ø mm',140],['Length mm',500]],box:[['Length mm',200],['Width mm',100],['Height mm',50]],sphere:[['Ø mm',100]],shell:[['Area m²',1.2],['Thickness mm',4]]};
+const vals={};
+function dims(){const s=$('shape').value;vals[s]=vals[s]||SH[s].map(d=>d[1]);$('dims').innerHTML=SH[s].map((d,i)=>`<label>${d[0]}<input type="number" step="any" data-d="${i}" value="${vals[s][i]}"></label>`).join('');vol()}
+function vol(){const s=$('shape').value,v=vals[s].map(Number),PI=Math.PI;
+  const mm3={cyl:()=>PI/4*v[0]**2*v[1],tube:()=>PI/4*(v[0]**2-v[1]**2)*v[2],box:()=>v[0]*v[1]*v[2],sphere:()=>PI/6*v[0]**3,shell:()=>v[0]*1e6*v[1]}[s]();
+  const L=Math.max(0,mm3/1e6);$('vres').innerHTML=`${L<0.1?L.toFixed(4):L.toFixed(3)}<span style="font-size:.45em;color:var(--dim);margin-left:6px">L</span>`;$('vres').dataset.v=L}
+$('shape').onchange=dims;$('dims').addEventListener('input',e=>{const i=e.target.dataset.d;if(i==null)return;vals[$('shape').value][+i]=e.target.value;vol()});
+$('vSet').onclick=()=>{if(sel<0)return;snap();items[sel].V=+(+$('vres').dataset.v).toFixed(4);renderRows();update();msg(`Volume of #${sel+1} set`)};
+$('vAdd').onclick=()=>{const p=P();addItem(mk([`New ${$('shape').selectedOptions[0].text.toLowerCase()}`,'Other',+(+$('vres').dataset.v).toFixed(4),1,0,0,p.yax,Math.round((p.z0+p.z1)/2)]))};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.target.closest('input,textarea')){e.preventDefault();$('undo').click()}});
+dims();boot();
+}
+</script>
+</body>
+</html>
