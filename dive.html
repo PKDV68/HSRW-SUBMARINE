@@ -426,7 +426,7 @@ footer.foot a{color:var(--cyan)}
 </section>
 
 </div></main>
-<footer class="foot"><div class="wrap">Dive School by the HSRW Submarine Team, based on our Open Water Diver theory course and standard recreational diving theory. A study aid, not a replacement for your instructor. <a href="index.html">Back to the main site</a> · submarine-team@hsrw.org</div></footer>
+<footer class="foot"><div class="wrap">Dive School by the HSRW Submarine Team, based on our Open Water Diver theory course and standard recreational diving theory. A study aid, not a replacement for your instructor. <a href="index.html">Back to the main site</a> · <a href="mailto:submarine-team@hsrw.org">submarine-team@hsrw.org</a></div></footer>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -638,6 +638,57 @@ function end(){const pct=Math.round(right/deck.length*100);const best=store['bes
 drawTopics();start();
 route();
 }
+</script>
+<!-- Contact box: mailto links do nothing on computers without a mail app, so show the address with copy and webmail options -->
+<style>
+.mbx{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(3,15,28,.72);padding:20px}
+.mbx[hidden]{display:none}
+.mbx-card{background:#061a2e;color:#fff;border:1px solid rgba(79,209,232,.25);border-radius:14px;max-width:420px;width:100%;padding:28px;font-family:'Inter',sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5);position:relative}
+.mbx-card h3{font-family:'Barlow Condensed',sans-serif;font-size:26px;letter-spacing:.02em;margin:0 0 6px;text-transform:uppercase}
+.mbx-card p{color:#9db2c6;font-size:14px;margin:0 0 18px;line-height:1.5}
+.mbx-addr{display:flex;gap:8px;margin-bottom:14px}
+.mbx-addr code{flex:1;background:#030f1c;border:1px solid #0c3b52;border-radius:8px;padding:11px 12px;font-size:15px;color:#4fd1e8;overflow-wrap:anywhere;font-family:inherit}
+.mbx button,.mbx a.mbx-o{font:inherit;font-size:14px;cursor:pointer;border-radius:8px;text-decoration:none;text-align:center}
+.mbx-copy{background:#1e6fd9;color:#fff;border:0;padding:0 16px;font-weight:600}
+.mbx-opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mbx a.mbx-o{border:1px solid #0c3b52;color:#fff;padding:10px 6px;background:transparent}
+.mbx a.mbx-o:hover,.mbx-copy:hover{filter:brightness(1.15)}
+.mbx-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#9db2c6;font-size:24px;line-height:1}
+</style>
+<div class="mbx" id="mbx" hidden role="dialog" aria-modal="true" aria-labelledby="mbxT">
+  <div class="mbx-card">
+    <button class="mbx-x" type="button" aria-label="Close">&times;</button>
+    <h3 id="mbxT">Get in touch</h3>
+    <p id="mbxP">Write to us at</p>
+    <div class="mbx-addr"><code id="mbxA"></code><button class="mbx-copy" type="button" id="mbxC">Copy</button></div>
+    <div class="mbx-opts">
+      <a class="mbx-o" id="mbxG" target="_blank" rel="noopener">Gmail</a>
+      <a class="mbx-o" id="mbxO" target="_blank" rel="noopener">Outlook</a>
+      <a class="mbx-o" id="mbxM">Mail app</a>
+    </div>
+  </div>
+</div>
+<script>
+(()=>{const box=document.getElementById('mbx'),$=i=>document.getElementById(i);
+  const close=()=>{box.hidden=true};
+  document.addEventListener('click',e=>{
+    const a=e.target.closest&&e.target.closest('a[href^="mailto:"]');
+    if(!a||box.contains(a))return;
+    e.preventDefault();
+    const u=new URL(a.href),to=decodeURIComponent(u.pathname),sub=u.searchParams.get('subject')||'';
+    const s=encodeURIComponent(sub);
+    $('mbxA').textContent=to;$('mbxC').textContent='Copy';
+    $('mbxP').textContent=sub?`About “${sub}”, write to us at`:'Write to us at';
+    $('mbxG').href=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${s}`;
+    $('mbxO').href=`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(to)}&subject=${s}`;
+    $('mbxM').href=a.href;
+    box.hidden=false;$('mbxC').focus()});
+  $('mbxC').addEventListener('click',async()=>{const t=$('mbxA').textContent;
+    try{await navigator.clipboard.writeText(t)}catch(_){const r=document.createRange();r.selectNodeContents($('mbxA'));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy')}
+    $('mbxC').textContent='Copied ✓'});
+  box.addEventListener('click',e=>{if(e.target===box||e.target.closest('.mbx-x'))close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+})();
 </script>
 </body>
 </html>
