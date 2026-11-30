@@ -44,7 +44,9 @@ This site is a single self-contained `index.html` file — no build step, no dep
 
 1. Edit `index.html` (locally or directly in GitHub).
 2. Commit to `main`.
-3. Netlify auto-redeploys within a minute or two.
+3. Netlify auto-redeploys within a minute or two, and the GitHub Action `Deploy to IONOS` uploads the same files over SFTP to the team domain (hsrwsubmarine.de, webspace folder `/subteam`).
+
+The IONOS deploy needs the repo secret `SFTP_PASSWORD`. The `/trim` calculator's shared storage always runs on the Netlify function, also when opened from the team domain.
 
 ## Contact
 
