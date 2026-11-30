@@ -333,7 +333,8 @@ const SAMPLE=[
 ['Regs, hoses, SPG','Air system',0.6,3.17,0,0,-150,600],['Pop-up buoy','Safety',0.68,0.1,0,0,-320,1600,'PVC foam core']];
 const SETK=['wt','sal','unc','rf','rl','yf','z0','z1','dia','yax','up','gmin','ntol','amax'];
 // Shared storage: Netlify function at /api/trim (netlify/functions/trim.mjs), keyed by team code.
-const API='/api/trim',LK='trim-local-v1',NEG='#ff6a2b',POS='#6fd3ff',LN='#2a2a2a',POLL=8000,IDLE_POLL=60000,IDLE_AFTER=180000;
+// On the IONOS copy (hsrwsubmarine.de) there are no functions, so it calls the Netlify site cross-origin.
+const API=(/netlify\.app$|^localhost$/.test(location.hostname)?'':'https://hsrwsubmarine.netlify.app')+'/api/trim',LK='trim-local-v1',NEG='#ff6a2b',POS='#6fd3ff',LN='#2a2a2a',POLL=8000,IDLE_POLL=60000,IDLE_AFTER=180000;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f=(v,d=1)=>isFinite(v)?(Math.abs(v)<5*10**-(d+1)?0:v).toFixed(d).replace('-','−'):'–';

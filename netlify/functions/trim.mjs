@@ -6,10 +6,14 @@ import { getStore } from "@netlify/blobs";
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
 const MAX_BYTES = 500_000;
 
+// The site is also served from the team domain on IONOS, which calls this function cross-origin.
+const ORIGINS = ["https://hsrwsubmarine.de", "https://www.hsrwsubmarine.de"];
+let cors = {};
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json", "cache-control": "no-store" },
+    headers: { "content-type": "application/json", "cache-control": "no-store", ...cors },
   });
 
 async function folder(code) {
@@ -18,6 +22,18 @@ async function folder(code) {
 }
 
 export default async (req) => {
+  const origin = req.headers.get("origin") || "";
+  cors = ORIGINS.includes(origin)
+    ? {
+        "access-control-allow-origin": origin,
+        "access-control-allow-methods": "GET, PUT, DELETE, OPTIONS",
+        "access-control-allow-headers": "content-type, x-team-code",
+        "access-control-max-age": "86400",
+        vary: "Origin",
+      }
+    : {};
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+
   const code = req.headers.get("x-team-code") || "";
   if (code.length < 8 || code.length > 80) return json({ error: "Team code must be 8–80 characters" }, 401);
 

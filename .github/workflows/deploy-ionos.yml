@@ -1,0 +1,62 @@
+# Uploads the site to the IONOS webspace (hsrwsubmarine.de) over SFTP on every push to main.
+# Netlify keeps deploying too; the /trim calculator's shared storage still runs on Netlify.
+# Needs one repo secret: SFTP_PASSWORD (Settings → Secrets and variables → Actions).
+name: Deploy to IONOS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ionos
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SFTP_HOST: access792541885.webspace-data.io
+      SFTP_PORT: "22"
+      SFTP_USER: acc1777384108
+      REMOTE_DIR: /subteam
+      SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+    steps:
+      - name: Check secret
+        id: check
+        run: |
+          if [ -z "$SFTP_PASSWORD" ]; then
+            echo "::warning::SFTP_PASSWORD secret not set, skipping IONOS deploy"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.skip != 'true'
+
+      - name: Install lftp
+        if: steps.check.outputs.skip != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Upload over SFTP
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          lftp -e "
+            set sftp:auto-confirm yes;
+            set net:max-retries 3;
+            set net:timeout 30;
+            open -u \"$SFTP_USER\",\"$SFTP_PASSWORD\" -p $SFTP_PORT sftp://$SFTP_HOST;
+            mkdir -pf $REMOTE_DIR;
+            mirror --reverse --delete --verbose --parallel=4 \
+              --exclude-glob .git/ \
+              --exclude-glob .github/ \
+              --exclude-glob netlify/ \
+              --exclude-glob node_modules/ \
+              --exclude-glob .netlify/ \
+              --exclude netlify.toml \
+              --exclude package.json \
+              --exclude package-lock.json \
+              --exclude README.md \
+              --exclude .gitignore \
+              ./ $REMOTE_DIR;
+            bye
+          "
