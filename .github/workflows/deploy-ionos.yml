@@ -19,7 +19,7 @@ jobs:
       SFTP_HOST: access792541885.webspace-data.io
       SFTP_PORT: "22"
       SFTP_USER: acc1777384108
-      REMOTE_DIR: /subteam
+      REMOTE_DIR: /
       SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
     steps:
       - name: Check secret
@@ -49,7 +49,7 @@ jobs:
           set net:timeout 30
           open --env-password -u $SFTP_USER -p $SFTP_PORT sftp://$SFTP_HOST
           mkdir -pf $REMOTE_DIR
-          mirror --reverse --delete --verbose --parallel=4 --exclude-glob .git/ --exclude-glob .github/ --exclude-glob netlify/ --exclude-glob node_modules/ --exclude-glob .netlify/ --exclude netlify.toml --exclude package.json --exclude package-lock.json --exclude README.md --exclude .gitignore --exclude deploy.lftp ./ $REMOTE_DIR
+          mirror --reverse --delete --verbose --parallel=4 --exclude-glob .git/ --exclude-glob .github/ --exclude-glob netlify/ --exclude-glob node_modules/ --exclude-glob .netlify/ --exclude netlify.toml --exclude package.json --exclude package-lock.json --exclude README.md --exclude .gitignore --exclude deploy.lftp --exclude-glob logs/ ./ $REMOTE_DIR
           bye
           EOF
           lftp -f deploy.lftp
