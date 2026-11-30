@@ -53,6 +53,8 @@ $saltFile = "$dir/salt-$day";
 $salt = @file_get_contents($saltFile);
 if (!$salt) {
     foreach (glob("$dir/salt-*") ?: [] as $old) @unlink($old); // forget yesterday's salt
+    $keep = (clone $now)->modify('first day of this month')->modify('-24 months')->format('Y-m');
+    foreach (glob("$dir/*.jsonl") ?: [] as $f) if (basename($f, '.jsonl') < $keep) @unlink($f); // keep at most 24 months
     $salt = bin2hex(random_bytes(16));
     @file_put_contents($saltFile, $salt, LOCK_EX);
     $salt = @file_get_contents($saltFile) ?: $salt;
