@@ -33,7 +33,7 @@ We're a new team restarting the mission: rebuilding the group, refreshing the en
 
 ## Tech
 
-This site is a single self-contained `index.html` file — no build step, no dependencies. All images are embedded as base64 so it can be dropped anywhere and just works.
+Plain static files, no build step. Images live in `img/`, fonts in `fonts/` (self-hosted, no Google requests).
 
 - Plain HTML/CSS/JS
 - Fonts: Barlow Condensed + Inter (Google Fonts)
