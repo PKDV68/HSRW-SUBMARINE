@@ -690,5 +690,6 @@ route();
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();
 </script>
+<script>/* cookieless visit counter, see api/hit.php */(()=>{try{if(navigator.webdriver||localStorage.getItem('hsrw-nostats'))return}catch(e){}try{const q=new URLSearchParams(location.search),d=JSON.stringify({p:location.pathname,r:document.referrer,s:q.get('utm_source')||q.get('ref')||'',w:screen.width});navigator.sendBeacon?navigator.sendBeacon('/api/hit.php',d):fetch('/api/hit.php',{method:'POST',body:d,keepalive:true})}catch(e){}})()</script>
 </body>
 </html>

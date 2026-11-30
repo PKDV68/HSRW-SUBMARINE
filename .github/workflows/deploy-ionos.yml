@@ -33,6 +33,15 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.check.outputs.skip != 'true'
 
+      - name: Write stats password hash
+        if: steps.check.outputs.skip != 'true'
+        env:
+          STATS_PASSWORD: ${{ secrets.STATS_PASSWORD }}
+        run: |
+          if [ -n "$STATS_PASSWORD" ]; then
+            printf "<?php return '%s';\n" "$(printf '%s' "$STATS_PASSWORD" | sha256sum | cut -d' ' -f1)" > api/stats-key.php
+          fi
+
       - name: Install lftp
         if: steps.check.outputs.skip != 'true'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
