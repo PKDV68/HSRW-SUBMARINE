@@ -12,9 +12,9 @@
 <meta property="og:site_name" content="HSRW Submarine Team">
 <meta property="og:title" content="Isurus · Buoyancy &amp; Trim">
 <meta property="og:description" content="Team engineering tool for the Isurus submarine: weight schedule, centre of gravity and buoyancy, trim solver and air drift.">
-<meta property="og:url" content="https://hsrwsubmarine.netlify.app/trim/">
-<meta property="og:image" content="https://hsrwsubmarine.netlify.app/trim/assets/og-trim.jpg">
-<meta property="og:image:secure_url" content="https://hsrwsubmarine.netlify.app/trim/assets/og-trim.jpg">
+<meta property="og:url" content="https://hsrwsubmarine.de/trim/">
+<meta property="og:image" content="https://hsrwsubmarine.de/trim/assets/og-trim.jpg">
+<meta property="og:image:secure_url" content="https://hsrwsubmarine.de/trim/assets/og-trim.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Isurus · Buoyancy &amp; Trim">
 <meta name="twitter:description" content="Team engineering tool for the Isurus submarine: weight schedule, centre of gravity and buoyancy, trim solver and air drift.">
-<meta name="twitter:image" content="https://hsrwsubmarine.netlify.app/trim/assets/og-trim.jpg">
+<meta name="twitter:image" content="https://hsrwsubmarine.de/trim/assets/og-trim.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -332,9 +332,9 @@ const SAMPLE=[
 ['Main steel cylinder','Air system',12,1.125,2.4,0,150,1300],['Secondary 3 L alu cylinder','Air system',4.3,1.14,0.7,-120,200,540],
 ['Regs, hoses, SPG','Air system',0.6,3.17,0,0,-150,600],['Pop-up buoy','Safety',0.68,0.1,0,0,-320,1600,'PVC foam core']];
 const SETK=['wt','sal','unc','rf','rl','yf','z0','z1','dia','yax','up','gmin','ntol','amax'];
-// Shared storage: Netlify function at /api/trim (netlify/functions/trim.mjs), keyed by team code.
-// On the IONOS copy (hsrwsubmarine.de) there are no functions, so it calls the Netlify site cross-origin.
-const API=(/netlify\.app$|^localhost$/.test(location.hostname)?'':'https://hsrwsubmarine.netlify.app')+'/api/trim',LK='trim-local-v1',NEG='#ff6a2b',POS='#6fd3ff',LN='#2a2a2a',POLL=8000,IDLE_POLL=60000,IDLE_AFTER=180000;
+// Shared storage: PHP endpoint on the IONOS webspace (api/trim.php), keyed by team code.
+// OLD is the former Netlify function; on first join with an empty workspace its configs are copied over once.
+const OLD='https://hsrwsubmarine.netlify.app/api/trim',API=/netlify\.app$/.test(location.hostname)?'/api/trim':'/api/trim.php',LK='trim-local-v1',NEG='#ff6a2b',POS='#6fd3ff',LN='#2a2a2a',POLL=8000,IDLE_POLL=60000,IDLE_AFTER=180000;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f=(v,d=1)=>isFinite(v)?(Math.abs(v)<5*10**-(d+1)?0:v).toFixed(d).replace('-','−'):'–';
@@ -372,10 +372,16 @@ async function push(id){const c=db.cfgs[id];if(!c||!live)return;const k=ckey(c);
   delete timers[id];if(!Object.keys(timers).length)setSync('ok')}
 async function remove(id){if(!live)return;try{await api('DELETE','?id='+encodeURIComponent(id))}catch(e){setSync('error','Sync error · '+e.message)}delete remoteAt[id];delete synced[id]}
 const editing=()=>!!drag||!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rows,#tools,#analysis,#configs input'));
+async function fromOld(){if(API===OLD||/netlify\.app$/.test(location.hostname))return[];
+  try{const r=await fetch(OLD,{cache:'no-store',headers:{'x-team-code':me.team}});const d=r.ok?await r.json():[];return Array.isArray(d)?d:[]}catch(e){return[]}}
 async function pull(first){
   if(!live||(!first&&document.hidden))return;
   let data;try{data=await api('GET')}catch(e){if(first&&e.status===404){live=false;setSync('local','Local only · shared storage not deployed');return}setSync('error','Sync error · '+e.message);return}
-  if(first&&!data.length){for(const id in db.cfgs)queueSave(id);setSync('saving','New team workspace · uploading');return}
+  if(first&&!data.length){const old=await fromOld();
+    if(!old.length){for(const id in db.cfgs)queueSave(id);setSync('saving','New team workspace · uploading');return}
+    setSync('saving','Moving team data to hsrwsubmarine.de…');
+    try{for(const r of old)await api('PUT','',{id:r.id,name:r.name,data:r.data,updated_by:r.updated_by});data=await api('GET')}
+    catch(e){setSync('error','Migration error · '+e.message);return}}
   const seen={};let curChanged=false,other=false,who='';
   for(const r of data){seen[r.id]=1;const t=+new Date(r.updated_at);
     if(remoteAt[r.id]===t)continue;remoteAt[r.id]=t;

@@ -1,0 +1,4 @@
+# The saved trim configs live in api/data/ and must never be served directly.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^data(/|$) - [F,L]

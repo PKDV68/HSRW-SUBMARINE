@@ -2,7 +2,7 @@
 
 The official website for the **HSRW Submarine Team** — a student engineering group at Hochschule Rhein-Waal (Kleve, Germany) designing and building a human-powered submarine.
 
-**Live site:** (https://hsrwsubmarine.netlify.app/)
+**Live site:** https://hsrwsubmarine.de
 
 
 ---
@@ -38,15 +38,16 @@ This site is a single self-contained `index.html` file — no build step, no dep
 - Plain HTML/CSS/JS
 - Fonts: Barlow Condensed + Inter (Google Fonts)
 - Scroll-triggered animations via `IntersectionObserver`
-- Deployed on [Netlify](https://netlify.com)
+- Hosted on the team's IONOS webspace, deployed from GitHub over SFTP
+- `/trim` (buoyancy & trim calculator) saves shared configs through `api/trim.php` (PHP on the same webspace)
 
 ## Deploying Changes
 
-1. Edit `index.html` (locally or directly in GitHub).
+1. Edit the files (locally or directly in GitHub).
 2. Commit to `main`.
-3. Netlify auto-redeploys within a minute or two, and the GitHub Action `Deploy to IONOS` uploads the same files over SFTP to the team domain (hsrwsubmarine.de, webspace root `/`).
+3. The GitHub Action `Deploy to IONOS` uploads everything over SFTP to the webspace root within a few minutes. Check the Actions tab if a change doesn't show up.
 
-The IONOS deploy needs the repo secret `SFTP_PASSWORD`. The `/trim` calculator's shared storage always runs on the Netlify function, also when opened from the team domain.
+The action needs the repo secret `SFTP_PASSWORD`. Anything uploaded to the webspace by hand gets deleted on the next deploy, except `api/data/` (saved trim configs) and `logs/`.
 
 ## Contact
 
