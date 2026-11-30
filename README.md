@@ -51,7 +51,7 @@ The action needs the repo secret `SFTP_PASSWORD`. Anything uploaded to the websp
 
 ## Contact
 
-Want to sponsor us or join the team? Reach out at **submarine@hsrw.org**
+Want to sponsor us or join the team? Reach out at **submarine-team@hsrw.org**
 
 Follow us: [Instagram](https://www.instagram.com/hsrw.submarine)
 
