@@ -2,5 +2,6 @@ User-agent: *
 Disallow: /api/
 Disallow: /stats/
 Disallow: /preview.html
+Disallow: /google741f7e89dfea4a63.html
 
 Sitemap: https://hsrwsubmarine.de/sitemap.xml
