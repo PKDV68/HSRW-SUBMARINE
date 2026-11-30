@@ -575,22 +575,37 @@
 
   /* ---------- SPONSORS ---------- */
   .sponsors { background: #fff; text-align: center; }
-  .sponsor-row {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 60px;
-    flex-wrap: wrap;
-    margin-top: 44px;
-    opacity: 0.75;
-  }
-  .sponsor-row span {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 22px;
-    color: #8fa2b3;
-    letter-spacing: 0.02em;
-  }
+  .sponsors .lead { max-width: 640px; margin: 14px auto 0; color: #4a6076; font-size: 16px; line-height: 1.6; }
+  .partners { margin-top: 40px; }
+  .partners small { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #8fa2b3; font-weight: 600; margin-bottom: 18px; }
+  .sponsor-row { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .sponsor-logo { display: flex; align-items: center; justify-content: center; min-width: 220px; height: 96px; padding: 14px 26px; border: 1px solid #e6edf2; border-radius: 2px; background: #fbfdfe; }
+  .sponsor-logo img { max-height: 64px; max-width: 200px; object-fit: contain; }
+  .sponsor-logo span { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; color: var(--navy); letter-spacing: .02em; line-height: 1.1; }
+  .sponsor-logo span em { display: block; font-style: normal; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8fa2b3; margin-top: 3px; }
+  .tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 56px; text-align: left; }
+  .tier { position: relative; border: 1px solid #e6edf2; border-radius: 2px; padding: 26px 22px 22px; display: flex; flex-direction: column; background: #fff; }
+  .tier.top { background: linear-gradient(160deg, var(--teal), var(--navy) 60%, var(--navy-deep)); color: #fff; border-color: transparent; box-shadow: 0 18px 40px rgba(6,26,46,.25); }
+  .tier .badge { position: absolute; top: -11px; right: 18px; background: var(--cyan); color: var(--navy); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 1px; }
+  .stripes { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; width: 46px; height: 50px; margin-bottom: 16px; }
+  .stripes i { display: block; height: 5px; border-radius: 2px; background: #d4a72c; }
+  .stripes i.wide { height: 9px; }
+  .tier h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 30px; text-transform: uppercase; letter-spacing: .03em; color: var(--navy); margin: 0; line-height: 1; }
+  .tier.top h3 { color: #fff; }
+  .tier .price { font-size: 15px; font-weight: 600; color: var(--blue); margin: 8px 0 14px; }
+  .tier.top .price { color: var(--cyan); }
+  .tier ul { list-style: none; padding: 0; margin: 0 0 22px; flex: 1; }
+  .tier li { position: relative; padding-left: 22px; font-size: 14px; line-height: 1.5; color: #4a6076; margin-bottom: 8px; }
+  .tier.top li { color: #d5e3ef; }
+  .tier li::before { content: ''; position: absolute; left: 2px; top: 6px; width: 10px; height: 6px; border-left: 2px solid var(--blue); border-bottom: 2px solid var(--blue); transform: rotate(-45deg); }
+  .tier.top li::before { border-color: var(--cyan); }
+  .tier .btn { justify-content: center; width: 100%; padding: 14px 10px; white-space: nowrap; letter-spacing: .06em !important; }
+  .tier:not(.top) .btn { background: #e8f0f6; color: var(--navy); }
+  .tier:not(.top) .btn:hover { background: var(--navy); color: #fff; transform: translateY(-2px); }
+  .tier-note { margin-top: 26px; font-size: 14px; color: #62758a; }
+  .tier-note a { color: var(--blue); font-weight: 600; }
+  @media (max-width: 1000px) { .tiers { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .tiers { grid-template-columns: 1fr; } .sponsor-logo { min-width: 0; width: 100%; } }
 
   /* ---------- CTA BAND ---------- */
   .cta-band {
@@ -1066,7 +1081,7 @@
       <a href="trim/">Isurus Trim</a>
       <a href="#connect">Connect</a>
     </nav>
-    <a href="mailto:submarine-team@hsrw.org?subject=Sponsoring%20the%20HSRW%20Submarine%20Team" class="nav-cta">Become a Sponsor</a>
+    <a href="#sponsors" class="nav-cta">Become a Sponsor</a>
   </div>
 </header>
 
@@ -1463,16 +1478,51 @@
 </section>
 
 <!-- ================= SPONSORS ================= -->
-<section class="sponsors">
+<section class="sponsors" id="sponsors">
   <div class="wrap reveal">
-    <span class="eyebrow">Our Sponsors</span>
-    <h2 class="section-title">Proudly Supported By</h2>
-    <div class="sponsor-row">
-      <span>HSRW</span>
-      <span>Sponsor Name</span>
-      <span>Sponsor Name</span>
-      <span>Sponsor Name</span>
+    <span class="eyebrow">Sponsors &amp; Partners</span>
+    <h2 class="section-title">Join the Crew</h2>
+    <p class="lead">Isurus races at the eISR Ship Tank Trials in Haslar, UK, in July 2027. Every part of her is built by students, and every sponsor gets a place on board, from a logo on the hull to a seat at our test days.</p>
+
+    <div class="partners">
+      <small>Supported by</small>
+      <div class="sponsor-row">
+        <div class="sponsor-logo"><span>Hochschule Rhein-Waal<em>Home university</em></span></div>
+        <div class="sponsor-logo"><span>HSRW F&ouml;rderverein<em>Friends &amp; supporters of HSRW</em></span></div>
+      </div>
     </div>
+
+    <div class="tiers">
+      <div class="tier top"><span class="badge">Main partner</span>
+        <div class="stripes" aria-hidden="true"><i class="wide"></i><i class="wide"></i><i class="wide"></i><i class="wide"></i></div>
+        <h3>Admiral</h3>
+        <div class="price">€2,500 or more</div>
+        <ul><li>Largest logo on the hull, in the prime spot</li><li>Logo on the team hoodies</li><li>Top logo on this website, linked</li><li>Dedicated Instagram feature post</li><li>Invitation to a test day in the pool</li><li>Race report and photos from Haslar</li></ul>
+        <a class="btn btn-solid" href="mailto:submarine-team@hsrw.org?subject=Sponsoring%20the%20HSRW%20Submarine%20Team%20%E2%80%93%20Admiral%20level">Become an Admiral</a>
+      </div>
+      <div class="tier">
+        <div class="stripes" aria-hidden="true"><i class="wide"></i><i class="wide"></i><i class="wide"></i></div>
+        <h3>Captain</h3>
+        <div class="price">€1,000 or more</div>
+        <ul><li>Medium logo on the hull</li><li>Logo on the team hoodies</li><li>Logo on this website, linked</li><li>Instagram thank-you post</li><li>Race report from Haslar</li></ul>
+        <a class="btn btn-solid" href="mailto:submarine-team@hsrw.org?subject=Sponsoring%20the%20HSRW%20Submarine%20Team%20%E2%80%93%20Captain%20level">Become a Captain</a>
+      </div>
+      <div class="tier">
+        <div class="stripes" aria-hidden="true"><i class="wide"></i><i class="wide"></i></div>
+        <h3>Lieutenant</h3>
+        <div class="price">€500 or more</div>
+        <ul><li>Small logo on the hull</li><li>Logo on this website</li><li>Shout-out in our sponsor post</li></ul>
+        <a class="btn btn-solid" href="mailto:submarine-team@hsrw.org?subject=Sponsoring%20the%20HSRW%20Submarine%20Team%20%E2%80%93%20Lieutenant%20level">Become a Lieutenant</a>
+      </div>
+      <div class="tier">
+        <div class="stripes" aria-hidden="true"><i class="wide"></i></div>
+        <h3>Sailor</h3>
+        <div class="price">Any amount, parts or services</div>
+        <ul><li>Name or logo on this website</li><li>Thank-you in our Instagram story</li><li>Material and services count at their value</li></ul>
+        <a class="btn btn-solid" href="mailto:submarine-team@hsrw.org?subject=Sponsoring%20the%20HSRW%20Submarine%20Team%20%E2%80%93%20Sailor%20level">Become a Sailor</a>
+      </div>
+    </div>
+    <p class="tier-note">Want something different, like supplying parts, machining time or test facilities? <a href="mailto:submarine-team@hsrw.org?subject=Sponsoring%20the%20HSRW%20Submarine%20Team">Write to us</a> and we'll put together a package that fits.</p>
   </div>
 </section>
 
