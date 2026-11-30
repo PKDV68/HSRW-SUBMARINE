@@ -39,24 +39,17 @@ jobs:
 
       - name: Upload over SFTP
         if: steps.check.outputs.skip != 'true'
+        env:
+          LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
         run: |
-          lftp -e "
-            set sftp:auto-confirm yes;
-            set net:max-retries 3;
-            set net:timeout 30;
-            open -u \"$SFTP_USER\",\"$SFTP_PASSWORD\" -p $SFTP_PORT sftp://$SFTP_HOST;
-            mkdir -pf $REMOTE_DIR;
-            mirror --reverse --delete --verbose --parallel=4 \
-              --exclude-glob .git/ \
-              --exclude-glob .github/ \
-              --exclude-glob netlify/ \
-              --exclude-glob node_modules/ \
-              --exclude-glob .netlify/ \
-              --exclude netlify.toml \
-              --exclude package.json \
-              --exclude package-lock.json \
-              --exclude README.md \
-              --exclude .gitignore \
-              ./ $REMOTE_DIR;
-            bye
-          "
+          cat > deploy.lftp <<EOF
+          set sftp:auto-confirm yes
+          set sftp:connect-program "ssh -a -x -o StrictHostKeyChecking=accept-new"
+          set net:max-retries 2
+          set net:timeout 30
+          open --env-password -u $SFTP_USER -p $SFTP_PORT sftp://$SFTP_HOST
+          mkdir -pf $REMOTE_DIR
+          mirror --reverse --delete --verbose --parallel=4 --exclude-glob .git/ --exclude-glob .github/ --exclude-glob netlify/ --exclude-glob node_modules/ --exclude-glob .netlify/ --exclude netlify.toml --exclude package.json --exclude package-lock.json --exclude README.md --exclude .gitignore --exclude deploy.lftp ./ $REMOTE_DIR
+          bye
+          EOF
+          lftp -f deploy.lftp
