@@ -160,7 +160,6 @@
  "Sponsors &amp; Partners": "Sponsoren &amp; Partner",
  "Join the Crew": "Kommen Sie an Bord",
  "Supported by": "Unterstützt von",
- "<span>Hochschule Rhein-Waal<em>Home university</em></span>": "<span>Hochschule Rhein-Waal<em>Unsere Hochschule</em></span>",
  "<span>HSRW Förderverein<em>Friends &amp; supporters of HSRW</em></span>": "<span>HSRW Förderverein<em>Freunde &amp; Förderer der HSRW</em></span>",
  "Main partner": "Hauptpartner",
  "Admiral": "Admiral",
@@ -233,5 +232,6 @@
  "Send message": "Nachricht senden",
  "I’m interested in": "Mein Anliegen",
  "<a href=\"#about\">About</a> <a href=\"#focus\">Focus</a> <a href=\"#history\">History</a> <a href=\"#team\">Team</a> <a href=\"#game\">Play</a> <a href=\"news/\">News</a> <a href=\"stt-2027/\">Race 2027</a> <a href=\"dive.html\">Dive School</a> <a href=\"trim/\">Isurus Trim</a> <a href=\"#connect\">Contact</a>": "<a href=\"#about\">Über uns</a> <a href=\"#focus\">Fokus</a> <a href=\"#history\">Geschichte</a> <a href=\"#team\">Team</a> <a href=\"#game\">Spiele</a> <a href=\"news/\">News</a> <a href=\"stt-2027/\">Rennen 2027</a> <a href=\"dive.html\">Tauchschule</a> <a href=\"trim/\">Isurus Trim</a> <a href=\"#connect\">Kontakt</a>",
- "Menu": "Menü"
+ "Menu": "Menü",
+ "Hochschule Rhein-Waal – Rhine-Waal University of Applied Sciences": "Hochschule Rhein-Waal"
 }

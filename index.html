@@ -639,6 +639,8 @@
   .sponsor-row { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
   .sponsor-logo { display: flex; align-items: center; justify-content: center; min-width: 220px; height: 96px; padding: 14px 26px; border: 1px solid #e6edf2; border-radius: 2px; background: #fbfdfe; }
   .sponsor-logo img { max-height: 64px; max-width: 200px; object-fit: contain; }
+  a.sponsor-logo { transition: border-color .2s, box-shadow .2s; }
+  a.sponsor-logo:hover { border-color: var(--cyan); box-shadow: 0 10px 24px -18px rgba(6,26,46,.5); }
   .sponsor-logo span { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; color: var(--navy); letter-spacing: .02em; line-height: 1.1; }
   .sponsor-logo span em { display: block; font-style: normal; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8fa2b3; margin-top: 3px; }
   .tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 56px; text-align: left; }
@@ -1606,7 +1608,7 @@
     <div class="partners">
       <small>Supported by</small>
       <div class="sponsor-row">
-        <div class="sponsor-logo"><span>Hochschule Rhein-Waal<em>Home university</em></span></div>
+        <a class="sponsor-logo" href="https://www.hochschule-rhein-waal.de/" target="_blank" rel="noopener"><img src="img/partners/hsrw.png" alt="Hochschule Rhein-Waal – Rhine-Waal University of Applied Sciences" loading="lazy"></a>
         <div class="sponsor-logo"><span>HSRW F&ouml;rderverein<em>Friends &amp; supporters of HSRW</em></span></div>
       </div>
     </div>
