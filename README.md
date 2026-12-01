@@ -58,3 +58,11 @@ Follow us: [Instagram](https://www.instagram.com/hsrw.submarine)
 ---
 
 *Built by students, for students. 🇩🇪*
+
+## German version
+
+`de/index.html` is generated from `index.html` and `tools/de.json` by `tools/build_de.py`, which the deploy runs automatically. After changing English text, run `python3 tools/extract_strings.py` to list what still needs a German translation and add it to `tools/de.json`. Anything untranslated simply stays English on the German page.
+
+## News
+
+Each post is one Markdown file in `news/posts/`, named `YYYY-MM-DD-title.md`, with a short header (title, date, optional image and image_alt, summary). The deploy runs `tools/build_news.py`, which builds `/news/`, one page per post, the RSS feed and `sitemap.xml`. To add a post, copy an existing file, change it and push.

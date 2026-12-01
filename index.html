@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <link rel="canonical" href="https://hsrwsubmarine.de/">
+<link rel="alternate" hreflang="en" href="https://hsrwsubmarine.de/">
+<link rel="alternate" hreflang="de" href="https://hsrwsubmarine.de/de/">
+<link rel="alternate" hreflang="x-default" href="https://hsrwsubmarine.de/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HSRW Submarine Team — Redefining Marine Engineering</title>
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -109,6 +112,7 @@
   }
   nav.links a {
     position: relative;
+    white-space: nowrap;
     padding: 6px 0;
     transition: color 0.2s ease;
   }
@@ -122,6 +126,14 @@
     transition: width 0.25s ease;
   }
   nav.links a:hover::after { width: 100%; }
+  .brand span { white-space: nowrap; }
+  nav.links { margin-left: 28px; }
+  @media (max-width: 1360px) { nav.links { gap: 20px; font-size: 13.5px; } }
+  @media (max-width: 1180px) { nav.links { gap: 14px; font-size: 13px; } .nav-cta { padding: 10px 14px; font-size: 12px; } }
+  @media (max-width: 1040px) { nav.links a[href="#focus"], nav.links a[href="#game"] { display: none; } }
+  .lang-sw { margin-left: auto; margin-right: 14px; color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; letter-spacing: .08em; padding: 6px 10px; border: 1.5px solid rgba(255,255,255,.45); transition: border-color .2s, color .2s; }
+  .lang-sw:hover { border-color: var(--cyan); color: var(--cyan); }
+  nav.links + .lang-sw { margin-left: 18px; }
   .nav-cta {
     background: #fff;
     color: var(--navy);
@@ -1133,10 +1145,12 @@
       <a href="#history">History</a>
       <a href="#team">Team</a>
       <a href="#game">Play</a>
+      <a href="news/">News</a>
       <a href="dive.html">Dive School</a>
       <a href="trim/">Isurus Trim</a>
       <a href="#connect">Connect</a>
     </nav>
+    <a href="de/" class="lang-sw" hreflang="de" lang="de" title="Deutsche Version">DE</a>
     <a href="#sponsors" class="nav-cta">Become a Sponsor</a>
   </div>
 </header>
@@ -1620,6 +1634,7 @@
         <a href="#history">History</a>
         <a href="#team">Team</a>
         <a href="#game">Play</a>
+        <a href="news/">News</a>
         <a href="dive.html">Dive School</a>
         <a href="trim/">Isurus Trim</a>
         <a href="#connect">Connect</a>

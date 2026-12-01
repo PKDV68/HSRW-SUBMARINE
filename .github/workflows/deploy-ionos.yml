@@ -33,6 +33,13 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.check.outputs.skip != 'true'
 
+      - name: Build German page and news
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          pip install --quiet beautifulsoup4 markdown
+          python3 tools/build_de.py
+          python3 tools/build_news.py
+
       - name: Write stats password hash
         if: steps.check.outputs.skip != 'true'
         env:
@@ -58,7 +65,7 @@ jobs:
           set net:timeout 30
           open --env-password -u $SFTP_USER -p $SFTP_PORT sftp://$SFTP_HOST
           mkdir -pf $REMOTE_DIR
-          mirror --reverse --delete --verbose --parallel=4 --exclude-glob .git/ --exclude-glob .github/ --exclude README.md --exclude .gitignore --exclude deploy.lftp --exclude _redirects --exclude-glob logs/ --exclude-glob api/data/ ./ $REMOTE_DIR
+          mirror --reverse --delete --verbose --parallel=4 --exclude-glob .git/ --exclude-glob .github/ --exclude README.md --exclude .gitignore --exclude deploy.lftp --exclude _redirects --exclude-glob logs/ --exclude-glob api/data/ --exclude-glob tools/ --exclude-glob news/posts/ ./ $REMOTE_DIR
           bye
           EOF
           lftp -f deploy.lftp
