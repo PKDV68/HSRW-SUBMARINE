@@ -72,6 +72,8 @@
     transition: background 0.3s ease, padding 0.3s ease;
     padding: 18px 0;
   }
+  header.nav { transition: background 0.3s ease, padding 0.3s ease, transform 0.35s ease; }
+  header.nav.nav-hide { transform: translateY(-100%); }
   header.nav.scrolled {
     background: rgba(4, 16, 28, 0.92);
     padding: 12px 0;
@@ -2556,6 +2558,17 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.addEventListener('click',e=>{if(!m.hidden&&!m.contains(e.target))set(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){set(false);b.focus()}});
   addEventListener('resize',()=>{if(innerWidth>1400)set(false)});
+})();
+</script>
+<script>
+// Hide the top bar while scrolling down, bring it back as soon as you scroll up
+(()=>{const h=document.getElementById('siteNav'),menu=document.getElementById('navMenu');if(!h)return;let last=scrollY,tick=false;
+  addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;const y=scrollY,d=y-last;
+    if(menu&&!menu.hidden){h.classList.remove('nav-hide')}
+    else if(y<120||d<-4){h.classList.remove('nav-hide')}
+    else if(d>4){h.classList.add('nav-hide')}
+    if(Math.abs(d)>4)last=y})},{passive:true});
+  h.addEventListener('focusin',()=>h.classList.remove('nav-hide'));
 })();
 </script>
 <!-- Contact box: mailto links do nothing on computers without a mail app, so show the address with copy and webmail options -->
