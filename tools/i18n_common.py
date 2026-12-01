@@ -2,7 +2,7 @@
 import re
 from bs4 import BeautifulSoup, NavigableString, Tag
 
-BLOCK = {'p','h1','h2','h3','h4','h5','h6','li','a','button','figcaption','span','td','th','label','small','div','b','i','strong','em','summary','option','dt','dd','blockquote','title'}
+BLOCK = {'p','h1','h2','h3','h4','h5','h6','li','a','button','figcaption','span','td','th','label','small','div','b','i','strong','em','summary','option','dt','dd','blockquote','title','legend'}
 INLINE_OK = {'b','i','strong','em','br','span','a','code','sup','sub','u','small'}
 ATTRS = ('alt','aria-label','title','placeholder')
 META = ('description','og:title','og:description','twitter:title','twitter:description','og:image:alt','twitter:image:alt')

@@ -1,0 +1,16 @@
+{
+  "updated": "2026-12-01",
+  "note": "Edit this file to update the tracker on hsrwsubmarine.de/stt-2027/. status is one of: done, progress, todo",
+  "items": [
+    {"name": "Design in CAD", "status": "progress", "detail": "Full assembly in Autodesk Fusion: clear nose, hinged hatch, buoy and air system in place"},
+    {"name": "Emergency buoy and hatch", "status": "done", "detail": "Designed to the safety rules, ready to build"},
+    {"name": "Air system", "status": "done", "detail": "Main tank plus 3-litre backup, gauge visible through the nose"},
+    {"name": "Steering", "status": "progress", "detail": "Comparing a central joystick with a twin-lever system"},
+    {"name": "Propulsion", "status": "progress", "detail": "Pedal drive with an extended propeller shaft"},
+    {"name": "Hull", "status": "todo", "detail": "Fibreglass and cork shell, laminated in the lab with a partner company"},
+    {"name": "Transport trolley", "status": "todo", "detail": "Needed to move the submarine in and out of the tank"},
+    {"name": "Dive certificates", "status": "progress", "detail": "The whole team is training for its Open Water Diver licence"},
+    {"name": "Design report", "status": "todo", "detail": "The written report the judges score before the race"},
+    {"name": "Funding", "status": "progress", "detail": "Budget of €17,260 for the project year, sponsors welcome"}
+  ]
+}

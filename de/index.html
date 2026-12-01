@@ -131,7 +131,26 @@
   nav.links { margin-left: 28px; }
   @media (max-width: 1360px) { nav.links { gap: 20px; font-size: 13.5px; } }
   @media (max-width: 1180px) { nav.links { gap: 14px; font-size: 13px; } .nav-cta { padding: 10px 14px; font-size: 12px; } }
-  @media (max-width: 1040px) { nav.links a[href="#focus"], nav.links a[href="#game"] { display: none; } }
+  nav.links a[href="#focus"], nav.links a[href="#game"] { display: none; }
+  .nav-inner { max-width: 1360px; }
+  .nav-menu { position: absolute; left: 0; right: 0; top: 100%; background: rgba(3,15,28,.97); backdrop-filter: blur(8px); border-top: 1px solid rgba(79,209,232,.2); padding: 10px 28px 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 18px; max-height: calc(100vh - 70px); overflow-y: auto; }
+  .nav-menu[hidden] { display: none; }
+  .nav-menu a { color: #e6eef5; text-decoration: none; font-size: 16px; font-weight: 500; padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .nav-menu a:hover, .nav-menu a:focus-visible { color: var(--cyan); }
+  .nav-toggle span { transition: transform .2s, opacity .2s; }
+  .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  @media (max-width: 1400px) {
+    nav.links { display: none; }
+    header.nav .nav-toggle { display: flex; flex-direction: column; gap: 5px; background: none; border: 0; cursor: pointer; padding: 8px 4px; margin-left: 4px; }
+    .nav-toggle span { width: 24px; height: 2px; background: #fff; display: block; }
+    .nav-inner { justify-content: flex-start; }
+    .lang-sw { margin-left: auto; }
+  }
+  @media (max-width: 520px) { .nav-menu { padding: 6px 16px 18px; grid-template-columns: 1fr; } header.nav .nav-cta { display: none; } .nav-menu .menu-cta { color: var(--cyan); font-weight: 700; } }
+  .nav-menu .menu-cta { display: none; }
+  @media (max-width: 520px) { .nav-menu .menu-cta { display: block; } }
   /* Smooth scrolling (Lenis, self-hosted in js/) */
   html.lenis, html.lenis body { height: auto; }
   html.lenis { scroll-behavior: auto; }
@@ -684,6 +703,35 @@
   /* ---------- CONNECT / SOCIAL ---------- */
   .connect { background: #eef3f7; text-align: center; }
   .connect .eyebrow { display: block; }
+  .cf-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 48px; margin-top: 36px; text-align: left; align-items: start; }
+  .cf-side p { color: #3d546b; font-size: 17px; line-height: 1.65; }
+  .cf-side .cf-small { font-size: 14px; margin-top: 18px; color: #62758a; }
+  .cf-side .social-links { justify-content: flex-start; margin-top: 10px; }
+  .cf { background: #fff; border: 1px solid #e1e9f0; border-top: 2px solid var(--cyan); padding: 28px; display: grid; gap: 16px; }
+  .cf-topics { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .cf-topics legend { font-size: 13px; font-weight: 600; color: #37506a; margin-bottom: 10px; padding: 0; }
+  .cf-topics label { cursor: pointer; }
+  .cf-topics input { position: absolute; opacity: 0; pointer-events: none; }
+  .cf-topics span { display: inline-block; padding: 8px 14px; border: 1.5px solid #cfdbe6; font-size: 13.5px; font-weight: 600; color: #37506a; transition: all .15s; }
+  .cf-topics input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .cf-topics input:focus-visible + span { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cf-f { display: grid; gap: 6px; }
+  .cf-f[hidden] { display: none; }
+  .cf-f span { font-size: 13px; font-weight: 600; color: #37506a; }
+  .cf-f input, .cf-f textarea { font: inherit; font-size: 15px; color: var(--navy); background: #f7fafc; border: 1.5px solid #d5e0ea; padding: 11px 12px; width: 100%; resize: vertical; }
+  .cf-f input:focus, .cf-f textarea:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .cf-f .bad, .cf-consent.bad span { border-color: #d64545 !important; }
+  .cf-consent.bad span { color: #b02a2a; }
+  .cf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .cf-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #4c5d6f; line-height: 1.5; }
+  .cf-consent input { margin-top: 3px; width: 16px; height: 16px; flex: none; }
+  .cf .btn { justify-self: start; border: 0; cursor: pointer; }
+  .cf .btn[disabled] { opacity: .6; cursor: wait; }
+  .cf-status { font-size: 14px; min-height: 20px; margin: 0; }
+  .cf-status.ok { color: #0b7a4b; font-weight: 600; }
+  .cf-status.err { color: #b02a2a; }
+  @media (max-width: 860px) { .cf-grid { grid-template-columns: 1fr; gap: 24px; } .cf-row { grid-template-columns: 1fr; } .cf { padding: 22px 18px; } }
   .social-links {
     display: flex;
     justify-content: center;
@@ -1151,13 +1199,16 @@
 <a href="#team">Team</a>
 <a href="#game">Spiele</a>
 <a href="../news/">News</a>
+<a href="../stt-2027/">Rennen 2027</a>
 <a href="../dive.html">Tauchschule</a>
 <a href="../trim/">Isurus Trim</a>
 <a href="#connect">Kontakt</a>
 </nav>
 <a class="lang-sw" href="../" hreflang="en" lang="en" title="English version">EN</a>
 <a class="nav-cta" href="#sponsors">Sponsor werden</a>
+<button aria-controls="navMenu" aria-expanded="false" aria-label="Menü" class="nav-toggle" id="navToggle" type="button"><span></span><span></span><span></span></button>
 </div>
+<nav class="nav-menu" hidden="" id="navMenu"></nav>
 </header>
 <!-- ================= HERO ================= -->
 <section class="hero" id="top">
@@ -1425,7 +1476,7 @@
 <figure class="tl-photo crew"><img alt="Team-Selfie der HSRW-Submarine-Crew 2026, winkend auf dem Campus" loading="lazy" src="../img/team/crew-selfie.jpg"/><figcaption>Die Crew 2026</figcaption></figure>
 <div class="tl-body"><div class="tl-year">2026</div><h3>Wir bauen neu auf</h3>
 <p>Ein neues Team aus dreizehn Leuten startet das Projekt neu: ein neuer Rumpf in Entwicklung, ein neues Emblem und ein klares Ziel. Zurück ins Wasser und wieder Rennen fahren.</p>
-<div class="tl-chips"><span class="sp">Nächster Halt: eISR</span><span class="sp">Sponsoren willkommen</span></div>
+<div class="tl-chips"><a class="tl-src" href="../stt-2027/">Nächster Halt: eISR 2027 →</a><span class="sp">Sponsoren willkommen</span></div>
 <a class="btn btn-solid tl-cta" href="mailto:submarine-team@hsrw.org">Begleiten Sie uns</a></div>
 </div>
 </article>
@@ -1523,7 +1574,7 @@
 <div class="wrap reveal">
 <span class="eyebrow">Sponsoren &amp; Partner</span>
 <h2 class="section-title">Kommen Sie an Bord</h2>
-<p class="lead">Isurus startet im Juli 2027 bei den eISR Ship Tank Trials in Haslar, Großbritannien. Jedes Teil wird von Studierenden gebaut, und jeder Sponsor bekommt einen Platz an Bord – vom Logo auf dem Rumpf bis zu Ihrer eigenen Isurus im Miniaturformat.</p>
+<p class="lead">Isurus startet im Juli 2027 bei den <a href="../stt-2027/">eISR Ship Tank Trials</a> in Haslar, Großbritannien. Jedes Teil wird von Studierenden gebaut, und jeder Sponsor bekommt einen Platz an Bord – vom Logo auf dem Rumpf bis zu Ihrer eigenen Isurus im Miniaturformat.</p>
 <div class="partners">
 <small>Unterstützt von</small>
 <div class="sponsor-row">
@@ -1579,11 +1630,37 @@
 <section class="connect" id="connect">
 <div class="wrap reveal">
 <span class="eyebrow">Bleiben Sie in Kontakt</span>
-<h2 class="section-title">Folgen Sie unserer Reise</h2>
+<h2 class="section-title">Schreiben Sie uns</h2>
+<div class="cf-grid">
+<div class="cf-side">
+<p>Sie möchten Isurus sponsern, im Team mitmachen oder über uns berichten? Schreiben Sie uns, wir melden uns zurück.</p>
+<p class="cf-small">Oder verfolgen Sie den Bau auf Instagram:</p>
 <div class="social-links">
 <a aria-label="Instagram" href="https://www.instagram.com/hsrw.submarine" rel="noopener" target="_blank">
 <svg fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 24 24"><rect height="18" rx="5" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" fill="currentColor" r="1" stroke="none"></circle></svg>
 </a>
+</div>
+</div>
+<form class="cf" id="cf" novalidate="">
+<fieldset class="cf-topics">
+<legend>Mein Anliegen</legend>
+<label><input checked="" name="topic" type="radio" value="sponsor"/><span>Sponsoring</span></label>
+<label><input name="topic" type="radio" value="join"/><span>Im Team mitmachen</span></label>
+<label><input name="topic" type="radio" value="press"/><span>Presse</span></label>
+<label><input name="topic" type="radio" value="other"/><span>Etwas anderes</span></label>
+</fieldset>
+<div class="cf-row">
+<label class="cf-f"><span>Name</span><input autocomplete="name" maxlength="100" name="name" required=""/></label>
+<label class="cf-f"><span>E-Mail</span><input autocomplete="email" maxlength="200" name="email" required="" type="email"/></label>
+</div>
+<label class="cf-f" data-for="sponsor press other"><span>Unternehmen oder Organisation (optional)</span><input autocomplete="organization" maxlength="150" name="org"/></label>
+<label class="cf-f" data-for="join" hidden=""><span>Was studieren Sie?</span><input maxlength="150" name="study"/></label>
+<label class="cf-f"><span>Nachricht</span><textarea maxlength="5000" minlength="10" name="message" required="" rows="5"></textarea></label>
+<label aria-hidden="true" class="cf-hp">Website <input autocomplete="off" name="website" tabindex="-1"/></label>
+<label class="cf-consent"><input name="consent" required="" type="checkbox"/><span>Ich bin einverstanden, dass meine Angaben zur Beantwortung meiner Nachricht gespeichert und verwendet werden, wie in der <a href="../datenschutz/">Datenschutzerklärung</a> beschrieben.</span></label>
+<button class="btn btn-solid" type="submit">Nachricht senden</button>
+<p class="cf-status" id="cfStatus" role="status"></p>
+</form>
 </div>
 </div>
 </section>
@@ -1598,7 +1675,7 @@
         </div>
 <p style="margin-top:10px; max-width:280px; font-size:13px;">Hochschule Rhein-Waal · Kleve, Deutschland</p>
 </div>
-<div class="foot-links"><a href="#about">Über uns</a> <a href="#focus">Fokus</a> <a href="#history">Geschichte</a> <a href="#team">Team</a> <a href="#game">Spiele</a> <a href="../news/">News</a> <a href="../dive.html">Tauchschule</a> <a href="../trim/">Isurus Trim</a> <a href="#connect">Kontakt</a></div>
+<div class="foot-links"><a href="#about">Über uns</a> <a href="#focus">Fokus</a> <a href="#history">Geschichte</a> <a href="#team">Team</a> <a href="#game">Spiele</a> <a href="../news/">News</a> <a href="../stt-2027/">Rennen 2027</a> <a href="../dive.html">Tauchschule</a> <a href="../trim/">Isurus Trim</a> <a href="#connect">Kontakt</a></div>
 </div>
 <div class="foot-bottom"><span>© 2026 HSRW Submarine Team. Alle Rechte vorbehalten. · <a href="../impressum/" style="color:inherit">Impressum</a> · <a href="../datenschutz/" style="color:inherit">Datenschutz</a></span> <span>Von Studierenden, für Studierende.</span></div>
 </div>
@@ -2446,6 +2523,38 @@ window.addEventListener('DOMContentLoaded',()=>{
   const sync=()=>boxes.some(b=>!b.hidden)?lenis.stop():lenis.start();
   boxes.forEach(b=>new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['hidden']}));
 });
+</script>
+<script>
+// Contact form: sends to api/contact.php (saved on the server and emailed to the team)
+(()=>{const f=document.getElementById('cf');if(!f)return;const de=document.documentElement.lang==='de',st=document.getElementById('cfStatus'),t0=Date.now();
+  const M=de?{ok:'Danke! Ihre Nachricht ist angekommen. Wir melden uns bald.',invalid:'Bitte füllen Sie Name, eine gültige E-Mail-Adresse und eine Nachricht (mindestens 10 Zeichen) aus.',consent:'Bitte stimmen Sie der Datenschutzerklärung zu.',rate:'Zu viele Nachrichten in kurzer Zeit. Bitte versuchen Sie es später noch einmal.',server:'Das hat leider nicht geklappt. Bitte schreiben Sie uns an submarine-team@hsrw.org.',sending:'Wird gesendet…'}
+    :{ok:'Thank you! Your message has arrived. We will get back to you soon.',invalid:'Please fill in your name, a valid email address and a message (at least 10 characters).',consent:'Please agree to the privacy policy.',rate:'Too many messages in a short time. Please try again later.',server:'Sorry, that did not work. Please write to us at submarine-team@hsrw.org.',sending:'Sending…'};
+  const sync=()=>{const t=f.topic.value;f.querySelectorAll('[data-for]').forEach(el=>{el.hidden=!el.dataset.for.split(' ').includes(t)})};
+  f.addEventListener('change',e=>{if(e.target.name==='topic')sync();e.target.classList&&e.target.classList.remove('bad');if(e.target.name==='consent')e.target.parentNode.classList.remove('bad');if(st.classList.contains('err')){st.textContent='';st.className='cf-status'}});
+  sync();
+  f.addEventListener('submit',async e=>{e.preventDefault();st.className='cf-status';
+    let bad=false;['name','email','message'].forEach(n=>{const el=f[n],ok=el.checkValidity()&&el.value.trim().length>(n==='message'?9:0);el.classList.toggle('bad',!ok);if(!ok)bad=true});
+    if(bad){st.textContent=M.invalid;st.classList.add('err');return}
+    if(!f.consent.checked){f.consent.parentNode.classList.add('bad');st.textContent=M.consent;st.classList.add('err');return}
+    const b=f.querySelector('button');b.disabled=true;st.textContent=M.sending;
+    const d={topic:f.topic.value,name:f.name.value,email:f.email.value,org:f.org.value,study:f.study.value,message:f.message.value,website:f.website.value,consent:true,t:t0,lang:de?'de':'en'};
+    try{const r=await fetch('/api/contact.php',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.ok){f.reset();sync();st.textContent=M.ok;st.classList.add('ok')}else{st.textContent=M[j.error]||M.server;st.classList.add('err')}}
+    catch(_){st.textContent=M.server;st.classList.add('err')}
+    b.disabled=false});
+})();
+</script>
+<script>
+// Menu button for screens where the nav links don't fit: copies the nav links (including Focus and Play) into a drop-down panel
+(()=>{const b=document.getElementById('navToggle'),m=document.getElementById('navMenu'),links=document.querySelector('nav.links');if(!b||!m||!links)return;
+  m.innerHTML=links.innerHTML;const cta=document.querySelector('.nav-cta');if(cta){const a=cta.cloneNode(true);a.className='menu-cta';m.appendChild(a)}
+  const set=o=>{m.hidden=!o;b.setAttribute('aria-expanded',o)};
+  b.addEventListener('click',e=>{e.stopPropagation();set(m.hidden)});
+  m.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+  document.addEventListener('click',e=>{if(!m.hidden&&!m.contains(e.target))set(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){set(false);b.focus()}});
+  addEventListener('resize',()=>{if(innerWidth>1400)set(false)});
+})();
 </script>
 <!-- Contact box: mailto links do nothing on computers without a mail app, so show the address with copy and webmail options -->
 <style>
