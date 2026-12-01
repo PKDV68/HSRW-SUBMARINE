@@ -132,6 +132,11 @@
   @media (max-width: 1360px) { nav.links { gap: 20px; font-size: 13.5px; } }
   @media (max-width: 1180px) { nav.links { gap: 14px; font-size: 13px; } .nav-cta { padding: 10px 14px; font-size: 12px; } }
   @media (max-width: 1040px) { nav.links a[href="#focus"], nav.links a[href="#game"] { display: none; } }
+  /* Smooth scrolling (Lenis, self-hosted in js/) */
+  html.lenis, html.lenis body { height: auto; }
+  html.lenis { scroll-behavior: auto; }
+  .lenis.lenis-stopped { overflow: clip; }
+  .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
   .lang-sw { margin-left: auto; margin-right: 14px; color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; letter-spacing: .08em; padding: 6px 10px; border: 1.5px solid rgba(255,255,255,.45); transition: border-color .2s, color .2s; }
   .lang-sw:hover { border-color: var(--cyan); color: var(--cyan); }
   nav.links + .lang-sw { margin-left: 18px; }
@@ -1598,7 +1603,7 @@
 <div class="foot-bottom"><span>© 2026 HSRW Submarine Team. Alle Rechte vorbehalten. · <a href="../impressum/" style="color:inherit">Impressum</a> · <a href="../datenschutz/" style="color:inherit">Datenschutz</a></span> <span>Von Studierenden, für Studierende.</span></div>
 </div>
 </footer>
-<div aria-label="Fotoansicht" aria-modal="true" class="lb" hidden="" id="lb" role="dialog">
+<div aria-label="Fotoansicht" aria-modal="true" class="lb" data-lenis-prevent="" hidden="" id="lb" role="dialog">
 <button aria-label="Foto schließen" class="lb-x" id="lbX" type="button">×</button>
 <figure><img alt="" id="lbImg" src=""/><figcaption id="lbCap"></figcaption></figure>
 </div>
@@ -2395,7 +2400,7 @@
     });
   })();
 </script>
-<div aria-labelledby="tmName" aria-modal="true" class="tm" hidden="" id="tm" role="dialog">
+<div aria-labelledby="tmName" aria-modal="true" class="tm" data-lenis-prevent="" hidden="" id="tm" role="dialog">
 <div class="tm-card">
 <button aria-label="Schließen" class="tm-x" type="button">×</button>
 <img alt="" id="tmImg" src=""/>
@@ -2428,6 +2433,20 @@
   document.addEventListener('keydown',e=>{if(tm.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
 })();
 </script>
+<script defer="" src="../js/lenis.min.js"></script>
+<script>
+// Smooth, slightly slower scrolling for mouse wheels and in-page links. Touch scrolling stays native,
+// and visitors who ask their system for reduced motion get normal scrolling.
+window.addEventListener('DOMContentLoaded',()=>{
+  if(!window.Lenis||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const lenis=new Lenis({autoRaf:true,lerp:0.08,wheelMultiplier:0.9,anchors:{offset:0,duration:1.4}});
+  window.lenis=lenis;
+  // Pause while a pop-up is open so the page behind it doesn't move
+  const boxes=['tm','lb','mbx'].map(id=>document.getElementById(id)).filter(Boolean);
+  const sync=()=>boxes.some(b=>!b.hidden)?lenis.stop():lenis.start();
+  boxes.forEach(b=>new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['hidden']}));
+});
+</script>
 <!-- Contact box: mailto links do nothing on computers without a mail app, so show the address with copy and webmail options -->
 <style>
 .mbx{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(3,15,28,.72);padding:20px}
@@ -2444,7 +2463,7 @@
 .mbx a.mbx-o:hover,.mbx-copy:hover{filter:brightness(1.15)}
 .mbx-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#9db2c6;font-size:24px;line-height:1}
 </style>
-<div aria-labelledby="mbxT" aria-modal="true" class="mbx" hidden="" id="mbx" role="dialog">
+<div aria-labelledby="mbxT" aria-modal="true" class="mbx" data-lenis-prevent="" hidden="" id="mbx" role="dialog">
 <div class="mbx-card">
 <button aria-label="Schließen" class="mbx-x" type="button">×</button>
 <h3 id="mbxT">Kontakt aufnehmen</h3>
