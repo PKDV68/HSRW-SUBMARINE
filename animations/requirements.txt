@@ -1,0 +1,5 @@
+manim==0.19.0
+pillow<11        # manim 0.19 ImageMobject breaks on Pillow 11+
+av>=9,<14        # manim 0.19 video writer breaks on PyAV 14+
+numpy
+scipy            # music.py
