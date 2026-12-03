@@ -16,7 +16,7 @@ config.background_color = "#000000"
 
 
 def chapter(scene, num, title):
-    n = Tex(rf"{num}", font_size=32, color=GREY_)
+    n = Tex(rf"{num}", font_size=50, color=GREY_)  # 50 * 0.55 shrink = 27.5 pt, the series minimum
     t = Tex(title, font_size=58)
     g = VGroup(n, t).arrange(DOWN, buff=0.3)
     scene.play(FadeIn(n, shift=UP * 0.2), Write(t), run_time=1.2)
@@ -136,16 +136,21 @@ class E2S1Pitch(Scene):
 
         # verdict: plot the events against pitch
         self.play(*[FadeOut(m) for m in (tp, ts, dot, drag, ax, xl, yl, leg)], panel.animate.to_edge(RIGHT, buff=0.9))
-        ax2 = Axes(x_range=[0.6, 1.6, 0.2], y_range=[-8, 2, 2], x_length=6.4, y_length=3.6,
-                   axis_config={"color": GREY_, "include_tip": False, "font_size": 22}).to_edge(LEFT, buff=0.8).shift(UP * 0.15)
-        ax2.add_coordinates()
+        ax2 = Axes(x_range=[0.6, 1.6, 0.2], y_range=[-8, 2, 2], x_length=6.4, y_length=3.2,
+                   axis_config={"color": GREY_, "include_tip": False, "font_size": 22}).to_edge(LEFT, buff=0.8).shift(UP * 0.35)
+        ax2.y_axis.add_numbers(x_values=[-8, -6, -4, -2, 2], font_size=22)
+        # x tick labels on a baseline at the bottom: the y = 0 axis runs through the curves, so labels there get crossed
+        xb = VGroup(Line(ax2.c2p(0.6, -8), ax2.c2p(1.6, -8), color=GREY_, stroke_width=2))
+        for xv in (0.6, 0.8, 1.0, 1.2, 1.4, 1.6):
+            xb.add(Line(ax2.c2p(xv, -8), ax2.c2p(xv, -8) + DOWN * 0.07, color=GREY_, stroke_width=2),
+                   MathTex(f"{xv:.1f}", font_size=22).move_to(ax2.c2p(xv, -8) + DOWN * 0.25))
         b0 = [q for q in pit if abs(q["pd"] - 1.0) < 1e-6][0]
         better = lambda q, k, up: (q[k] / b0[k] - 1) * 100 if up else (b0[k] / q[k] - 1) * 100
         l1 = ax2.plot_line_graph(pds, [better(q, "boll", 1) for q in pit], add_vertex_dots=False, line_color=BLUE_, stroke_width=3)
         l2 = ax2.plot_line_graph(pds, [better(q, "spr", 0) for q in pit], add_vertex_dots=False, line_color=ORANGE_, stroke_width=3)
         yl2 = Tex(r"\% better than $P/D = 1$", font_size=27, color=GREY_).next_to(ax2, UP, buff=0.1).align_to(ax2, LEFT)
-        xl2 = MathTex(r"P/D", font_size=28, color=GREY_).next_to(ax2.x_axis, DOWN, buff=0.35).align_to(ax2, RIGHT)
-        self.play(Create(ax2), FadeIn(yl2, xl2))
+        xl2 = MathTex(r"P/D", font_size=28, color=GREY_).next_to(xb, DOWN, buff=0.1).align_to(ax2, RIGHT)
+        self.play(Create(ax2), FadeIn(yl2, xl2, xb))
         self.play(Create(l1), Create(l2), run_time=1.5)
         lab1 = Tex(r"bollard pull", color=BLUE_, font_size=28).next_to(ax2.c2p(1.45, -4.5), RIGHT, buff=0.1)
         lab2 = Tex(r"200 m time", color=ORANGE_, font_size=28).next_to(ax2.c2p(0.66, -5.0), RIGHT, buff=0.15)
@@ -207,7 +212,7 @@ class E2S2Tail(Scene):
         # wake swirl behind the hat
         swirl = VGroup(*[Arc(radius=0.12 + 0.05 * i, start_angle=0, angle=PI * 1.4, color=ORANGE_, stroke_width=2).move_to(hat.get_right() + RIGHT * (0.35 + 0.28 * i) + UP * 0.05 * (-1) ** i) for i in range(4)])
         self.play(LaggedStart(*[Create(s) for s in swirl], lag_ratio=0.2), run_time=1.2)
-        e1 = MathTex(r"R_\text{hub} = \tfrac12 \rho v^2 \,(C_dA)_\text{hub}", font_size=42).shift(DOWN * 0.7)
+        e1 = MathTex(r"R_\text{hub} = \tfrac12 \rho v^2 \,(C_dA)_\text{hub}", font_size=42).shift(DOWN * 0.4)
         self.play(Write(e1))
         th, co = E["hub"]["tophat"], E["hub"]["cone"]
         q = 0.5 * C["rho"] * th["v"] ** 2
@@ -252,8 +257,8 @@ class E2S3Rudders(Scene):
         self.play(Write(eq))
         # rudder drawing that grows
         chord = 0.20
-        rudder = always_redraw(lambda: Rectangle(width=chord * 5, height=span.get_value() * 5, fill_color=ORANGE_, fill_opacity=1, stroke_color=WHITE, stroke_width=2).move_to([-4.2, -2.1, 0], aligned_edge=DOWN))
-        base = Line([-4.9, -2.1, 0], [-3.5, -2.1, 0], color=GREY_)
+        rudder = always_redraw(lambda: Rectangle(width=chord * 5, height=span.get_value() * 5, fill_color=ORANGE_, fill_opacity=1, stroke_color=WHITE, stroke_width=2).move_to([-4.2, -2.6, 0], aligned_edge=DOWN))
+        base = Line([-4.9, -2.6, 0], [-3.5, -2.6, 0], color=GREY_)  # low enough that the 24 cm rudder doesn't reach the caption
         rlab = always_redraw(lambda: Tex(rf"{span.get_value()*100:.0f} $\times$ 20 cm", font_size=28).next_to(base, DOWN, buff=0.15))
         self.play(Create(base), FadeIn(rudder), FadeIn(rlab))
 
@@ -301,7 +306,7 @@ class E2S4Summary(Scene):
             Tex(rf"\textbf{{Tail cone for racing}} \quad ${co['spr']-th['spr']:.1f}$ s on the 200 m", font_size=36, color=AQUA_),
             Tex(r"\textbf{Rudders} $\approx$ 17 $\times$ 20 cm \quad full 0.5 m pole clearance", font_size=36, color=BLUE_),
             Tex(r"\textbf{Gear ratio} so cadence sits near 55--60 rpm \quad pitch is secondary", font_size=36),
-            Tex(r"\textbf{Calibrate}: one timed run, one bollard test, one turning circle", font_size=36, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.45).next_to(h, DOWN, buff=0.7)
+            Tex(r"\textbf{Calibrate}: one timed run, one bollard test, one turning circle", font_size=36, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.7).next_to(h, DOWN, buff=0.9)
         self.play(Write(h))
         for r in rows:
             self.play(FadeIn(r, shift=RIGHT * 0.3), run_time=0.8)
@@ -339,7 +344,7 @@ class E3S1Righting(Scene):
         sec = section().shift(LEFT * 3.2 + DOWN * 0.3)
         self.play(FadeIn(sec, scale=0.9))
         G, B = sec[3], sec[4]
-        gl = MathTex("G", color=ORANGE_, font_size=36).next_to(G, LEFT, buff=0.15)
+        gl = MathTex("G", color=ORANGE_, font_size=36).next_to(G, RIGHT, buff=0.15)  # B left, G right: labels don't touch
         bl = MathTex("B", color=BLUE_, font_size=36).next_to(B, LEFT, buff=0.15)
         self.play(FadeIn(gl, bl))
         txt = VGroup(Tex(r"$G$: centre of gravity (where the weight acts)", font_size=30, color=ORANGE_),
@@ -400,6 +405,17 @@ class E3S2Torque(Scene):
         self.remove(sec); self.add(live)
         torque = always_redraw(lambda: Arc(radius=2.4, start_angle=PI * 0.62, angle=PI * 0.5, color=ORANGE_, stroke_width=6).move_arc_center_to(piv).add_tip(tip_length=0.25))
         self.play(Create(torque))
+        # direct labels (never colour alone): torque arrow, G, B and the hatch, all tracking the rolling hull
+        qlab = MathTex("Q", color=ORANGE_, font_size=40).move_to(piv + 2.8 * np.array([np.cos(PI * 0.87), np.sin(PI * 0.87), 0]))
+        glab = always_redraw(lambda: MathTex("G", color=ORANGE_, font_size=32).next_to(live[3], RIGHT, buff=0.12))
+        blab = always_redraw(lambda: MathTex("B", color=BLUE_, font_size=32).next_to(live[4], LEFT, buff=0.12))
+
+        def hatch_lab():
+            c = live[2].get_center()
+            d = (c - piv) / np.linalg.norm(c - piv)
+            return Tex("hatch", font_size=27, color=AQUA_).move_to(c - d * 0.5)  # inside the hull, clear of the Q arrow
+        hlab = always_redraw(hatch_lab)
+        self.play(FadeIn(qlab, glab, blab, hlab))
         tab = VGroup(
             Tex(rf"cruise, 180 W: $Q = {RL['Qcruise']:.1f}$ N\,m", font_size=32),
             Tex(rf"bollard, 350 W: $Q = {RL['Qboll']:.1f}$ N\,m", font_size=32),
@@ -415,7 +431,7 @@ class E3S2Torque(Scene):
         cl = Tex(rf"cruise: heels {ph_c:.0f}$^\circ$", font_size=34, color=YELLOW).next_to(eqb, DOWN, buff=0.35)
         self.play(FadeIn(cl))
         self.wait(1.5)
-        bl = Tex(rf"bollard: $Q/(mg\overline{{BG}}) = {RL['Qboll']/(MG*0.005):.2f} > 1$, no balance: it rolls over", font_size=30, color=RED_).move_to(cl)
+        bl = Tex(rf"bollard: $Q/(mg\overline{{BG}}) = {RL['Qboll']/(MG*0.005):.2f} > 1$\\no balance: it rolls over", font_size=30, color=RED_).next_to(eqb, DOWN, buff=0.35)
         self.play(Transform(cl, bl))
         self.play(phi.animate.set_value(160), run_time=3, rate_func=rate_functions.ease_in_quad)
         self.wait(1.5)
@@ -451,7 +467,7 @@ class E3S3Fix(Scene):
         bg = ValueTracker(5)
         dc = always_redraw(lambda: Dot(ax.c2p(bg.get_value(), heel(RL["Qcruise"], bg.get_value())), color=WHITE))
         db = always_redraw(lambda: Dot(ax.c2p(bg.get_value(), heel(RL["Qboll"], bg.get_value())), color=WHITE))
-        vl = always_redraw(lambda: DashedLine(ax.c2p(bg.get_value(), 0), ax.c2p(bg.get_value(), 90), color=WHITE, stroke_width=1.5))
+        vl = always_redraw(lambda: DashedLine(ax.c2p(bg.get_value(), 0), ax.c2p(bg.get_value(), 68), color=WHITE, stroke_width=1.5))  # stops below the curve labels
         self.play(FadeIn(dc, db, vl))
         # section on the right showing the bollard heel live
         sec = section(0.28).scale(0.75).move_to([4.2, 0.6, 0])
