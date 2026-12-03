@@ -1233,6 +1233,7 @@
       <a href="stt-2027/">Race 2027</a>
       <a href="dive.html">Dive School</a>
       <a href="trim/">Isurus Trim</a>
+      <a href="sim/">Isurus Sim</a>
       <a href="#connect">Contact</a>
     </nav>
     <a href="de/" class="lang-sw" hreflang="de" lang="de" title="Deutsche Version">DE</a>
@@ -1703,6 +1704,7 @@
         <a href="stt-2027/">Race 2027</a>
         <a href="dive.html">Dive School</a>
         <a href="trim/">Isurus Trim</a>
+        <a href="sim/">Isurus Sim</a>
         <a href="#connect">Contact</a>
       </div>
     </div>
@@ -2360,6 +2362,7 @@
         var other = el('button', 'g-btn alt', 'Try another game'); other.type = 'button'; other.addEventListener('click', function(){ $('gOtherBtn').click(); });
         btns.appendChild(again); btns.appendChild(other); r.appendChild(btns);
         r.appendChild(el('p', 'b-hint', 'Numbers are simplified for fun. Real sub design is a lot of testing, which is what our team does.'));
+        var real = el('p', 'b-hint', 'Want real physics? Our engineers use the '); var ra = el('a', '', 'Isurus performance simulator'); ra.href = '/sim/'; ra.style.color = 'var(--cyan)'; real.appendChild(ra); real.appendChild(document.createTextNode(': drag, propeller, pilot power and the STT 2027 events.')); r.appendChild(real);
         panel.appendChild(r);
         stage.scrollIntoView({behavior:'smooth', block:'start'});
       }
