@@ -1,0 +1,33 @@
+# Isurus video series: notes for Claude Code
+
+Manim CE 0.19 explainer videos about the Isurus human-powered submarine (HSRW Submarine Team, STT 2027 at Haslar). Pablo (chief engineer) owns this. See README.md for setup and the episode/scene map.
+
+## Workflow
+- Iterate one scene at a time: `python build.py --scene <Scene> -q low` (renders and opens it). Pablo can watch the preview and give feedback directly.
+- Before calling a change done, look at it: grab stills at about 30 %, 60 % and 90 % of each changed scene (`ffmpeg -ss <t> -i <mp4> -frames:v 1 x.png`) and check for overlapping or clipped text, labels on top of lines, and anything outside the 16:9 frame.
+- Final renders: `python build.py` (1080p60, music, thumbnails, descriptions). Full series takes roughly 45–60 min.
+
+## Facts and numbers
+- Every number on screen must come from `data.json` / `data2.json` (exported from `../sim/engine.js`) or from a team document (e.g. D47 tow-point calcs, the 26 Nov trim estimate). Never invent values. If something is an estimate, say so on screen.
+- The model is uncalibrated (flooded-hull drag allowance, rudder turning gain, pilot power are guesses). Results are framed as predictions to confirm in the pool.
+- Known honest corrections already in the videos: propeller pitch changes events by only 1–2 % (cadence absorbs it); BG ≈ 5 mm comes from the 26 Nov trim estimate.
+
+## Style
+- Black background, LaTeX (Computer Modern) for all text and maths. No `Text()`/Pango.
+- Series colours (validated for colour-blind separation on black, all pairs): thrust/peak `#338ced` (blue), resistance `#e76624` (orange), mass/water/sustained `#00a888` (aqua), muted text `#8a8a8a`, warnings `YELLOW`, danger `#ff5a3c`. Never use colour alone: label lines directly.
+- Minimum on-screen text size: `font_size=27` for notes, 30+ for anything important.
+- Chapter header pattern: `chapter(scene, "Part N", title)`; episode title: `episode_title(...)`; every episode starts with `Sting`, Ep 2 and 4 end with `EndCard`.
+
+## Gotchas
+- `ImageMobject.set_opacity()` overwrites the PNG's transparency (the whole rectangle appears). Use `FadeIn`/`FadeOut` on images instead.
+- Pillow must stay < 11 and PyAV < 14 for Manim 0.19.
+- `always_redraw` objects with `DecimalNumber`: re-attach unit labels with an updater so they don't drift.
+- `isurus4.py` imports helpers from `isurus2.py`: run Manim from this folder.
+
+## Git
+- Every commit and PR shows Pablo as the only author (`PABLO <pablo.villota.hafen@gmail.com>`). No Claude co-author, session, or "Generated with" lines.
+- Pushing to `main` deploys the website (this folder is excluded from the upload). Don't commit `media/` or `out/`.
+
+## Ideas not done yet
+- Voiceover: Pablo narrates, or use the `manim-voiceover` plugin (recorder or TTS) and sync scenes to the audio.
+- Vertical 9:16 cuts for Instagram, German version, embed the episodes on /sim.
