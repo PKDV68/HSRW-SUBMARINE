@@ -819,6 +819,8 @@
     font-size: 13.5px;
     flex-wrap: wrap;
   }
+  footer .foot-links a { display: inline-block; padding: 6px 0; } /* taller tap targets (WCAG 24px) */
+  @media (max-width: 760px) { footer .foot-links { gap: 4px 26px; } footer .foot-links a { padding: 10px 0; } }
   footer .foot-links a:hover { color: #fff; }
   .foot-bottom {
     display: flex;
