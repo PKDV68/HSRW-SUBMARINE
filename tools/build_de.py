@@ -38,6 +38,9 @@ for el in soup.find_all(True):
         v = el.get(a)
         if v and not skip.match(v):
             el[a] = '../' + v
+    v = el.get('srcset')
+    if v:  # "img/a-900.webp 900w, img/a.webp 1600w" -> each relative URL gets ../
+        el['srcset'] = ', '.join(('../' + c.strip() if not re.match(r'(https?:)?/|data:|#|\.\./', c.strip()) else c.strip()) for c in v.split(','))
 for m in soup.find_all('meta', property='og:url'):
     m['content'] = 'https://hsrwsubmarine.de/de/'
 for m in soup.find_all('meta', property='og:locale'):

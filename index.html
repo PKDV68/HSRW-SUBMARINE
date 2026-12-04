@@ -132,7 +132,7 @@
   nav.links { margin-left: 28px; }
   @media (max-width: 1360px) { nav.links { gap: 20px; font-size: 13.5px; } }
   @media (max-width: 1180px) { nav.links { gap: 14px; font-size: 13px; } .nav-cta { padding: 10px 14px; font-size: 12px; } }
-  nav.links a[href="#focus"], nav.links a[href="#game"] { display: none; }
+  nav.links a[href="#focus"], nav.links a[href="#game"], nav.links a[href$="trim/"], nav.links a[href$="sim/"] { display: none; } /* team tools: still in the menu and footer */
   .nav-inner { max-width: 1360px; }
   .nav-menu { position: absolute; left: 0; right: 0; top: 100%; background: rgba(3,15,28,.97); backdrop-filter: blur(8px); border-top: 1px solid rgba(79,209,232,.2); padding: 10px 28px 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 18px; max-height: calc(100vh - 70px); overflow-y: auto; }
   .nav-menu[hidden] { display: none; }
@@ -149,6 +149,14 @@
     .nav-inner { justify-content: flex-start; }
     .lang-sw, nav.links + .lang-sw { margin-left: auto !important; }
   }
+  /* When the links don't fit next to the logo (long German labels, mid-size screens) the header measures
+     itself and switches to the menu button, same as below 1240px. */
+  header.nav .brand { flex: none; }
+  header.nav.nav-compact nav.links { display: none; }
+  header.nav.nav-compact .nav-toggle { display: flex; flex-direction: column; gap: 5px; background: none; border: 0; cursor: pointer; padding: 8px 4px; margin-left: 4px; }
+  header.nav.nav-compact .nav-toggle span { width: 24px; height: 2px; background: #fff; display: block; }
+  header.nav.nav-compact .nav-inner { justify-content: flex-start; }
+  header.nav.nav-compact .lang-sw { margin-left: auto !important; }
   @media (max-width: 520px) { .nav-menu { padding: 6px 16px 18px; grid-template-columns: 1fr; } header.nav .nav-cta { display: none; } .nav-menu .menu-cta { color: var(--cyan); font-weight: 700; } }
   .nav-menu .menu-cta { display: none; }
   @media (max-width: 520px) { .nav-menu .menu-cta { display: block; } }
@@ -440,6 +448,27 @@
   .reveal-delay-2.in-view { transition-delay: 0.16s; }
   .reveal-delay-3.in-view { transition-delay: 0.24s; }
   .reveal-delay-4.in-view { transition-delay: 0.32s; }
+
+  /* ---------- VIDEO SERIES TEASER ---------- */
+  .vt { padding: 90px 0 30px; }
+  .vt-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 34px; }
+  .vt-head p { max-width: 560px; color: #4a6076; margin: 12px 0 0; }
+  .vt-head .btn-solid { background: var(--navy); color: #fff; }
+  .vt-head .btn-solid:hover { box-shadow: 0 10px 24px rgba(6,26,46,.3); }
+  .vt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .vt-card { display: flex; flex-direction: column; background: #fff; border: 1px solid #dbe5ee; border-top: 2px solid var(--cyan); color: inherit; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease; }
+  .vt-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgba(6,26,46,.45); }
+  .vt-card:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .vt-th { position: relative; }
+  .vt-th img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; background: #000; }
+  .vt-th span { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.78); color: #fff; font: 600 12px/1 ui-monospace, Menlo, Consolas, monospace; padding: 4px 6px; border-radius: 2px; }
+  .vt-th::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(79,209,232,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='%23030f1c'/%3E%3C/svg%3E") center/26px no-repeat; opacity: 0; transition: opacity .2s ease; }
+  .vt-card:hover .vt-th::after, .vt-card:focus-visible .vt-th::after { opacity: 1; }
+  .vt-in { padding: 14px 16px 18px; }
+  .vt-in small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+  .vt-in strong { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 22px; line-height: 1.1; margin-top: 4px; color: var(--navy); }
+  @media (max-width: 980px) { .vt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .vt-grid { gap: 14px; } .vt-in strong { font-size: 19px; } }
 
   /* ---------- ABOUT / AWARD ---------- */
   .about-grid {
@@ -1269,7 +1298,7 @@
       <h2 class="section-title">Who We Are</h2>
     </div>
     <div class="about-grid">
-      <img class="reveal" src="img/team/crew-dock.jpg" alt="The HSRW Submarine Team together on the boardwalk by the old harbour crane in Kleve" loading="lazy" width="1600" height="1200">
+      <img class="reveal" src="img/team/crew-dock.webp" srcset="img/team/crew-dock-900.webp 900w, img/team/crew-dock.webp 1600w" sizes="(max-width: 900px) 92vw, 560px" alt="The HSRW Submarine Team together on the boardwalk by the old harbour crane in Kleve" loading="lazy" decoding="async" width="1600" height="1200">
       <div class="about-copy reveal reveal-delay-1">
         <p>The HSRW Submarine Team is a student-run engineering group at Hochschule Rhein-Waal, building a human-powered submarine from the ground up. The project goes back to 2013, with boats that have raced and won prizes across Europe and the USA. Now a new generation of students is rebuilding the team and the submarine, with the goal of racing again in July 2027.</p>
         <p style="margin-top:14px;">We combine mechatronics, hydrodynamics and hands-on building, and we learn by making something that really has to work underwater.</p>
@@ -1313,6 +1342,26 @@
   </div>
 </section>
 
+<!-- ================= VIDEO SERIES ================= -->
+<section id="videos" class="vt" aria-label="Isurus video series">
+  <div class="wrap">
+    <div class="vt-head reveal">
+      <div>
+        <span class="eyebrow">Isurus series</span>
+        <h2 class="section-title">The maths, animated</h2>
+        <p>Short animated episodes on the physics behind Isurus: drag, the propeller and the pilot, stability and the tow point, straight from the simulator we design it with.</p>
+      </div>
+      <a class="btn btn-solid" href="videos/">Watch the series</a>
+    </div>
+    <div class="vt-grid">
+      <a class="vt-card reveal reveal-delay-1" href="videos/ep1/"><div class="vt-th"><img src="videos/ep1.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"><span>3:00</span></div><div class="vt-in"><small>Episode 1</small><strong>How the simulator works</strong></div></a>
+      <a class="vt-card reveal reveal-delay-2" href="videos/ep2/"><div class="vt-th"><img src="videos/ep2.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"><span>1:58</span></div><div class="vt-in"><small>Episode 2</small><strong>Three design decisions</strong></div></a>
+      <a class="vt-card reveal reveal-delay-3" href="videos/ep3/"><div class="vt-th"><img src="videos/ep3.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"><span>1:38</span></div><div class="vt-in"><small>Episode 3</small><strong>Why the sub wants to roll</strong></div></a>
+      <a class="vt-card reveal reveal-delay-4" href="videos/ep4/"><div class="vt-th"><img src="videos/ep4.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"><span>1:39</span></div><div class="vt-in"><small>Episode 4</small><strong>The tow point</strong></div></a>
+    </div>
+  </div>
+</section>
+
 <!-- ================= HISTORY ================= -->
 <section id="history" class="history tl-section">
   <div class="wrap">
@@ -1342,7 +1391,7 @@
 <article data-boat="rivershark" class="tl-item l award reveal">
   <span class="tl-dot"></span>
   <div class="tl-card">
-    <figure class="tl-photo"><img loading="lazy" src="img/history/01.webp" alt="Rivershark and the team at Carderock"><figcaption>Rivershark and the team at Carderock</figcaption></figure>
+    <figure class="tl-photo"><img loading="lazy" decoding="async" src="img/history/01.webp" alt="Rivershark and the team at Carderock"><figcaption>Rivershark and the team at Carderock</figcaption></figure>
     <div class="tl-body"><div class="tl-year">2013</div><h3>Rivershark, our first race</h3><p>The team’s first trip to the 12th International Submarine Races at NSWC Carderock in the USA, taking 2nd place in the single-pilot non-propeller category. The race diary tells the whole story: a broken window, a snapped crankshaft pin, and a first run where the nose pitched up and the boat shot to the surface like a cork.</p><div class="tl-chips"><span class="aw">2nd, Non-Propeller</span><span class="boat">Rivershark</span><a class="tl-src" href="https://hsrwsubrace.wordpress.com/2013/06/" target="_blank" rel="noopener">Read the race diary</a></div></div>
   </div>
 </article>
@@ -1357,35 +1406,35 @@
 <article data-boat="inia" class="tl-item l award reveal">
   <span class="tl-dot"></span>
   <div class="tl-card">
-    <figure class="tl-photo"><img loading="lazy" src="img/history/02.webp" alt="INIA and the team"><figcaption>INIA and the team</figcaption></figure>
+    <figure class="tl-photo"><img loading="lazy" decoding="async" src="img/history/02.webp" alt="INIA and the team"><figcaption>INIA and the team</figcaption></figure>
     <div class="tl-body"><div class="tl-year">2015</div><h3>INIA takes second place in Washington</h3><p>Improved after the first race and taken to the 13th International Submarine Races near Washington D.C. Second place out of 24 teams from eight countries, plus first in Non-Propeller Female with pilot Leandra. On the last day the team swapped to river-dolphin fins, and it paid off.</p><div class="tl-chips"><span class="aw">2nd place overall</span><span class="aw">1st Non-Propeller Female</span><span class="boat">INIA</span><a class="tl-src" href="https://idw-online.de/en/news635409" target="_blank" rel="noopener">Read the press release</a></div></div>
   </div>
 </article>
 <article data-boat="trichitala" class="tl-item r award reveal">
   <span class="tl-dot"></span>
   <div class="tl-card">
-    <figure class="tl-photo"><img loading="lazy" src="img/history/03.webp" alt="Trichitala and the team"><figcaption>Trichitala and the team</figcaption></figure>
+    <figure class="tl-photo"><img loading="lazy" decoding="async" src="img/history/03.webp" alt="Trichitala and the team"><figcaption>Trichitala and the team</figcaption></figure>
     <div class="tl-body"><div class="tl-year">2016</div><h3>Trichitala</h3><p>Our most unusual design ever: three fins, inspired by the chitala fish. It won the Innovation Design Award. A big calculation error meant it never got to drive at the races, and the lesson stuck.</p><div class="tl-chips"><span class="aw">Innovation Design Award</span><span class="boat">Trichitala</span><a class="tl-src" href="https://www.facebook.com/hsrw.submarine.team/videos/trichitalas-1st-pool-session/819047161561651/" target="_blank" rel="noopener">Watch the first pool session</a></div></div>
   </div>
 </article>
 <article data-boat="rivershark" class="tl-item l  reveal">
   <span class="tl-dot"></span>
   <div class="tl-card">
-    <figure class="tl-photo"><img loading="lazy" src="img/history/04.webp" alt="The team with Rivershark"><figcaption>The team with Rivershark</figcaption></figure>
+    <figure class="tl-photo"><img loading="lazy" decoding="async" src="img/history/04.webp" alt="The team with Rivershark"><figcaption>The team with Rivershark</figcaption></figure>
     <div class="tl-body"><div class="tl-year">2017</div><h3>Rivershark returns</h3><p>Back at the 14th International Submarine Races with a new iteration of Rivershark, now with a Mirage drive system.</p><div class="tl-chips"><span class="boat">Rivershark</span></div></div>
   </div>
 </article>
 <article data-boat="rivershark" class="tl-item r award reveal">
   <span class="tl-dot"></span>
   <div class="tl-card">
-    <figure class="tl-photo"><img loading="lazy" src="img/history/05.webp" alt="Rivershark and the team"><figcaption>Rivershark and the team</figcaption></figure>
+    <figure class="tl-photo"><img loading="lazy" decoding="async" src="img/history/05.webp" alt="Rivershark and the team"><figcaption>Rivershark and the team</figcaption></figure>
     <div class="tl-body"><div class="tl-year">2018</div><h3>Rivershark wins Best Biomimetic</h3><p>Frauke piloted Rivershark to victory in the Best Female Pilot category, and the sub took Best Biomimetic.</p><div class="tl-chips"><span class="aw">Best Biomimetic</span><span class="aw">Best Female Pilot</span><span class="boat">Rivershark</span></div></div>
   </div>
 </article>
 <article data-boat="rivershark" class="tl-item l  reveal">
   <span class="tl-dot"></span>
   <div class="tl-card">
-    <figure class="tl-photo"><img loading="lazy" src="img/history/06.webp" alt="The dive team with Rivershark"><figcaption>The dive team with Rivershark</figcaption></figure>
+    <figure class="tl-photo"><img loading="lazy" decoding="async" src="img/history/06.webp" alt="The dive team with Rivershark"><figcaption>The dive team with Rivershark</figcaption></figure>
     <div class="tl-body"><div class="tl-year">2019</div><h3>Back in the pool</h3><p>Rivershark in the water with the dive team.</p><div class="tl-chips"><span class="boat">Rivershark</span></div></div>
   </div>
 </article>
@@ -1401,21 +1450,21 @@
 <article data-boat="rivershark" class="tl-item l award star reveal">
   <span class="tl-dot"></span>
   <div class="tl-card">
-    <figure class="tl-photo"><img loading="lazy" src="img/history/07.webp" alt="The winning team with Rivershark"><figcaption>The winning team with Rivershark</figcaption></figure>
+    <figure class="tl-photo"><img loading="lazy" decoding="async" src="img/history/07.webp" alt="The winning team with Rivershark"><figcaption>The winning team with Rivershark</figcaption></figure>
     <div class="tl-body"><div class="tl-year">2022</div><h3>Overall winner</h3><p>Rivershark, now with a penguin-inspired drive, takes the Overall Winner title at the European International Submarine Races, plus five more awards, including Best Female Pilot. Our biggest result so far.</p><div class="tl-chips"><span class="aw">Overall Winner</span><span class="aw">+5 more awards</span><span class="boat">Rivershark</span></div></div>
   </div>
 </article>
 <article data-boat="chelonia" class="tl-item r  reveal">
   <span class="tl-dot"></span>
   <div class="tl-card">
-    <figure class="tl-photo"><img loading="lazy" src="img/history/08.webp" alt="The Chelonia team"><figcaption>The Chelonia team</figcaption></figure>
+    <figure class="tl-photo"><img loading="lazy" decoding="async" src="img/history/08.webp" alt="The Chelonia team"><figcaption>The Chelonia team</figcaption></figure>
     <div class="tl-body"><div class="tl-year">2023</div><h3>Chelonia</h3><p>A brand new submarine, built by Lysander and Joshua.</p><div class="tl-chips"><span class="boat">Chelonia</span></div></div>
   </div>
 </article>
 <article data-boat="chelonia" class="tl-item l  reveal">
   <span class="tl-dot"></span>
   <div class="tl-card">
-    <figure class="tl-photo"><img loading="lazy" src="img/history/09.webp" alt="Chelonia with the team"><figcaption>Chelonia with the team</figcaption></figure>
+    <figure class="tl-photo"><img loading="lazy" decoding="async" src="img/history/09.webp" alt="Chelonia with the team"><figcaption>Chelonia with the team</figcaption></figure>
     <div class="tl-body"><div class="tl-year">2024</div><h3>Chelonia in Gran Canaria</h3><p>Chelonia’s second season, this time in Gran Canaria. Its fully recyclable hull wins the Sustainability Prize, and at 2.86 knots it is the fastest HSRW submarine yet.</p><div class="tl-chips"><span class="aw">Sustainability Prize</span><span class="sp">2.86 knots</span><span class="boat">Chelonia</span></div></div>
   </div>
 </article>
@@ -1430,7 +1479,7 @@
 <article data-boat="other" class="tl-item l now reveal">
   <span class="tl-dot"></span>
   <div class="tl-card">
-    <figure class="tl-photo crew"><img loading="lazy" src="img/team/crew-selfie.jpg" alt="Team selfie of the 2026 HSRW Submarine crew waving on campus"><figcaption>The 2026 crew</figcaption></figure>
+    <figure class="tl-photo crew"><img loading="lazy" decoding="async" src="img/team/crew-selfie.webp" srcset="img/team/crew-selfie-700.webp 700w, img/team/crew-selfie.webp 1200w" sizes="(max-width: 900px) 80vw, 340px" width="1200" height="1600" alt="Team selfie of the 2026 HSRW Submarine crew waving on campus"><figcaption>The 2026 crew</figcaption></figure>
     <div class="tl-body"><div class="tl-year">2026</div><h3>We are rebuilding</h3>
     <p>A new team of thirteen is restarting the project: a new hull in development, a new emblem, and one clear goal. Get back in the water and race again.</p>
     <div class="tl-chips"><a class="tl-src" href="stt-2027/">Next stop: eISR 2027 →</a><span class="sp">Sponsors welcome</span></div>
@@ -1448,80 +1497,80 @@
       <span class="eyebrow">The Crew</span>
       <h2 class="section-title">Meet the Team</h2>
     </div>
-    <figure class="crew-banner reveal"><img src="img/team/crew-crane.jpg" alt="The HSRW Submarine Team in matching blue hoodies on the harbour boardwalk in Kleve" loading="lazy" width="2200" height="1650"><figcaption>The 2026 crew · Kleve harbour</figcaption></figure>
+    <figure class="crew-banner reveal"><img src="img/team/crew-crane.webp" srcset="img/team/crew-crane-900.webp 900w, img/team/crew-crane.webp 1800w" sizes="(max-width: 1100px) 100vw, 1100px" alt="The HSRW Submarine Team in matching blue hoodies on the harbour boardwalk in Kleve" loading="lazy" decoding="async" width="1800" height="1350"><figcaption>The 2026 crew · Kleve harbour</figcaption></figure>
     <div class="dept reveal"><h3>Board</h3><span>3 people + advisor</span><p>The elected board running the club, with our faculty advisor</p></div>
     <div class="team-grid">
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/joana.jpg" alt="Joana" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/joana.webp" alt="Joana" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Joana</h4><span>Captain</span><div class="team-tags"><i>Organisation</i><i>Management</i></div><p class="team-study" hidden>Bionics, M.Sc.</p><p class="team-bio" hidden>I’m Joana, a Master’s student in Bionics with a background in Bioengineering. I get genuinely excited about science, engineering and turning ideas into reality. As Team Captain, I want to encourage our generation to think beyond passing exams, take initiative and experience the excitement of actually creating something. To me, this project is about connecting ambitions. Everyone has something valuable to bring to the table.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/pablo-k.jpg" alt="Pablo K." loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/pablo-k.webp" alt="Pablo K." loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Pablo K.</h4><span>Chief Engineer</span><div class="team-tags"><i>Management</i><i>Engineering</i></div><p class="team-study" hidden>Mechatronic Systems Engineering, B.Sc.</p><p class="team-bio" hidden>As chief engineer, Pablo coordinates the engineering team and works across every subsystem of Isurus, from CAD to testing. He is one of the club’s founding members and our pilot.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/philip.jpg" alt="Philip" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/philip.webp" alt="Philip" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Philip</h4><span>Treasurer · Sponsorship</span><div class="team-tags"><i>Sponsorship</i><i>Social Media</i></div><p class="team-study" hidden>Biological Resources, M.Sc.</p><p class="team-bio" hidden>Philip is the club’s treasurer and our contact for sponsors. He looks after the budget and builds the partnerships that get Isurus into the water.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/william.jpg" alt="Prof. William Megill" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/william.webp" alt="Prof. William Megill" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Prof. William Megill</h4><span>Faculty Advisor &amp; Engineering Lead</span><div class="team-tags"><i>Bionics, Sensors &amp; Robotics</i></div><p class="team-study" hidden>Professor for Bionics, HSRW</p><p class="team-bio" hidden>William supervises the team and leads its engineering. He is Professor for Bionics at Hochschule Rhein-Waal and Race Director of the European International Submarine Races.</p></div>
       </div>
     </div>
     <div class="dept reveal"><h3>Engineering</h3><span>6 people</span><p>Design, analysis and the build of Isurus</p></div>
     <div class="team-grid">
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/pablo-k.jpg" alt="Pablo K." loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/pablo-k.webp" alt="Pablo K." loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Pablo K.</h4><span>Chief Engineer</span><div class="team-tags"><i>All subsystems</i><i>CAD</i><i>Testing</i><i>Pilot</i></div><p class="team-study" hidden>Mechatronic Systems Engineering, B.Sc.</p><p class="team-bio" hidden>As chief engineer, Pablo coordinates the engineering team and works across every subsystem of Isurus, from CAD to testing. He is one of the club’s founding members and our pilot.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/furkan.jpg" alt="Furkan" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/furkan.webp" alt="Furkan" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Furkan</h4><span>Engineer</span><div class="team-tags"><i>Analysis &amp; Computation</i><i>Hull &amp; Control</i></div><p class="team-study" hidden>Mechanical Engineering, M.Sc.</p><p class="team-bio" hidden>Furkan is our analysis engineer. He checks the hull and the control system with calculations and simulations before anything gets built.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/pablo-p.jpg" alt="Pablo P." loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/pablo-p.webp" alt="Pablo P." loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Pablo P.</h4><span>Engineer</span><div class="team-tags"><i>Manufacturing &amp; Assembly</i><i>Safety &amp; Buoyancy</i></div><p class="team-study" hidden>Engineering</p><p class="team-bio" hidden>Pablo P. is our hands-on builder. He turns CAD into real parts and looks after manufacturing, assembly, safety and buoyancy.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/georgy.jpg" alt="Georgy" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/georgy.webp" alt="Georgy" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Georgy</h4><span>Engineer</span><div class="team-tags"><i>Propulsion &amp; Driveshaft</i></div><p class="team-study" hidden>Mechatronic Systems Engineering, B.Sc.</p><p class="team-bio" hidden>Georgy owns the propulsion: the drive mechanism and driveshaft that turn the pilot’s pedalling into thrust.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/abdelrahman.jpg" alt="Abdelrahman" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/abdelrahman.webp" alt="Abdelrahman" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Abdelrahman</h4><span>Engineer</span><div class="team-tags"><i>CAD</i></div><p class="team-study" hidden>Mechatronic Systems Engineering, B.Sc.</p><p class="team-bio" hidden>Abdelrahman, Mano to the team, models Isurus in CAD and turns the team’s ideas into parts that can be built.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/adriana.jpg" alt="Adriana" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/adriana.webp" alt="Adriana" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Adriana</h4><span>Engineer</span><div class="team-tags"><i>CAD</i></div><p class="team-study" hidden>Mechanical Engineering, B.Sc.</p><p class="team-bio" hidden>Adriana designs parts and assemblies for Isurus in CAD and helps shape how the submarine fits together.</p></div>
       </div>
     </div>
     <div class="dept reveal"><h3>Social Media &amp; Marketing</h3><span>3 people</span><p>Telling the story and finding the partners</p></div>
     <div class="team-grid">
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/louisa.jpg" alt="Louisa" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/louisa.webp" alt="Louisa" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Louisa</h4><span>Social Media</span><p class="team-study" hidden>International Relations, B.Sc.</p><p class="team-bio" hidden>Louisa runs our social media and tells the team’s story online.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/golnaz.jpg" alt="Golnaz" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/golnaz.webp" alt="Golnaz" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Golnaz</h4><span>Social Media &amp; Marketing</span><p class="team-study" hidden>Biological Resources, M.Sc.</p><p class="team-bio" hidden>Golnaz works on social media, marketing and our technical documentation.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/ben.jpg" alt="Ben" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/ben.webp" alt="Ben" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Ben</h4><span>Social Media &amp; Events</span><p class="team-study" hidden>Bioengineering, B.Sc.</p><p class="team-bio" hidden>Ben works across social media, events and operations, and helps wherever the team needs a hand.</p></div>
       </div>
     </div>
     <div class="dept reveal"><h3>Events</h3><span>3 people</span><p>Organising everything around the team</p></div>
     <div class="team-grid">
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/andres.jpg" alt="Andres" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/andres.webp" alt="Andres" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Andres</h4><span>Event Management</span><p class="team-study" hidden>Agribusiness, B.Sc.</p><p class="team-bio" hidden>Andres organises our events and the logistics around the team.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/carolina.jpg" alt="Carolina" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/carolina.webp" alt="Carolina" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Carolina</h4><span>Event Management</span><p class="team-study" hidden>International Relations, B.Sc.</p><p class="team-bio" hidden>Carolina plans and runs our events together with Andres.</p></div>
       </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/ben.jpg" alt="Ben" loading="lazy"></div>
+        <div class="team-photo"><img src="img/team/ben.webp" alt="Ben" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Ben</h4><span>Events &amp; Social Media</span><p class="team-study" hidden>Bioengineering, B.Sc.</p><p class="team-bio" hidden>Ben works across social media, events and operations, and helps wherever the team needs a hand.</p></div>
       </div>
     </div>
@@ -2598,7 +2647,14 @@ window.addEventListener('DOMContentLoaded',()=>{
   m.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
   document.addEventListener('click',e=>{if(!m.hidden&&!m.contains(e.target))set(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){set(false);b.focus()}});
-  addEventListener('resize',()=>{if(innerWidth>1240)set(false)});
+  addEventListener('resize',()=>{if(innerWidth>1240&&!document.getElementById('siteNav').classList.contains('nav-compact'))set(false)});
+})();
+(()=>{const h=document.getElementById('siteNav'),l=h&&h.querySelector('nav.links'),br=h&&h.querySelector('.brand'),inner=h&&h.querySelector('.nav-inner');if(!l||!br||!inner)return;
+  const fit=()=>{h.classList.remove('nav-compact');if(getComputedStyle(l).display==='none')return;
+    const lr=l.getBoundingClientRect(),txt=br.querySelector('span')||br,gap=lr.left-txt.getBoundingClientRect().right,
+      cta=h.querySelector('.nav-cta'),ir=inner.getBoundingClientRect().right-parseFloat(getComputedStyle(inner).paddingRight);
+    if(gap<14||l.scrollWidth>l.clientWidth+1||(cta&&cta.getBoundingClientRect().right>ir+1))h.classList.add('nav-compact')};
+  fit();addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
 })();
 </script>
 <script>

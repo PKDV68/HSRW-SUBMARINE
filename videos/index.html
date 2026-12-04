@@ -79,7 +79,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 </head>
-<body>
+<body data-ep="">
 <div class="top"><div class="wrap">
 <div class="bar"><a class="brand" href="/">HSRW SUBMARINE <span>TEAM</span></a><nav><a href="/#team" class="opt">Team</a><a href="/news/" class="opt">News</a><a href="/sim/">Isurus Sim</a><a href="/videos/">Videos</a></nav></div>
 <p class="eyebrow">Isurus series</p><h1>The maths of Isurus, animated</h1>
@@ -88,7 +88,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 
 <div class="stage"><div class="wrap">
   <div class="player">
-    <div class="screen"><video id="vid" controls playsinline preload="metadata" poster="ep1.webp"><source id="src" src="ep1.mp4" type="video/mp4">Your browser cannot play this video. <a href="ep1.mp4">Download it</a> instead.</video></div>
+    <div class="screen"><video id="vid" controls playsinline preload="metadata" poster="/videos/ep1.webp"><source id="src" src="/videos/ep1.mp4" type="video/mp4">Your browser cannot play this video. <a id="dl" href="/videos/ep1.mp4">Download it</a> instead.</video></div>
     <div class="side">
       <div class="ep" id="pEp">Episode 1 · 3:00</div>
       <h2 id="pTitle">How the simulator works</h2>
@@ -127,25 +127,25 @@ const EPS=[
 const $=id=>document.getElementById(id), vid=$('vid');
 const mmss=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 let cur=null;
-$('grid').innerHTML=EPS.map(e=>`<button class="card" data-n="${e.n}" aria-label="Play episode ${e.n}: ${e.title}"><div class="th"><img src="ep${e.n}.webp" alt="" width="1280" height="720" loading="lazy"><span class="len">${mmss(e.dur)}</span></div><div class="in"><span class="ep">Episode ${e.n}</span><h3>${e.title}</h3><p>${e.short}</p></div></button>`).join('');
-document.querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>{load(+b.dataset.n,true);$('vid').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}));
-function load(n,play){
+$('grid').innerHTML=EPS.map(e=>`<button class="card" data-n="${e.n}" aria-label="Play episode ${e.n}: ${e.title}"><div class="th"><img src="/videos/ep${e.n}.webp" alt="" width="1280" height="720" loading="lazy"><span class="len">${mmss(e.dur)}</span></div><div class="in"><span class="ep">Episode ${e.n}</span><h3>${e.title}</h3><p>${e.short}</p></div></button>`).join('');
+document.querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>{load(+b.dataset.n,true,true);$('vid').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}));
+function load(n,play,nav){
   const e=EPS.find(x=>x.n===n)||EPS[0];
-  if(cur!==e.n){cur=e.n;vid.pause();vid.poster=`ep${e.n}.webp`;$('src').src=`ep${e.n}.mp4`;vid.load()}
+  if(cur!==e.n){cur=e.n;vid.pause();vid.poster=`/videos/ep${e.n}.webp`;$('src').src=`/videos/ep${e.n}.mp4`;$('dl').href=`/videos/ep${e.n}.mp4`;vid.load()}
   $('pEp').textContent=`Episode ${e.n} · ${mmss(e.dur)}`;$('pTitle').textContent=e.title;$('pDesc').textContent=e.desc;
   $('chap').innerHTML=e.ch.map(c=>`<li><button data-t="${c[0]}"><time>${mmss(c[0])}</time><span>${c[1]}</span></button></li>`).join('');
   $('chap').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{vid.currentTime=+b.dataset.t+0.05;vid.play()}));
   document.querySelectorAll('.card').forEach(c=>{const on=+c.dataset.n===e.n;c.classList.toggle('on',on);c.setAttribute('aria-current',on?'true':'false')});
   document.title=`${e.title} · Isurus series · HSRW Submarine Team`;
-  history.replaceState(null,'',`#ep${e.n}`);
+  if(nav)history.replaceState(null,'',`/videos/ep${e.n}/`);
   mark();
   if(play)vid.play().catch(()=>{});
 }
 function mark(){const e=EPS.find(x=>x.n===cur);if(!e)return;let k=0;e.ch.forEach((c,i)=>{if(vid.currentTime>=c[0]-0.01)k=i});
   $('chap').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k))}
 vid.addEventListener('timeupdate',mark);vid.addEventListener('seeked',mark);
-vid.addEventListener('ended',()=>{if(cur<EPS.length)load(cur+1,false)});
-const h=/^#ep(\d)$/.exec(location.hash);load(h?+h[1]:1,false);
+vid.addEventListener('ended',()=>{if(cur<EPS.length)load(cur+1,false,true)});
+const h=/^#ep(\d)$/.exec(location.hash);load(+document.body.dataset.ep||(h?+h[1]:1),false);
 </script>
 <script>/* cookieless visit counter, see api/hit.php */(()=>{try{if(navigator.webdriver||localStorage.getItem('hsrw-nostats'))return}catch(e){}try{const q=new URLSearchParams(location.search),d=JSON.stringify({p:location.pathname,r:document.referrer,s:q.get('utm_source')||q.get('ref')||'',w:screen.width});navigator.sendBeacon?navigator.sendBeacon('/api/hit.php',d):fetch('/api/hit.php',{method:'POST',body:d,keepalive:true})}catch(e){}})()</script>
 </body>

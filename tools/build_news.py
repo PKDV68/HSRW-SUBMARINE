@@ -43,6 +43,19 @@ def load():
 
 e = lambda s: html.escape(s or '', quote=True)
 
+
+def pic(path, alt, cls='', sizes='(max-width: 760px) 92vw, 720px', lazy=True):
+    """<img> for a post image. Uses the .webp next to a .jpg/.png when it exists, plus a 900 px variant
+    (name-900.webp) as srcset, so pages stay light. Link previews (og:image) keep the original file."""
+    base, ext = os.path.splitext(path)
+    src, srcset = path, ''
+    if ext.lower() in ('.jpg', '.jpeg', '.png') and os.path.exists(os.path.join(root, base + '.webp')):
+        src = base + '.webp'
+        if os.path.exists(os.path.join(root, base + '-900.webp')):
+            srcset = f' srcset="/{e(base)}-900.webp 900w, /{e(src)} 1600w" sizes="{sizes}"'
+    attrs = (' loading="lazy"' if lazy else '') + ' decoding="async"' + (f' class="{cls}"' if cls else '')
+    return f'<img{attrs} src="/{e(src)}"{srcset} alt="{e(alt)}">'
+
 CSS = """
 :root{--navy:#061a2e;--deep:#030f1c;--teal:#0c3b52;--cyan:#4fd1e8;--blue:#1e6fd9;--off:#f4f7fa;--line:#dbe5ee;--soft:#4a6076}
 *{box-sizing:border-box}body{margin:0;background:var(--off);color:var(--navy);font:16px/1.7 Inter,system-ui,sans-serif}
@@ -96,7 +109,7 @@ def page(title, desc, url, img, body, extra_head=''):
 </head>
 <body>
 {body}
-<footer><div class="wrap"><a href="/">Home</a><a href="/news/">News</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz / Privacy</a></div></footer>
+<footer><div class="wrap"><a href="/">Home</a><a href="/news/">News</a><a href="/videos/">Videos</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz / Privacy</a></div></footer>
 {TRACK}
 </body>
 </html>
@@ -104,7 +117,7 @@ def page(title, desc, url, img, body, extra_head=''):
 
 def top(eyebrow, h1, lead=''):
     return f"""<div class="top"><div class="wrap">
-<div class="bar"><a class="brand" href="/">HSRW SUBMARINE <span>TEAM</span></a><nav><a href="/#team" class="opt">Team</a><a href="/#sponsors" class="opt">Sponsors</a><a href="/news/">News</a></nav></div>
+<div class="bar"><a class="brand" href="/">HSRW SUBMARINE <span>TEAM</span></a><nav><a href="/#team" class="opt">Team</a><a href="/#sponsors" class="opt">Sponsors</a><a href="/news/">News</a><a href="/videos/">Videos</a></nav></div>
 <p class="eyebrow">{eyebrow}</p><h1>{h1}</h1>{f'<p class="lead">{lead}</p>' if lead else ''}
 </div></div>"""
 
@@ -113,11 +126,11 @@ def build():
     os.makedirs(os.path.join(root, 'news'), exist_ok=True)
     cards = []
     for p in posts:
-        img = f'<img src="/{e(p["image"])}" alt="{e(p.get("image_alt",""))}" loading="lazy">' if p.get('image') else '<div class="noimg">ISURUS</div>'
+        img = pic(p['image'], p.get('image_alt', ''), sizes='(max-width: 700px) 92vw, 340px') if p.get('image') else '<div class="noimg">ISURUS</div>'
         cards.append(f'<a class="card" href="/news/{p["slug"]}/">{img}<div class="in"><span class="date">{p["shown"]}</span><h2>{e(p["title"])}</h2><p>{e(p.get("summary",""))}</p><span class="more">Read more →</span></div></a>')
         url = f'{SITE}/news/{p["slug"]}/'
         ogimg = f'{SITE}/{p["image"]}' if p.get('image') else f'{SITE}/og-image.jpg'
-        hero = f'<img class="hero" src="/{e(p["image"])}" alt="{e(p.get("image_alt",""))}">' if p.get('image') else ''
+        hero = pic(p['image'], p.get('image_alt', ''), cls='hero', lazy=False) if p.get('image') else ''
         ld = '<script type="application/ld+json">' + __import__('json').dumps({"@context":"https://schema.org","@type":"BlogPosting","headline":p['title'],"datePublished":p['sort'].isoformat(),"image":ogimg,"url":url,"author":{"@type":"Organization","name":"HSRW Submarine Team"},"publisher":{"@type":"Organization","name":"HSRW Submarine Team","logo":{"@type":"ImageObject","url":f"{SITE}/img/logo.webp"}}}, ensure_ascii=False) + '</script>\n'
         body = top(p['shown'], e(p['title'])) + f'<main><div class="wrap narrow">{hero}<article>{p["body"]}</article><a class="back" href="/news/">← All news</a></div></main>'
         d = os.path.join(root, 'news', p['slug']); os.makedirs(d, exist_ok=True)
@@ -128,7 +141,7 @@ def build():
     items = ''.join(f'<item><title>{e(p["title"])}</title><link>{SITE}/news/{p["slug"]}/</link><guid>{SITE}/news/{p["slug"]}/</guid><pubDate>{p["sort"].strftime("%a, %d %b %Y")} 12:00:00 +0000</pubDate><description>{e(p.get("summary",""))}</description></item>' for p in posts)
     open(os.path.join(root, 'news/feed.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>HSRW Submarine Team news</title><link>{SITE}/news/</link><description>Build log of the HSRW Submarine Team</description>{items}</channel></rss>\n')
     # sitemap
-    urls = [('/', '1.0'), ('/de/', '0.9'), ('/news/', '0.8'), ('/stt-2027/', '0.8'), ('/dive.html', '0.6'), ('/trim/', '0.5'), ('/sim/', '0.5'), ('/videos/', '0.6'), ('/impressum/', '0.1'), ('/datenschutz/', '0.1')] + [(f'/news/{p["slug"]}/', '0.6') for p in posts]
+    urls = [('/', '1.0'), ('/de/', '0.9'), ('/news/', '0.8'), ('/stt-2027/', '0.8'), ('/dive.html', '0.6'), ('/trim/', '0.5'), ('/sim/', '0.5'), ('/videos/', '0.6'), ('/videos/ep1/', '0.5'), ('/videos/ep2/', '0.5'), ('/videos/ep3/', '0.5'), ('/videos/ep4/', '0.5'), ('/impressum/', '0.1'), ('/datenschutz/', '0.1')] + [(f'/news/{p["slug"]}/', '0.6') for p in posts]
     sm = ''.join(f'  <url><loc>{SITE}{u}</loc><priority>{pr}</priority></url>\n' for u, pr in urls)
     open(os.path.join(root, 'sitemap.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n')
     print(f'news: {len(posts)} posts built')

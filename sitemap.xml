@@ -8,6 +8,10 @@
   <url><loc>https://hsrwsubmarine.de/trim/</loc><priority>0.5</priority></url>
   <url><loc>https://hsrwsubmarine.de/sim/</loc><priority>0.5</priority></url>
   <url><loc>https://hsrwsubmarine.de/videos/</loc><priority>0.6</priority></url>
+  <url><loc>https://hsrwsubmarine.de/videos/ep1/</loc><priority>0.5</priority></url>
+  <url><loc>https://hsrwsubmarine.de/videos/ep2/</loc><priority>0.5</priority></url>
+  <url><loc>https://hsrwsubmarine.de/videos/ep3/</loc><priority>0.5</priority></url>
+  <url><loc>https://hsrwsubmarine.de/videos/ep4/</loc><priority>0.5</priority></url>
   <url><loc>https://hsrwsubmarine.de/impressum/</loc><priority>0.1</priority></url>
   <url><loc>https://hsrwsubmarine.de/datenschutz/</loc><priority>0.1</priority></url>
   <url><loc>https://hsrwsubmarine.de/news/new-website/</loc><priority>0.6</priority></url>

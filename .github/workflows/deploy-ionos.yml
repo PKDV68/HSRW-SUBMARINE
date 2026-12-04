@@ -39,6 +39,7 @@ jobs:
           pip install --quiet beautifulsoup4 markdown
           python3 tools/build_de.py
           python3 tools/build_news.py
+          python3 tools/build_videos.py
 
       - name: Write stats password hash
         if: steps.check.outputs.skip != 'true'
