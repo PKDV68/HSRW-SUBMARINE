@@ -116,10 +116,10 @@ def page(title, desc, url, img, body, extra_head=''):
 """
 
 def top(eyebrow, h1, lead=''):
-    return f"""<div class="top"><div class="wrap">
+    return f"""<header class="top"><div class="wrap">
 <div class="bar"><a class="brand" href="/">HSRW SUBMARINE <span>TEAM</span></a><nav><a href="/#team" class="opt">Team</a><a href="/#sponsors" class="opt">Sponsors</a><a href="/news/">News</a><a href="/videos/">Videos</a></nav></div>
 <p class="eyebrow">{eyebrow}</p><h1>{h1}</h1>{f'<p class="lead">{lead}</p>' if lead else ''}
-</div></div>"""
+</div></header>"""
 
 def build():
     posts = load()

@@ -58,7 +58,7 @@ h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(40p
 .about .note{font-size:13.5px;color:#8fa6ba;padding-left:20px}
 .about .note a{color:var(--cyan)}
 /* episodes */
-main{padding:44px 0 80px}
+.eps{padding:44px 0 80px}
 .lab{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin:0 0 14px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .card{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-top:2px solid var(--cyan);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
@@ -82,11 +82,12 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 </style>
 </head>
 <body data-ep="4">
-<div class="top"><div class="wrap">
+<header class="top"><div class="wrap">
 <div class="bar"><a class="brand" href="/">HSRW SUBMARINE <span>TEAM</span></a><nav><a href="/#team" class="opt">Team</a><a href="/news/" class="opt">News</a><a href="/sim/">Isurus Sim</a><a href="/videos/">Videos</a></nav></div>
 <p class="eyebrow">Isurus series</p><h1>The maths of Isurus, animated</h1>
 <p class="lead">Isurus is the human-powered submarine we are building for the Ship Tank Trials 2027 in Haslar, UK. These short episodes show the physics behind it, straight from the simulator we use to design it.</p>
-</div></div>
+</div></header>
+<main>
 
 <div class="stage"><div class="wrap">
   <div class="player">
@@ -100,15 +101,16 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
   <div class="about"><p id="pDesc"></p><p class="note">Every number on screen comes from our <a href="/sim/">Isurus simulator</a>. It is not calibrated yet, so treat the results as predictions we will check in the pool.</p></div>
 </div></div>
 
-<main><div class="wrap">
-  <p class="lab">All episodes</p>
+<section class="eps" aria-labelledby="epsLab"><div class="wrap">
+  <p class="lab" id="epsLab">All episodes</p>
   <div class="grid" id="grid"></div>
   <div class="how">
     <div><h4>How they are made</h4><p>Each episode is written in Python with Manim, the animation library behind the 3Blue1Brown videos. Equations are typeset in LaTeX and every curve is drawn from simulator data.</p></div>
     <div><h4>Why we make them</h4><p>The Ship Tank Trials judge a design report as well as the races. Explaining the engineering clearly, to judges, sponsors and new team members, is part of the job.</p></div>
     <div><h4>Try it yourself</h4><p>Change the hull, the propeller or the pilot in the <a href="/sim/">simulator</a>, or check buoyancy and trim in <a href="/trim/">Isurus Trim</a>.</p></div>
   </div>
-</div></main>
+</div></section>
+</main>
 <footer><div class="wrap"><a href="/">Home</a><a href="/news/">News</a><a href="/sim/">Isurus Sim</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz / Privacy</a></div></footer>
 
 <script>
@@ -129,7 +131,7 @@ const EPS=[
 const $=id=>document.getElementById(id), vid=$('vid');
 const mmss=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 let cur=null;
-$('grid').innerHTML=EPS.map(e=>`<button class="card" data-n="${e.n}" aria-label="Play episode ${e.n}: ${e.title}"><div class="th"><img src="/videos/ep${e.n}.webp" alt="" width="1280" height="720" loading="lazy"><span class="len">${mmss(e.dur)}</span></div><div class="in"><span class="ep">Episode ${e.n}</span><h3>${e.title}</h3><p>${e.short}</p></div></button>`).join('');
+$('grid').innerHTML=EPS.map(e=>`<button class="card" data-n="${e.n}"><div class="th"><img src="/videos/ep${e.n}.webp" alt="" width="1280" height="720" loading="lazy"><span class="len">${mmss(e.dur)}</span></div><div class="in"><span class="ep">Episode ${e.n}</span><h3>${e.title}</h3><p>${e.short}</p></div></button>`).join('');
 document.querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>{load(+b.dataset.n,true,true);$('vid').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}));
 function load(n,play,nav){
   const e=EPS.find(x=>x.n===n)||EPS[0];

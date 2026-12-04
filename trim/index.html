@@ -31,7 +31,7 @@
    PICTURE: hairline side + plan elevations on black, numbered hollow markers, white CG symbol, cyan CB crosshair
    COLOUR and TYPE: #000 ground, #0b0b0b panels, #1e1e1e hairlines; orange = sinks, cyan = floats; IBM Plex Sans light numerals and body, IBM Plex Mono labels (user asked for this look)
    LAYOUT: fixed left sidebar (nav, configurations, air level), main column of hairline-ruled sections */
-:root{color-scheme:dark;--bg:#000;--p:#0a0a0a;--p2:#111;--ln:#1e1e1e;--ln2:#2a2a2a;--ink:#e8e8e8;--dim:#8a8a8a;--faint:#555;
+:root{color-scheme:dark;--bg:#000;--p:#0a0a0a;--p2:#111;--ln:#1e1e1e;--ln2:#2a2a2a;--ink:#e8e8e8;--dim:#8a8a8a;--faint:#808080;
 --neg:#ff6a2b;--pos:#6fd3ff;--ok:#3ccf8a;--warn:#f2b43c;--bad:#ff5a3c}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px;scroll-behavior:smooth}
@@ -169,6 +169,7 @@ details summary::after{content:"+";font:300 22px "IBM Plex Sans",sans-serif;colo
 code{font:12px "IBM Plex Mono",monospace;color:#fff;background:#141414;padding:1px 5px;border-radius:2px;overflow-wrap:anywhere}
 textarea{min-height:96px;font:12px "IBM Plex Mono",monospace}
 footer{margin-top:72px;padding-top:22px;border-top:1px solid var(--ln);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:20px;z-index:20}.modal[hidden]{display:none}
 .mbox{background:var(--p);border:1px solid var(--ln2);padding:36px;width:min(100%,460px)}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#f2f2f2;color:#000;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.04em;padding:12px 18px;border-radius:2px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
@@ -223,7 +224,7 @@ footer{margin-top:72px;padding-top:22px;border-top:1px solid var(--ln);display:f
   <section id="schedule">
     <div class="sh"><h2>Weight schedule</h2><div class="tools"><span class="msg" id="msg" role="status"></span><button class="pri" id="add">+ Add item</button><button id="undo">Undo</button><button id="copy">Copy for Excel</button><button id="sum">Copy summary</button></div></div>
     <div class="scroll"><table class="sch">
-      <thead><tr><th>#</th><th>Item</th><th>Subsystem</th><th>Material</th><th class="r">Vol L</th><th class="r">Dens kg/L</th><th class="r">Mass kg</th><th class="r">Air kg</th><th class="r">x</th><th class="r">y</th><th class="r">z</th><th class="r">Net kg</th><th></th></tr></thead>
+      <thead><tr><th>#</th><th>Item</th><th>Subsystem</th><th>Material</th><th class="r">Vol L</th><th class="r">Dens kg/L</th><th class="r">Mass kg</th><th class="r">Air kg</th><th class="r">x</th><th class="r">y</th><th class="r">z</th><th class="r">Net kg</th><th><span class="vh">Actions</span></th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
     <p class="note" id="srcnote"></p>
@@ -312,8 +313,8 @@ footer{margin-top:72px;padding-top:22px;border-top:1px solid var(--ln);display:f
   <footer><span class="lab" style="font-size:10px">Isurus · HSRW Submarine Team · eISR STT 2027 · Haslar · <a href="/impressum/" style="color:inherit">Impressum</a> · <a href="/datenschutz/" style="color:inherit">Datenschutz</a></span><span class="lab" style="font-size:10px" id="foot"></span></footer>
 </main>
 </div>
-<div id="join" class="modal" hidden><form id="jForm" class="mbox" autocomplete="off">
-  <div class="lab">Isurus · HSRW Submarine</div><h2 style="font:300 30px/1.1 'IBM Plex Sans',sans-serif;margin:10px 0 8px">Join the team workspace</h2>
+<div id="join" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="jTitle"><form id="jForm" class="mbox" autocomplete="off">
+  <div class="lab">Isurus · HSRW Submarine</div><h2 style="font:300 30px/1.1 'IBM Plex Sans',sans-serif;margin:10px 0 8px" id="jTitle">Join the team workspace</h2>
   <p style="color:var(--dim);margin:0 0 24px">Everyone who enters the same team code sees and edits the same configurations. Ask Pablo for the code.</p>
   <div class="fields" style="grid-template-columns:minmax(0,1fr)"><label>Your name<input id="jName" maxlength="40" placeholder="e.g. Pablo K"></label><label>Team code<input id="jTeam" type="password" maxlength="80" placeholder="At least 8 characters"></label></div>
   <p id="jErr" class="wtxt"></p>
@@ -475,7 +476,7 @@ function update(){
   $('state').innerHTML=`<span class="dot ${fails?'bad':checks?'warn':'ok'}">${fails?fails+' failing':checks?checks+' to check':'All clear'}</span><span class="dot">Air ${Math.round(p.fill*100)}%</span><span class="dot">Water ${p.rw.toFixed(4)} kg/L</span>`;
   const air=items.reduce((s,i)=>s+i.air,0);
   $('hsState').textContent=`Air ${Math.round(p.fill*100)}%`;
-  $('hs').innerHTML=`<thead><tr><th></th><th>CG</th><th>CB</th><th>Δ</th></tr></thead><tbody>
+  $('hs').innerHTML=`<thead><tr><th><span class="vh">Quantity</span></th><th>CG</th><th>CB</th><th>Δ</th></tr></thead><tbody>
     ${['x','y','z'].map(a=>`<tr><td>${a} mm</td><td>${f(r.G[a],0)}</td><td>${f(r.C[a],0)}</td><td>${sg(r.C[a]-r.G[a],0)}</td></tr>`).join('')}
     <tr><td>Mass</td><td colspan="3">${f(r.M,2)} kg</td></tr><tr><td>Displacement</td><td colspan="3">${f(r.V,2)} L</td></tr>
     <tr><td>Buoyancy</td><td colspan="3">${f(r.B,2)} kg</td></tr><tr><td>Air on board</td><td colspan="3">${f(air*p.fill,2)} / ${f(air,2)} kg</td></tr>

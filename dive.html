@@ -56,7 +56,7 @@ nav.links a.cur{box-shadow:inset 0 -2px 0 var(--cyan)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:30px}
 .tabs a{color:#dff4f8;text-decoration:none;padding:13px 20px;border-radius:12px 12px 0 0;font-weight:600;min-height:46px;background:rgba(255,255,255,.08)}
 .tabs a[aria-current=page]{background:var(--off);color:var(--navy)}
-main{padding:34px 0 60px}
+main>.wrap{padding:34px 0 60px}
 .view{display:none}.view.on{display:block}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 0 18px}
 .chips a,.chips button{flex:none;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:999px;text-decoration:none;font-weight:500;min-height:40px}
@@ -67,7 +67,7 @@ main{padding:34px 0 60px}
 @media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
 ul.k{margin:0;padding-left:20px}ul.k li{margin:6px 0}
 .trap{border-left:4px solid var(--coral);background:#fff1ed;padding:10px 14px;border-radius:0 10px 10px 0;margin-top:14px}
-.trap b{color:#d9472a}
+.trap b{color:#b93a20}
 .gold{border-left:4px solid var(--yel);background:#fff8df;padding:10px 14px;border-radius:0 10px 10px 0;margin-top:14px}
 svg.d{width:100%;height:auto;display:block}
 figcaption{color:var(--soft);font-size:14px;margin-top:6px}
@@ -114,7 +114,7 @@ label.l{display:block;font-weight:600;font-size:14px;margin-top:6px}
 .sig svg{width:100%;height:auto;background:linear-gradient(180deg,#2bb3cf,#0c3b52);border-radius:12px}
 .sig h3{margin:10px 0 2px;font-size:20px}.sig p{margin:0;font-size:14px;color:var(--soft)}
 .sig.hide h3,.sig.hide p{filter:blur(6px)}
-.sig .tg{font-size:13px;color:#d9472a;margin-top:4px}
+.sig .tg{font-size:13px;color:#b93a20;margin-top:4px}
 footer.foot{background:var(--deep);color:var(--dim);padding:28px 0;font-size:14px}
 footer.foot a{color:var(--cyan)}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
@@ -141,6 +141,7 @@ footer.foot a{color:var(--cyan)}
  </div>
 </header>
 
+<main>
 <section class="hero">
  <span class="bub" style="width:120px;height:120px;right:8%;top:120px" aria-hidden="true"></span><span class="bub" style="width:46px;height:46px;right:20%;top:230px" aria-hidden="true"></span><span class="bub" style="width:22px;height:22px;right:14%;top:290px" aria-hidden="true"></span>
  <div class="wrap">
@@ -153,7 +154,7 @@ footer.foot a{color:var(--cyan)}
  </div>
 </section>
 
-<main><div class="wrap">
+<div class="wrap">
 
 <section class="view" id="v-learn">
  <nav class="chips" aria-label="Topics">
@@ -265,7 +266,7 @@ footer.foot a{color:var(--cyan)}
   <h2>Equalize every air space, or it gets squeezed</h2>
   <p class="lead">Barotrauma = pressure (baro) damage (trauma). Tap a label or a number on the diver.</p>
   <div class="grid2">
-   <svg id="body" class="d" style="max-width:480px;margin:0 auto" viewBox="0 0 420 360" role="img" aria-label="Diver with air spaces to tap"></svg>
+   <svg id="body" class="d" style="max-width:480px;margin:0 auto" viewBox="0 0 420 360" role="group" aria-label="Diver with air spaces to tap"></svg>
    <div><div class="info" id="binfo" aria-live="polite"></div>
     <h3 style="margin-top:16px">Equalizing rules</h3>
     <ul class="k"><li>Start early, before it hurts</li><li>Never by force: go up a little and retry</li><li>Cold? Don't dive. Never use earplugs</li><li>Mask: blow air out through your nose</li></ul>
@@ -490,7 +491,7 @@ function drawBody(sel){let s=`<rect width="420" height="360" rx="16" fill="#d6ef
  <ellipse cx="200" cy="228" rx="34" ry="44" fill="#ffb3a4" opacity=".55"/><ellipse cx="208" cy="304" rx="30" ry="20" fill="#ffd9a8" opacity=".6"/>
  <path d="M268 132q16 4 18 18" stroke="#0c2430" stroke-width="7" fill="none" stroke-linecap="round"/>`;
  spots.forEach(o=>{const on=o.id===sel,c=on?'#ff6b4a':'#ffcc2e',left=o.lx<100;
-  s+=`<g class="hot" data-id="${o.id}" tabindex="0" role="button" aria-label="${o.t}"><line x1="${o.x}" y1="${o.y}" x2="${left?o.lx+92:o.lx-6}" y2="${o.ly-4}" stroke="#0c3b52" stroke-opacity=".45"/><circle cx="${o.x}" cy="${o.y}" r="${on?14:11}" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${o.x}" y="${o.y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#061a2e" font-family="Inter">${o.n}</text><rect x="${o.lx-4}" y="${o.ly-20}" width="${left?100:104}" height="26" rx="13" fill="${on?'#ff6b4a':'#fff'}"/><text x="${o.lx+8}" y="${o.ly-2}" font-size="13" font-weight="600" fill="${on?'#fff':'#061a2e'}" font-family="Inter">${o.t}</text></g>`});
+  s+=`<g class="hot" data-id="${o.id}" tabindex="0" role="button"><line x1="${o.x}" y1="${o.y}" x2="${left?o.lx+92:o.lx-6}" y2="${o.ly-4}" stroke="#0c3b52" stroke-opacity=".45"/><circle cx="${o.x}" cy="${o.y}" r="${on?14:11}" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${o.x}" y="${o.y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#061a2e" font-family="Inter" aria-hidden="true">${o.n}</text><rect x="${o.lx-4}" y="${o.ly-20}" width="${left?100:104}" height="26" rx="13" fill="${on?'#ff6b4a':'#fff'}"/><text x="${o.lx+8}" y="${o.ly-2}" font-size="13" font-weight="600" fill="${on?'#fff':'#061a2e'}" font-family="Inter">${o.t}</text></g>`});
  $('#body').innerHTML=s;
  const o=spots.find(x=>x.id===sel);
  $('#binfo').innerHTML=`<h3>${o.n}. ${o.t}</h3><p style="margin:8px 0"><b>Symptom:</b> ${o.s}</p><p style="margin:0"><b>Prevention:</b> ${o.p}</p>`;
@@ -522,7 +523,7 @@ function plan(){const D=+$('#pd').value,BT=+$('#pt').value;$('#pdv').textContent
  const w=$('#pWarn');
  if(left<res){w.style.color='#d9472a';w.textContent=left<=0?'Out of air before the surface! Shorten the dive or go shallower.':'You surface below your '+res+' bar reserve. Shorten the bottom time.'}
  else if(D>18){w.style.color='#b07800';w.textContent='Deeper than the usual 18 m Open Water limit.'}
- else{w.style.color='#1d9a6c';w.textContent='Plan OK: you surface with '+Math.round(left)+' bar, above your '+res+' bar reserve.'}
+ else{w.style.color='#137a54';w.textContent='Plan OK: you surface with '+Math.round(left)+' bar, above your '+res+' bar reserve.'}
  const X=v=>60+v/t*660,mx=Math.max(D,20),Y=v=>46+v/mx*200;
  let g=`<rect width="760" height="300" rx="14" fill="#eaf4fa"/><line x1="40" y1="46" x2="740" y2="46" stroke="#1e6fd9" stroke-width="2"/>`;
  [5,10].concat(D>12?[D]:[]).forEach(v=>{g+=`<line x1="60" y1="${Y(v)}" x2="730" y2="${Y(v)}" stroke="#9db2c6" stroke-dasharray="4 4"/><text x="52" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#4a6076" font-family="Inter">${v} m</text>`});
