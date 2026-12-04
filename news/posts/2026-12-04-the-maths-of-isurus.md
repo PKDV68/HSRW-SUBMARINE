@@ -1,6 +1,7 @@
 ---
 title: The maths of Isurus, animated
 date: 2026-12-04
+draft: true
 image: videos/ep1.webp
 image_alt: Title frame of the first episode, The maths of a submarine, with the Isurus hull and the equation effective mass times acceleration equals thrust minus resistance
 summary: Four short animated episodes explain the physics behind our submarine, from hull drag and propeller thrust to stability and the bollard-pull tow point. You can watch them all on our website.

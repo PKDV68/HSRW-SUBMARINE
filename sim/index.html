@@ -164,7 +164,6 @@ svg text{font:400 10.5px "IBM Plex Mono",monospace;fill:#8a8a8a}
   <nav aria-label="Sections">
     <a href="#overview"><i></i>Overview</a><a href="#performance"><i></i>Performance</a><a href="#events"><i></i>Events</a><a href="#design"><i></i>Design inputs</a><a href="#explore"><i></i>Sweep &amp; sensitivity</a><a href="#calibrate"><i></i>Calibrate</a><a href="#configs"><i></i>Configurations</a><a href="#method"><i></i>Method</a>
     <a href="../trim/" style="margin-top:8px;border-top:1px solid var(--ln);border-radius:0;padding-top:16px"><i></i>Isurus Trim</a>
-    <a href="../videos/"><i></i>Videos</a>
     <a href="../"><i style="border:0;transform:none;width:auto;height:auto">←</i>Team website</a>
   </nav>
   <div class="side-sec"><div class="lab"><span>Configurations</span><button id="newCfg" style="min-height:26px;padding:0 8px" aria-label="Save as new configuration">+ New</button></div><div class="cfgs" id="cfgList"></div></div>
@@ -274,7 +273,6 @@ svg text{font:400 10.5px "IBM Plex Mono",monospace;fill:#8a8a8a}
   <section id="method">
     <details><summary><span class="sh" style="border:0;margin:0;padding:0"><h2>Method &amp; assumptions</h2></span></summary>
     <div class="method">
-      <p><b>Watch it.</b> Every formula on this page is animated in the <a href="../videos/" style="color:#fff">Isurus video series</a>.</p>
       <p><b>Water.</b> Fresh-water density from Tanaka et al. (2001) and viscosity from a Vogel fit, at the set temperature (Haslar ≈ 15 °C: 999.1 kg/m³, ν ≈ 1.14·10⁻⁶ m²/s).</p>
       <p><b>Hull resistance.</b> Friction from the ITTC-1957 line, <code>Cf = 0.075 / (log₁₀Re − 2)²</code>, on the wetted area, times Hoerner's form factor for bodies of revolution, <code>1 + 1.5(D/L)^1.5 + 7(D/L)^3</code>, with D = √(W·H). With automatic geometry, wetted area and envelope volume come from a prolate spheroid of the same length and equivalent diameter.</p>
       <p><b>Appendages and openings.</b> Each fin is a flat plate on both faces with a thickness form factor <code>1 + 2t/c + 60(t/c)^4</code>. Free-flood holes add a pressure drag on their area, and the tail hub adds a fixed drag area (top-hat tow bearing ≈ 0.0045 m², faired cone ≈ 0.0006 m²).</p>
