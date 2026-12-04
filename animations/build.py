@@ -5,6 +5,7 @@
   python build.py -e 3            # only episode 3
   python build.py --scene E3S2Torque -q low   # one scene, then open it
   python build.py --no-music      # silent episodes only
+  python build.py --publish       # after a final build: copy episodes + posters to ../videos/ for the website
 
 Run from this folder. Output: out/ (episodes, silent/, thumbnails, descriptions)."""
 import argparse
@@ -67,6 +68,25 @@ def stitch(title, parts, q, music, ep):
     wav.unlink()
 
 
+def publish(eps):
+    """Website copies: same file names as videos/index.html expects, with the index at the front (fast start)."""
+    site = HERE.parent / "videos"
+    for ep in eps:
+        title = EPISODES[ep][0]
+        src = OUT / f"{title}.mp4"
+        if not src.exists():
+            src = OUT / "silent" / f"{title}.mp4"
+        if not src.exists():
+            sys.exit(f"no finished episode {ep} in out/: run python build.py first")
+        run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-c", "copy", "-movflags", "+faststart", str(site / f"ep{ep}.mp4")])
+        thumb = OUT / f"Isurus Ep{ep} thumbnail.png"
+        if thumb.exists():
+            from PIL import Image
+            Image.open(thumb).convert("RGB").save(site / f"ep{ep}.webp", "WEBP", quality=82)
+        print(f"  published ep{ep}: {duration(site / f'ep{ep}.mp4'):.1f} s")
+    print("If an episode's length or chapters changed, update the EPS list in ../videos/index.html.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-q", "--quality", choices=QUALITY, default="final")
@@ -74,7 +94,11 @@ def main():
     ap.add_argument("--scene", help="render one scene by name and open it")
     ap.add_argument("--no-music", action="store_true")
     ap.add_argument("--skip-render", action="store_true", help="only stitch what is already rendered")
+    ap.add_argument("--publish", action="store_true", help="copy finished episodes and thumbnails from out/ to ../videos/ (website)")
     a = ap.parse_args()
+
+    if a.publish:
+        return publish(a.episode or list(EPISODES))
 
     if a.scene:
         for _, parts in EPISODES.values():

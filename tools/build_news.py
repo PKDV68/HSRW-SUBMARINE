@@ -128,7 +128,7 @@ def build():
     items = ''.join(f'<item><title>{e(p["title"])}</title><link>{SITE}/news/{p["slug"]}/</link><guid>{SITE}/news/{p["slug"]}/</guid><pubDate>{p["sort"].strftime("%a, %d %b %Y")} 12:00:00 +0000</pubDate><description>{e(p.get("summary",""))}</description></item>' for p in posts)
     open(os.path.join(root, 'news/feed.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>HSRW Submarine Team news</title><link>{SITE}/news/</link><description>Build log of the HSRW Submarine Team</description>{items}</channel></rss>\n')
     # sitemap
-    urls = [('/', '1.0'), ('/de/', '0.9'), ('/news/', '0.8'), ('/stt-2027/', '0.8'), ('/dive.html', '0.6'), ('/trim/', '0.5'), ('/sim/', '0.5'), ('/impressum/', '0.1'), ('/datenschutz/', '0.1')] + [(f'/news/{p["slug"]}/', '0.6') for p in posts]
+    urls = [('/', '1.0'), ('/de/', '0.9'), ('/news/', '0.8'), ('/stt-2027/', '0.8'), ('/dive.html', '0.6'), ('/trim/', '0.5'), ('/sim/', '0.5'), ('/videos/', '0.6'), ('/impressum/', '0.1'), ('/datenschutz/', '0.1')] + [(f'/news/{p["slug"]}/', '0.6') for p in posts]
     sm = ''.join(f'  <url><loc>{SITE}{u}</loc><priority>{pr}</priority></url>\n' for u, pr in urls)
     open(os.path.join(root, 'sitemap.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n')
     print(f'news: {len(posts)} posts built')

@@ -6,6 +6,7 @@ Manim CE 0.19 explainer videos about the Isurus human-powered submarine (HSRW Su
 - Iterate one scene at a time: `python build.py --scene <Scene> -q low` (renders and opens it). Pablo can watch the preview and give feedback directly.
 - Before calling a change done, look at it: grab stills at about 30 %, 60 % and 90 % of each changed scene (`ffmpeg -ss <t> -i <mp4> -frames:v 1 x.png`) and check for overlapping or clipped text, labels on top of lines, and anything outside the 16:9 frame.
 - Final renders: `python build.py` (1080p60, music, thumbnails, descriptions). Full series takes roughly 45–60 min.
+- Website: the episodes are self-hosted at hsrwsubmarine.de/videos (`../videos/`, no YouTube, so no cookies). After a final build, `python build.py --publish` copies them there as `ep1.mp4`… with fast start, plus `ep1.webp` posters. If a length or chapter time changed, update the `EPS` list (durations and chapter seconds) in `../videos/index.html`, then commit and push `main`.
 
 ## Facts and numbers
 - Every number on screen must come from `data.json` / `data2.json` (exported from `../sim/engine.js`) or from a team document (e.g. D47 tow-point calcs, the 26 Nov trim estimate). Never invent values. If something is an estimate, say so on screen.
@@ -30,4 +31,4 @@ Manim CE 0.19 explainer videos about the Isurus human-powered submarine (HSRW Su
 
 ## Ideas not done yet
 - Voiceover: Pablo narrates, or use the `manim-voiceover` plugin (recorder or TTS) and sync scenes to the audio.
-- Vertical 9:16 cuts for Instagram, German version, embed the episodes on /sim.
+- Vertical 9:16 cuts for Instagram, German version.
