@@ -155,25 +155,35 @@ details.calc[open] summary{margin-bottom:12px}
 
 <!-- BUILD -->
 <style>
-.spec{position:fixed;top:68px;left:16px;display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--ln2);background:rgba(0,0,0,.55);backdrop-filter:blur(8px)}
-.spec>div{padding:9px 16px 10px;border-right:1px solid var(--ln);min-width:118px}
+.spec{position:fixed;top:68px;left:var(--colL,16px);width:var(--colW,auto);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;border:1px solid var(--ln2);background:rgba(0,0,0,.55);backdrop-filter:blur(8px);transition:left .35s,width .35s}
+.spec>div{padding:10px 12px 11px;border-right:1px solid var(--ln);min-width:0}
 .spec>div:last-child{border-right:0}
-.spec b{display:block;font:300 26px/1.1 var(--sans);margin-top:4px;white-space:nowrap;transition:color .5s}
+.spec b{display:block;font:300 32px/1.1 var(--sans);margin-top:4px;white-space:nowrap;transition:color .5s}
 .spec b small{font-size:.46em;color:var(--dim);margin-left:3px}
-.spec .d{display:block;font:400 10.5px var(--mono);color:var(--faint);height:15px;white-space:nowrap}
+.spec .d{display:block;font:400 12px var(--mono);color:var(--faint);height:15px;white-space:nowrap}
 .spec .d.up{color:var(--ok)}.spec .d.dn{color:var(--bad)}
 .spec .fl b{animation:fl .9s ease}
+.rtcard{position:fixed;left:var(--colL,16px);width:var(--colW,380px);height:var(--rtH,220px);bottom:20px;display:flex;flex-direction:column;padding:12px 16px 10px;border:1px solid var(--ln2);background:rgba(0,0,0,.55);backdrop-filter:blur(8px);transition:left .35s,width .35s}
+.rtcard>.lab{display:flex;justify-content:space-between;align-items:baseline}
+.rtcard>.lab small{font:400 10.5px var(--mono);letter-spacing:.04em;text-transform:none;color:var(--faint)}
+.rtcard .fig{flex:1;height:auto;min-height:0;margin-top:2px}
+.rtcard .legend{gap:2px 16px}.rtcard .legend{margin-top:6px}.rtcard .legend span{font-size:11.5px}
+@media (min-width:821px){#secRTp{display:none}}
 @keyframes fl{0%{color:#fff;text-shadow:0 0 14px rgba(127,166,255,.9)}}
-@media (max-width:820px){.spec{top:60px;left:8px;right:8px;grid-template-columns:repeat(4,minmax(0,1fr))}.spec>div{min-width:0;padding:6px 8px 7px}.spec b{font-size:17px}.spec .lab{font-size:8.5px;letter-spacing:.08em}.spec .d{font-size:9px}}
+@media (max-width:820px){.rtcard{display:none}.spec{top:60px;left:8px;right:8px;width:auto;grid-template-columns:repeat(4,minmax(0,1fr))}.spec>div{padding:6px 8px 7px}.spec b{font-size:17px}.spec .lab{font-size:8.5px;letter-spacing:.08em}.spec .d{font-size:9px}}
 </style>
 <section class="scr" id="sBuild">
   <div class="spec" id="specHud" aria-live="polite"></div>
+  <div class="rtcard" id="rtCard"><div class="lab"><span data-t="curveH"></span><small data-t="curveS"></small></div>
+    <div class="fig" id="figRT"></div>
+    <div class="legend"><span><i style="background:var(--s2)"></i><span data-t="lgR"></span></span><span><i style="background:var(--s1)"></i><span data-t="lgTp"></span></span><span><i class="dash" style="border-color:var(--s3)"></i><span data-t="lgTs"></span></span></div>
+  </div>
   <div class="panel">
     <div class="ph"><span class="lab" data-t="m1"></span><h2 data-t="buildH"></h2><p data-t="buildL"></p></div>
     <div id="buildOpts"></div>
-    <div class="sec"><div class="lab"><span data-t="curveH"></span><small data-t="curveS"></small></div>
+    <div class="sec" id="secRTp"><div class="lab"><span data-t="curveH"></span><small data-t="curveS"></small></div>
       <p class="plain" data-t="curveP"></p>
-      <div class="fig" id="figRT"></div>
+      <div class="fig" id="figRTp"></div>
       <div class="legend"><span><i style="background:var(--s2)"></i><span data-t="lgR"></span></span><span><i style="background:var(--s1)"></i><span data-t="lgTp"></span></span><span><i class="dash" style="border-color:var(--s3)"></i><span data-t="lgTs"></span></span></div>
     </div>
     <div class="sec"><details class="calc" id="calcB" open><summary class="lab" data-t="calcH"></summary><div id="eqB"></div></details></div>
@@ -519,6 +529,17 @@ lPilot:'Sprinter oder Ausdauer',lPilotT:'Leistung fällt mit der Zeit: P(t) = P_
 lMako:'Warum ISURUS?',lMakoT:'Isurus ist die Gattung der Makohaie, der schnellsten Haie. Ihre Körperform ist das Vorbild für unseren Rumpf.',
 teachH:'Für Lehrkräfte',
 teachB:'<p>SUB WERFT ist ein Lernspiel des HSRW Submarine Teams (Hochschule Rhein-Waal, Kleve) für 10- bis 15-Jährige, etwa 10 Minuten pro Runde.</p><p><b>Lernziele</b></p><ul><li>Auftrieb, Archimedisches Prinzip, Kräftebilanz (Trimm)</li><li>Schwerpunkt, Auftriebspunkt, Drehmoment, Stabilität (Trimm)</li><li>Strömungswiderstand, Reynoldszahl, Stromlinienform (Konstruktion)</li><li>Übersetzung, Leistung, Wirkungsgrad, Ausdauer (Rennen)</li><li>Bionik: Hai, Delfin, Thunfisch als Vorbilder</li></ul><p><b>Physik</b>: Widerstand nach ITTC-1957 mit Formfaktor nach Hoerner, Propeller als B-Serie mit KT/KQ über J, Pilotenleistung mit Ermüdung. Das ist derselbe Simulator, mit dem das Team ISURUS auslegt. Der Trimm rechnet eine echte Massen- und Auftriebsbilanz; die Bauteilmassen sind realistische Annahmen, keine Messwerte von ISURUS.</p><p><b>Im Unterricht</b>: in Zweiergruppen spielen, dann vergleichen, wer warum am schnellsten war. Passt gut zu einem Flaschentaucher-Experiment.</p><p><b>Datenschutz</b>: keine Anmeldung, keine Cookies, die Bestenliste bleibt auf dem Gerät.</p><p>Kontakt: submarine-team@hsrw.org</p>',
+iq1:'Ich bin nicht dick, ich bin <b>hydrodynamisch</b>.',
+iq2:'Mein Formfaktor? Perfekt. Danke der Nachfrage.',
+iq3:'Ich schwimme ganz ohne Pedale. Angeber, ich weiß.',
+iq4:'Ich habe mal einen Wal überholt. Er hat geschlafen. Zählt trotzdem.',
+iq5:'Ich bin so glatt, mein Reibungswiderstand weint.',
+iq6:'Blubb! Das war eine Luftblase. Wissenschaftlich korrekt.',
+iq7:'Tipp vom Hai: Frühstück = Watt. Nicht wissenschaftlich bestätigt.',
+iq8:'Ich zähle meine Schuppen. 4711, 4712 … Mist, verzählt.',
+iq9:'Wenn dein Boot sinkt, war es ein Tauchboot. Absicht!',
+iq10:'Psst, das ganze Team schaut zu. Mach was Schnelles!',
+dg1:'Zu langsam!',dg2:'Daneben! Ich bin ein Mako, kein Goldfisch.',dg3:'Haha, nicht heute!',dg4:'Fang mich doch, Landratte!',dg5:'Ups, ausgerutscht. Also ich. Nicht du.',dg6:'Kitzelt! Aber du kriegst mich nicht.',
 fHello:'Hi, ich bin <b>Isi</b>, ein kleiner Makohai. Ich gebe dir unterwegs Tipps. Tipp mich an für noch einen, oder schieb mich herum.',
 tipBlase:'Dicke Formen schieben viel Wasser vor sich her. Probier mal einen schlankeren Rumpf und schau, wie der Formfaktor <i>1 + k</i> sinkt.',
 tipGear:'Propeller und Getriebe passen noch nicht ganz. Probier eine andere Übersetzung und schau auf die 50 m Zeit.',
@@ -608,6 +629,17 @@ lPilot:'Sprinter or endurance',lPilotT:'Power fades over time: P(t) = P_sus + (P
 lMako:'Why ISURUS?',lMakoT:'Isurus is the genus of the mako sharks, the fastest sharks. Their body shape is the model for our hull.',
 teachH:'For teachers',
 teachB:'<p>SUB WERFT is a learning game by the HSRW Submarine Team (Rhine-Waal University, Kleve) for ages 10 to 15, about 10 minutes per round.</p><p><b>Learning goals</b></p><ul><li>Buoyancy, Archimedes’ principle, force balance (trim)</li><li>Centre of gravity, centre of buoyancy, moments, stability (trim)</li><li>Drag, Reynolds number, streamlining (design)</li><li>Gearing, power, efficiency, stamina (race)</li><li>Bionics: shark, dolphin, tuna as models</li></ul><p><b>Physics</b>: ITTC-1957 drag with Hoerner form factor, B-series propeller with KT/KQ over J, pilot power with fatigue. It is the same simulator the team uses to design ISURUS. Trim computes a real mass and buoyancy budget; part masses are realistic assumptions, not ISURUS measurements.</p><p><b>In class</b>: play in pairs, then compare who was fastest and why. Pairs well with a Cartesian diver experiment.</p><p><b>Privacy</b>: no sign-up, no cookies, the leaderboard stays on the device.</p><p>Contact: submarine-team@hsrw.org</p>',
+iq1:'I’m not fat, I’m <b>hydrodynamic</b>.',
+iq2:'My form factor? Perfect. Thanks for asking.',
+iq3:'I swim with no pedals at all. Show-off, I know.',
+iq4:'I once overtook a whale. It was asleep. Still counts.',
+iq5:'I’m so smooth, my friction drag is crying.',
+iq6:'Blub! That was an air bubble. Scientifically correct.',
+iq7:'Shark tip: breakfast = watts. Not scientifically confirmed.',
+iq8:'Counting my scales. 4711, 4712 … darn, lost count.',
+iq9:'If your boat sinks, it was a diving boat. On purpose!',
+iq10:'Psst, the whole team is watching. Do something fast!',
+dg1:'Too slow!',dg2:'Missed! I’m a mako, not a goldfish.',dg3:'Haha, not today!',dg4:'Catch me if you can, landlubber!',dg5:'Oops, slipped. Me, I mean. Not you.',dg6:'Tickles! But you can’t catch me.',
 fHello:'Hi, I’m <b>Isi</b>, a little mako shark. I’ll give you tips along the way. Tap me for another one, or drag me around.',
 tipBlase:'Fat shapes push a lot of water. Try a slimmer hull and watch the form factor <i>1 + k</i> drop.',
 tipGear:'Your propeller and gearing don’t quite match yet. Try other gearing and watch the 50 m time.',
@@ -666,7 +698,7 @@ const PILOTS = [
 ];
 const PAINTS = [
   {hull:'#1f4fa6', dark:'#0a1d42', stripe:'#79c3ff'},
-  {hull:'#cfd6de', dark:'#5d6873', stripe:'#e76624'},
+  {hull:'#cfd6de', dark:'#5d6873', stripe:'#e76624', ink:1},
   {hull:'#1b1e24', dark:'#060708', stripe:'#338ced'},
   {hull:'#c4512a', dark:'#4a1608', stripe:'#ffd7a8'},
   {hull:'#0f7a62', dark:'#03261f', stripe:'#9ff0d6'},
@@ -675,7 +707,7 @@ const PAINTS = [
 const NAMES = ['Nautilus', 'Mako 7', 'Rheinhai', 'Torpedino', 'Kraken', 'Seepfeil', 'Schwanenburg', 'Tiefblau'];
 const state = {
   screen:'title',
-  d:{hull:'mako', prop:'pM', gear:'g8', fin:'fM', pilot:'pilDelfin', paint:0, name:NAMES[Math.floor(Math.random()*NAMES.length)]},
+  d:{hull:'mako', prop:'pM', gear:'g8', fin:'fM', pilot:'pilDelfin', paint:1, name:NAMES[Math.floor(Math.random()*NAMES.length)]},
   trim:null, race:null, sound:store.get('werft-sound', true)
 };
 const pick = (arr, id) => arr.find(x => x.id === id);
@@ -754,31 +786,53 @@ const sfx = {
 
 /* ================= CHARTS (SVG) ================= */
 function lineChart(el, cfg){
-  const draw = () => {
+  const draw = f => {
     const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
-    const m = {l:40, r:10, t:8, b:22};
-    const {xmax, ymax} = cfg, X = x => m.l + x/xmax*(W - m.l - m.r), Y = y => H - m.b - y/ymax*(H - m.t - m.b);
+    const fs = cfg.fs || 10, m = {l:fs > 10 ? 48 : 40, r:10, t:8, b:fs > 10 ? 28 : 22};
+    const {xmax, ymax} = f, X = x => m.l + x/xmax*(W - m.l - m.r), Y = y => H - m.b - y/ymax*(H - m.t - m.b);
     let s = '';
     const nx = W < 300 ? 3 : 5, ny = 4;
-    for (let i = 0; i <= ny; i++){ const y = ymax*i/ny; s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(y) + '" y2="' + Y(y) + '" stroke="#1e1e1e"/><text x="' + (m.l - 6) + '" y="' + (Y(y) + 3.5) + '" text-anchor="end" fill="#6b6b6b" font-size="10" font-family="IBM Plex Mono,monospace">' + dec(y, cfg.yd || 0) + '</text>'; }
-    for (let i = 0; i <= nx; i++){ const x = xmax*i/nx; s += '<text x="' + X(x) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#6b6b6b" font-size="10" font-family="IBM Plex Mono,monospace">' + dec(x, cfg.xd || 0) + '</text>'; }
-    s += '<text x="' + (W - m.r) + '" y="' + (H - m.b - 5) + '" text-anchor="end" fill="#8a8a8a" font-size="10" font-family="IBM Plex Mono,monospace">' + cfg.xu + '</text>';
-    s += '<text x="' + (m.l + 4) + '" y="' + (m.t + 10) + '" fill="#8a8a8a" font-size="10" font-family="IBM Plex Mono,monospace">' + cfg.yu + '</text>';
-    cfg.series.forEach(se => {
+    for (let i = 0; i <= ny; i++){ const y = ymax*i/ny; s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(y) + '" y2="' + Y(y) + '" stroke="#1e1e1e"/><text x="' + (m.l - 6) + '" y="' + (Y(y) + 3.5) + '" text-anchor="end" fill="#6b6b6b" font-size="' + fs + '" font-family="IBM Plex Mono,monospace">' + dec(y, cfg.yd || 0) + '</text>'; }
+    for (let i = 0; i <= nx; i++){ const x = xmax*i/nx; s += '<text x="' + X(x) + '" y="' + (H - 7) + '" text-anchor="middle" fill="#6b6b6b" font-size="' + fs + '" font-family="IBM Plex Mono,monospace">' + dec(x, cfg.xd || 0) + '</text>'; }
+    s += '<text x="' + (W - m.r) + '" y="' + (H - m.b - 5) + '" text-anchor="end" fill="#8a8a8a" font-size="' + fs + '" font-family="IBM Plex Mono,monospace">' + cfg.xu + '</text>';
+    s += '<text x="' + (m.l + 4) + '" y="' + (m.t + 10) + '" fill="#8a8a8a" font-size="' + fs + '" font-family="IBM Plex Mono,monospace">' + cfg.yu + '</text>';
+    f.series.forEach(se => {
       if (!se.pts.length) return;
       const d = se.pts.map((p, i) => (i ? 'L' : 'M') + X(clamp(p[0], 0, xmax)).toFixed(1) + ' ' + Y(clamp(p[1], 0, ymax)).toFixed(1)).join('');
-      s += '<path d="' + d + '" fill="none" stroke="' + se.c + '" stroke-width="' + (se.w || 1.8) + '"' + (se.dash ? ' stroke-dasharray="4 3"' : '') + ' stroke-linejoin="round"/>';
+      s += '<path d="' + d + '" fill="none" stroke="' + se.c + '" stroke-width="' + (cfg.lw || se.w || 1.8) + '"' + (se.dash ? ' stroke-dasharray="4 3"' : '') + ' stroke-linejoin="round"/>';
     });
-    (cfg.marks || []).forEach(mk => {
+    const lh = fs + 4, lab = (f.marks || []).filter(mk => mk.label).map(mk => ({mk, y: Y(mk.y) - 7}));
+    if (cfg.stack) { lab.sort((p, q) => p.y - q.y); lab.forEach((l, i) => { if (i && l.y - lab[i - 1].y < lh) l.y = lab[i - 1].y + lh; }); }
+    (f.marks || []).forEach(mk => {
       s += '<line x1="' + X(mk.x) + '" x2="' + X(mk.x) + '" y1="' + Y(mk.y) + '" y2="' + (H - m.b) + '" stroke="' + mk.c + '" stroke-dasharray="2 3"/>';
       s += '<circle cx="' + X(mk.x) + '" cy="' + Y(mk.y) + '" r="4" fill="#000" stroke="' + mk.c + '" stroke-width="2"/>';
-      if (mk.label) s += '<text x="' + (X(mk.x) + (mk.left ? -7 : 7)) + '" y="' + (Y(mk.y) - 7) + '" text-anchor="' + (mk.left ? 'end' : 'start') + '" fill="' + mk.c + '" font-size="10.5" font-family="IBM Plex Mono,monospace">' + mk.label + '</text>';
+    });
+    lab.forEach(({mk, y}) => {
+      s += '<text x="' + (X(mk.x) + (mk.left ? -9 : 9)) + '" y="' + y + '" text-anchor="' + (mk.left ? 'end' : 'start') + '" fill="' + mk.c + '" font-size="' + (fs + .5) + '" font-family="IBM Plex Mono,monospace" stroke="#000" stroke-width="3" paint-order="stroke">' + mk.label + '</text>';
     });
     el.innerHTML = '<svg role="img" aria-label="' + (cfg.aria || '') + '">' + s + '</svg>';
   };
-  draw();
+  const from = el._shown, mk = c => c.marks || [];
+  cancelAnimationFrame(el._raf);
+  const can = cfg.tween && from && el.clientWidth && !matchMedia('(prefers-reduced-motion:reduce)').matches &&
+    from.series.length === cfg.series.length && from.series.every((s, i) => s.pts.length === cfg.series[i].pts.length) && mk(from).length === mk(cfg).length;
+  if (!can) { el._shown = cfg; draw(cfg); }
+  else {
+    const t0 = performance.now(), lp = (a, b, e) => a + (b - a)*e;
+    const step = now => {
+      const k = Math.min(1, (now - t0)/cfg.tween), e = 1 - (1 - k)**3;
+      const f = k >= 1 ? cfg : {
+        xmax: lp(from.xmax, cfg.xmax, e), ymax: lp(from.ymax, cfg.ymax, e),
+        series: cfg.series.map((s, i) => Object.assign({}, s, {pts: s.pts.map((p, j) => [lp(from.series[i].pts[j][0], p[0], e), lp(from.series[i].pts[j][1], p[1], e)])})),
+        marks: mk(cfg).map((m, i) => Object.assign({}, m, {x: lp(mk(from)[i].x, m.x, e), y: lp(mk(from)[i].y, m.y, e)}))
+      };
+      el._shown = f; draw(f);
+      if (k < 1) el._raf = requestAnimationFrame(step);
+    };
+    el._raf = requestAnimationFrame(step);
+  }
   if (!el._ro) { el._ro = new ResizeObserver(() => el._draw && el._draw()); el._ro.observe(el); }
-  el._draw = draw;
+  el._draw = () => el._shown && draw(el._shown);
 }
 
 /* ================= CANVAS ================= */
@@ -810,9 +864,9 @@ function drawWater(time, camX, opt){
   ctx.restore();
   if (opt.grid) { // drawing-board grid in metres
     const {sc, ox, oy} = opt.grid;
-    ctx.strokeStyle = 'rgba(127,166,255,.06)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(127,166,255,.03)'; ctx.lineWidth = 1;
     const st = sc*0.1; if (st > 6) { for (let x = ox % st; x < W; x += st) { ctx.beginPath(); ctx.moveTo(x, 54); ctx.lineTo(x, H); ctx.stroke(); } for (let y = oy % st; y < H; y += st) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
-    ctx.strokeStyle = 'rgba(127,166,255,.13)';
+    ctx.strokeStyle = 'rgba(127,166,255,.065)';
     for (let x = ox % sc; x < W; x += sc) { ctx.beginPath(); ctx.moveTo(x, 54); ctx.lineTo(x, H); ctx.stroke(); }
     for (let y = oy % sc; y < H; y += sc) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
   }
@@ -893,19 +947,19 @@ function dimLine(x1, y1, x2, y2, label, col){
   const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a)*6, ny = Math.cos(a)*6;
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.moveTo(x1 - nx, y1 - ny); ctx.lineTo(x1 + nx, y1 + ny); ctx.moveTo(x2 - nx, y2 - ny); ctx.lineTo(x2 + nx, y2 + ny); ctx.stroke();
   [[x1, y1, a], [x2, y2, a + Math.PI]].forEach(([px, py, aa]) => { ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(aa + .35)*8, py + Math.sin(aa + .35)*8); ctx.lineTo(px + Math.cos(aa - .35)*8, py + Math.sin(aa - .35)*8); ctx.fill(); });
-  ctx.font = '400 11px ' + MONO; ctx.textAlign = 'center';
+  ctx.font = '400 12px ' + MONO; ctx.textAlign = 'center';
   const mx = (x1 + x2)/2, my = (y1 + y2)/2, w = ctx.measureText(label).width + 10;
   ctx.save(); ctx.translate(mx, my); if (Math.abs(a) > 1) ctx.rotate(a - Math.PI/2*Math.sign(a));
   ctx.fillStyle = 'rgba(3,10,18,.92)'; ctx.fillRect(-w/2, -8, w, 16); ctx.fillStyle = col; ctx.fillText(label, 0, 4); ctx.restore();
   ctx.restore();
 }
-function callout(x, y, tx, ty, title, val){
+function callout(x, y, tx, ty, title, val, big){
   ctx.save(); ctx.strokeStyle = 'rgba(232,232,232,.45)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fillStyle = '#e8e8e8'; ctx.fill();
   const ex = tx + (tx > x ? -6 : 6); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ty); ctx.lineTo(tx, ty); ctx.stroke();
   ctx.textAlign = tx > x ? 'left' : 'right'; const ox = tx > x ? 6 : -6;
-  ctx.font = '500 9.5px ' + MONO; ctx.fillStyle = '#8a8a8a'; ctx.fillText(title.toUpperCase(), tx + ox, ty - 4);
-  ctx.font = '400 13px ' + SANS; ctx.fillStyle = '#e8e8e8'; ctx.fillText(val, tx + ox, ty + 12);
+  ctx.font = '500 ' + (big ? 13 : 9.5) + 'px ' + MONO; ctx.fillStyle = big ? '#a8a8a8' : '#8a8a8a'; ctx.fillText(title.toUpperCase(), tx + ox, ty - 4);
+  ctx.font = (big ? '500 15px ' : '400 13px ') + SANS; ctx.fillStyle = '#e8e8e8'; ctx.fillText(val, tx + ox, ty + 12);
   ctx.restore();
 }
 function vec(x, y, len, col, label){
@@ -926,9 +980,11 @@ function cbSymbol(x, y, col){ ctx.save(); ctx.strokeStyle = col; ctx.lineWidth =
 
 /* ================= ISI, the tip fish ================= */
 const fish = {
-  x:-80, y:0, vx:0, vy:0, th:0, tx:0, ty:0, nextT:0, face:1, was:false, tm:null, last:'', talking:false, box:null, anchor:null, drag:null,
+  x:-80, y:0, vx:0, vy:0, th:0, tx:0, ty:0, nextT:0, now:0, nextQuip:0, dash:null, dodges:0, lastQ:-1, face:1, was:false, tm:null, last:'', talking:false, box:null, anchor:null, drag:null,
   bounds(){ // where Isi may swim on this screen: the free water, below the spec bar
-    const sc = state.screen, a = area(), top = sc === 'build' ? (wide() ? 170 : a.y + 70) : a.y + 20;
+    const sc = state.screen, a = area();
+    if (sc === 'build' && wide()) { const x0 = a.x + 16; const y1 = a.y + a.h - 46; return {x0, x1: Math.max(x0, buildCol.l - 76), y0: Math.min(buildCol.yb, y1 - 70), y1}; } // lower-left gutter, below the callouts and beside the chart
+    const top = sc === 'build' ? a.y + 70 : a.y + 20;
     return {x0: a.x + 16, x1: a.x + a.w - 76, y0: top, y1: a.y + a.h - 46};
   },
   zone(){
@@ -940,11 +996,16 @@ const fish = {
   },
   target(dt, time){
     const B = this.bounds(), c = (x, y) => [clamp(x, B.x0, B.x1), clamp(y, B.y0, B.y1)];
+    if (this.dash && time < this.dash.until) return [this.dash.x, this.dash.y]; // just dodged a grab: sprint away
     if (this.anchor && this.anchor.screen === state.screen) { // the player put Isi here: potter around that spot
       this.th += dt*(this.talking ? .15 : .7);
       return c(this.anchor.x + Math.cos(this.th)*40, this.anchor.y + Math.sin(this.th*1.3)*18);
     }
     const bx = this.box;
+    if (state.screen === 'build' && wide()) { // orbit the left gutter, outside spec bar, sub and chart
+      this.th += dt*(this.talking ? .04 : .18);
+      return c((B.x0 + B.x1)/2 + Math.cos(this.th)*(B.x1 - B.x0)/2, (B.y0 + B.y1)/2 + Math.sin(this.th)*(B.y1 - B.y0)*.42);
+    }
     if (bx) { // orbit the sub, outside its outline, slower while talking
       this.th += dt*(this.talking ? .04 : .22);
       const ax = bx.hw + 70, ay = bx.hh + 46;
@@ -960,13 +1021,17 @@ const fish = {
     return [this.tx, this.ty];
   },
   update(dt, time){
-    const el = $('fish'), z = this.zone();
+    const el = $('fish'), z = this.zone(); this.now = time;
+    if (z && !this.nextQuip) this.nextQuip = time + 25;
+    if (z && !this.talking && !this.drag && time > this.nextQuip && this.was) { // now and then Isi cracks a joke
+      let q; do q = 1 + Math.floor(Math.random()*10); while (q === this.lastQ); this.lastQ = q; this.say(t('iq' + q), 6000); this.nextQuip = time + 28 + Math.random()*25;
+    }
     el.classList.toggle('here', !!z);
     if (!z) { this.was = false; if (this.talking) this.hide(); return; }
     if (!this.was) { this.was = true; const B = this.bounds(); this.x = B.x0 - 90; this.y = (B.y0 + B.y1)/2; this.th = Math.PI*.8; }
     if (!this.drag) {
       const [tx, ty] = this.target(dt, time), dx = tx - this.x, dy = ty - this.y, dd = Math.hypot(dx, dy);
-      const sp = clamp(dd*1.6, 0, 180);
+      const sp = clamp(dd*1.6, 0, this.dash && time < this.dash.until ? 520 : 180);
       this.vx += ((dd ? dx/dd : 0)*sp - this.vx)*Math.min(1, dt*2.5); this.vy += ((dd ? dy/dd : 0)*sp - this.vy)*Math.min(1, dt*2.5);
       this.x += this.vx*dt; this.y += this.vy*dt;
       if (this.vx < -8) this.face = -1; else if (this.vx > 8) this.face = 1;
@@ -982,8 +1047,10 @@ const fish = {
     const up = bx && !(this.anchor && this.anchor.screen === state.screen) ? fy + 17 < bx.cy : fy > 140;
     const left = bx ? this.x + 30 < bx.cx : this.x > W*0.55;
     let lx = left ? -bw + 24 : 36, ly = up ? -bh - 22 : 46;
-    const ar = area(), rx = (state.screen === 'build' || state.screen === 'trim') ? ar.x + ar.w : W, by = (state.screen === 'build' || state.screen === 'trim') ? ar.y + ar.h : H;
-    lx = clamp(lx, 8 - this.x, rx - 8 - this.x - bw); const ty0 = state.screen === 'build' ? $('specHud').getBoundingClientRect().bottom + 6 : 60;
+    const ar = area(), bw2 = state.screen === 'build' && wide();
+    const rx = bw2 ? buildCol.l : (state.screen === 'build' || state.screen === 'trim') ? ar.x + ar.w : W, by = bw2 ? H : (state.screen === 'build' || state.screen === 'trim') ? ar.y + ar.h : H;
+    bb.style.maxWidth = bw2 ? Math.max(150, rx - 24) + 'px' : '';
+    const lo = 8 - this.x; lx = clamp(lx, lo, Math.max(lo, rx - 8 - this.x - bw)); const ty0 = bw2 || state.screen !== 'build' ? 60 : $('specHud').getBoundingClientRect().bottom + 6;
     ly = clamp(ly, ty0 - fy, by - 8 - fy - bh);
     bb.style.left = lx + 'px'; bb.style.top = ly + 'px';
     const mx = this.face > 0 ? 56 : 4, my = 12, ex = clamp(mx, lx + 18, lx + bw - 18), ey = ly + (ly < 0 ? bh : 0);
@@ -1008,7 +1075,14 @@ const fish = {
 $('fishB').addEventListener('click', () => fish.hide());
 { // drag Isi anywhere; a tap without moving asks for a tip
   const fb = $('fishBody');
-  fb.addEventListener('pointerdown', e => { e.preventDefault(); fb.setPointerCapture(e.pointerId); fish.drag = {sx:e.clientX, sy:e.clientY, ox:fish.x, oy:fish.y, moved:false}; });
+  fb.addEventListener('pointerdown', e => { e.preventDefault();
+    if (fish.dodges < 2 && Math.random() < .4) { // hard to catch: Isi wriggles free, but never more than twice in a row
+      fish.dodges++; const B = fish.bounds(); let best = null;
+      for (let i = 0; i < 10; i++) { const x = B.x0 + Math.random()*(B.x1 - B.x0), y = B.y0 + Math.random()*(B.y1 - B.y0), dd = Math.hypot(x - fish.x, y - fish.y); if (!best || dd > best.dd) best = {x, y, dd}; }
+      fish.dash = {x: best.x, y: best.y, until: fish.now + 1.4}; fish.anchor = null; fish.face = best.x < fish.x ? -1 : 1;
+      fish.say(t('dg' + (1 + Math.floor(Math.random()*6))), 2600); sfx.bubble(); return;
+    }
+    fish.dodges = 0; fb.setPointerCapture(e.pointerId); fish.drag = {sx:e.clientX, sy:e.clientY, ox:fish.x, oy:fish.y, moved:false}; });
   fb.addEventListener('pointermove', e => {
     const D = fish.drag; if (!D) return;
     const dx = e.clientX - D.sx, dy = e.clientY - D.sy;
@@ -1056,8 +1130,10 @@ $('bStart').addEventListener('click', () => { ac(); sfx.beep(true); show('build'
 setTimeout(() => { if (state.screen === 'title' && W > 820) fish.say(t('fHello'), 9000); }, 1400);
 
 /* ---------- BUILD ---------- */
+const BHH = Math.max(...HULLS.map(h => h.H))/2, BFS = Math.max(...FINS.map(f => f.span))*1.15;
+let buildCol = {l:0, r:0, yb:0};
 SCR.build = {
-  enter(){ this.prev = null; this.lastTip = null; this.render(); },
+  enter(){ this.prev = null; this.lastTip = null; $('figRT')._shown = $('figRTp')._shown = null; this.render(); },
   render(){
     const d = state.d, box = $('buildOpts'); box.innerHTML = '';
     const sec = (title, note) => { const s = document.createElement('div'); s.className = 'sec'; s.innerHTML = '<div class="lab"><span>' + t(title) + '</span>' + (note ? '<small>' + note + '</small>' : '') + '</div>'; box.appendChild(s); return s; };
@@ -1102,9 +1178,10 @@ SCR.build = {
     if (tipK !== this.lastTip) { this.lastTip = tipK; fish.say(t(tipK)); }
     // R(v)/T(v) curves
     const cu = A.curves, vmax = cu[cu.length - 1].v, ymax = Math.ceil(Math.max(...cu.map(r => Math.max(r.tPeak, r.drag)))*1.1/20)*20;
-    lineChart($('figRT'), {xmax: vmax, ymax: Math.min(ymax, 400), xu:'v [m/s]', yu:'F [N]', xd:1, aria:t('curveH'),
+    const rt = {xmax: vmax, ymax: Math.min(ymax, 400), xu:'v [m/s]', yu:'F [N]', xd:1, aria:t('curveH'), tween:400,
       series:[{pts: cu.map(r => [r.v, r.drag]), c:'#e76624'}, {pts: cu.map(r => [r.v, r.tPeak]), c:'#338ced'}, {pts: cu.map(r => [r.v, r.tSus]), c:'#00a888', dash:1}],
-      marks:[{x:A.vPeak, y:S.drag(A.c, A.vPeak).total, c:'#338ced', label:'v_max ' + dec(A.vPeak, 2), left:true}, {x:A.vSus, y:S.drag(A.c, A.vSus).total, c:'#00a888', label:'v_dauer ' + dec(A.vSus, 2), left:true}]});
+      marks:[{x:A.vPeak, y:S.drag(A.c, A.vPeak).total, c:'#338ced', label:'v_max ' + dec(A.vPeak, 2), left:true}, {x:A.vSus, y:S.drag(A.c, A.vSus).total, c:'#00a888', label:'v_dauer ' + dec(A.vSus, 2), left:true}]};
+    lineChart($('figRT'), Object.assign({}, rt, {fs:12, lw:2, stack:true})); lineChart($('figRTp'), rt);
     // equations at sustained speed
     const c = A.c, p = A.p, v = A.vSus, Re = v*p.L/c.nu, Cf = 0.075/(Math.log10(Re) - 2)**2, q = 0.5*c.rho*v*v, Rf = q*c.Sw*Cf*c.ffHull, dr = A.dr, op = A.op;
     const KT = c.KT0*(1 - op.J/c.J0T), KQ = c.KQ0*(1 - op.J/c.J0Q), Pe = dr.total*v;
@@ -1123,26 +1200,45 @@ SCR.build = {
       eq('<i>η</i> = ' + F('<i>P<sub>E</sub></i>', '<i>P<sub>Pilot</sub></i>'), dec(Pe/op.Ppilot*100, 1) + ' %', t('eqTot') + ' · P_Pilot = ' + dec(op.Ppilot, 0) + ' W') + '</div>';
   },
   draw(time, dt){
-    const a = area(), d = state.d, h = pick(HULLS, d.hull), pr = pick(PROPS, d.prop), fin = pick(FINS, d.fin);
-    const sc = Math.min(a.w*0.62/3.4, a.h*0.46/0.9);
-    const x = a.x + a.w*0.52 + h.L*sc*0.03, y = a.y + a.h*(wide() ? 0.47 : 0.6) + Math.sin(time*1.1)*4;
+    const a = area(), d = state.d, h = pick(HULLS, d.hull), pr = pick(PROPS, d.prop), fin = pick(FINS, d.fin), big = wide();
+    let sc, x, y, colL = 0, colW = 0;
+    if (big) { // one centred column: spec bar, sub with callouts, chart. Spec bar and chart are as wide as the length dimension line.
+      const spB = $('specHud').getBoundingClientRect().bottom, ch = clamp(Math.round(H*0.245), 170, 232), chTop = H - 20 - ch;
+      const avail = chTop - 14 - (spB + 14), kA = BHH + Math.max(BHH, .3*BHH + BFS);
+      sc = Math.max(60, Math.min(a.w*0.72/3.4, (avail - 145)/kA));
+      const topExt = BHH*sc + 61, botExt = Math.max(BHH, .3*BHH + BFS)*sc + 84;
+      const cx = a.x + a.w/2; colW = Math.min(a.w - 24, Math.max(h.L*sc, 560)); colL = cx - colW/2;
+      x = cx + 0.04*sc; y = spB + 14 + topExt + Math.max(0, avail - topExt - botExt)/2 + Math.sin(time*1.1)*4;
+      const st = document.body.style, v = [Math.round(colL) + 'px', Math.round(colW) + 'px', ch + 'px'];
+      if (this._v + '' !== v + '') { this._v = v; st.setProperty('--colL', v[0]); st.setProperty('--colW', v[1]); st.setProperty('--rtH', v[2]); }
+      buildCol = {l: colL, r: colL + colW, yb: 0};
+    } else {
+      sc = Math.min(a.w*0.62/3.4, a.h*0.46/0.9);
+      x = a.x + a.w*0.52 + h.L*sc*0.03; y = a.y + a.h*0.6 + Math.sin(time*1.1)*4;
+    }
     drawWater(time, 0, {grid:{sc, ox:x - h.L*sc/2, oy:y}});
+    { // soft spotlight on the water behind the sub so every paint colour stands out
+      const rr = h.L*sc*0.78; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.scale(1, 0.45);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rr); g.addColorStop(0, 'rgba(120,195,240,.34)'); g.addColorStop(.45, 'rgba(90,160,215,.14)'); g.addColorStop(1, 'rgba(60,120,180,0)');
+      ctx.fillStyle = g; ctx.fillRect(-rr, -rr, rr*2, rr*2); ctx.restore();
+    }
     const tail = drawSub(x, y, sc, d, {prop: time*10, pitch: Math.sin(time*1.1)*.008});
-    fish.box = {cx: x, cy: y + 20, hw: h.L*sc/2 + 0.14*sc + 30, hh: h.H*sc/2 + (wide() ? 70 : 34)};
+    fish.box = big ? {cx: (colL + colW/2), cy: 0, hw: colW/2, hh: H} : {cx: x, cy: y + 20, hw: h.L*sc/2 + 0.14*sc + 30, hh: h.H*sc/2 + 34};
     if (Math.random() < .35) addBubble(tail.tailX, tail.tailY, -40 - Math.random()*30, (Math.random() - .5)*16);
     drawBubbles(dt);
-    const R = h.H/2*sc, small = !wide();
-    dimLine(x - h.L*sc/2, y + R + (small ? 22 : 40), x + h.L*sc/2, y + R + (small ? 22 : 40), 'L = ' + dec(h.L*1000, 0) + ' mm');
-    if (!small) {
-      dimLine(x + h.L*sc/2 + 30, y - R, x + h.L*sc/2 + 30, y + R, 'H ' + dec(h.H*1000, 0));
-      const px = x - h.L*sc/2 - 0.09*sc;
-      dimLine(px - 26, y - pr.Dp/2*sc, px - 26, y + pr.Dp/2*sc, 'Ø ' + Math.round(pr.Dp*1000));
-      const A = analyse(d);
-      callout(x - h.L*sc*.05, y - R*.95, x - h.L*sc*.18, y - R - 54, lang === 'de' ? 'Benetzte Fläche' : 'Wetted area', dec(A.c.Sw, 2) + ' m²');
-      callout(x + h.L*sc*.3, y - R*.6, x + h.L*sc*.34, y - R - 54, lang === 'de' ? 'Hüllvolumen' : 'Envelope volume', dec(A.c.Venv*1000, 0) + ' L');
-      callout(x - h.L*sc/2 + 0.1*sc, y + radius(h.prof, 0)*R + fin.span*sc, x - h.L*sc*.32, y + R + 96, lang === 'de' ? 'Flossen' : 'Fins', '4 × ' + Math.round(fin.span*1000) + ' × 200 mm');
-      callout(x + h.L*sc*.12, y + R*.8, x + h.L*sc*.2, y + R + 96, lang === 'de' ? 'Formfaktor' : 'Form factor', '1 + k = ' + dec(A.c.ffHull, 3));
-    }
+    const R = h.H/2*sc, Lp = h.L*sc, x0 = x - Lp/2, edge = u => radius(h.prof, u)*R;
+    if (!big) { dimLine(x0, y + R + 22, x0 + Lp, y + R + 22, 'L = ' + dec(h.L*1000, 0) + ' mm'); return; }
+    // all leader lines start on the hull outline and run straight away from it, so they never cross the hull
+    const A = analyse(d), de = lang === 'de', tr = edge(0), fc = 0.22*sc, fx = x0 + 0.05*sc, fs = fin.span*sc*1.15;
+    const ext = Math.max(R, tr + fs), tyUp = y - R - 40, tyDn = y + ext + 42;
+    dimLine(x + Lp/2 + 30, y - R, x + Lp/2 + 30, y + R, 'H ' + dec(h.H*1000, 0));
+    const ppx = x0 - 0.09*sc; dimLine(ppx - 26, y - pr.Dp/2*sc, ppx - 26, y + pr.Dp/2*sc, 'Ø ' + Math.round(pr.Dp*1000));
+    let u = .28; callout(x0 + u*Lp, y - edge(u), x0 + u*Lp - 14, tyUp, de ? 'Benetzte Fläche' : 'Wetted area', dec(A.c.Sw, 2) + ' m²', 1);
+    u = .8;      callout(x0 + u*Lp, y - edge(u), x0 + u*Lp + 14, tyUp, de ? 'Hüllvolumen' : 'Envelope volume', dec(A.c.Venv*1000, 0) + ' L', 1);
+    callout(fx + fc*.1, y + tr + fs, fx + fc*.1 + 14, tyDn, de ? 'Flossen' : 'Fins', '4 × ' + Math.round(fin.span*1000) + ' × 200 mm', 1);
+    u = .62;     callout(x0 + u*Lp, y + edge(u), x0 + u*Lp + 14, tyDn, de ? 'Formfaktor' : 'Form factor', '1 + k = ' + dec(A.c.ffHull, 3), 1);
+    buildCol.yb = tyDn + 34 + 30;
+    dimLine(x0, tyDn + 34, x0 + Lp, tyDn + 34, 'L = ' + dec(h.L*1000, 0) + ' mm');
   }
 };
 $('bBack1').addEventListener('click', () => { sfx.click(); show('title'); });
