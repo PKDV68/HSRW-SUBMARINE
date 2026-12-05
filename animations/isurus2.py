@@ -521,7 +521,7 @@ class E3S3Fix(Scene):
         self.play(*[FadeOut(m) for m in self.mobjects])
         end = VGroup(Tex(r"Isurus series", font_size=30, color=GREY_), Tex(r"\texttt{hsrwsubmarine.de/sim}", font_size=54, color=BLUE_), Tex(r"\texttt{hsrwsubmarine.de/trim}", font_size=40, color=AQUA_)).arrange(DOWN, buff=0.35)
         self.play(FadeIn(end[0]), Write(end[1]), FadeIn(end[2]))
-        nx = Tex(r"Next: the tow point", font_size=34, color=GREY_).to_edge(DOWN, buff=0.6)
+        nx = VGroup(Tex(r"Next: the tow point", font_size=34, color=GREY_), Tex(r"Created by Pablo De Villota for the HSRW Submarine Team", font_size=26, color=GREY_)).arrange(DOWN, buff=0.25).to_edge(DOWN, buff=0.5)
         self.play(FadeIn(nx))
         self.wait(2.5)
         self.play(FadeOut(end), FadeOut(nx))

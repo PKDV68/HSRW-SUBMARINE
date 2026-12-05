@@ -368,7 +368,7 @@ class S7Air(Scene):
                      Tex(r"Calibrate it with pool data and it gets better every test.", font_size=30, color=GREY_)).arrange(DOWN, buff=0.4)
         self.play(FadeIn(end[0]), Write(end[1]))
         self.play(FadeIn(end[2]))
-        nx = Tex(r"Next: three design decisions", font_size=34, color=GREY_).to_edge(DOWN, buff=0.6)
+        nx = VGroup(Tex(r"Next: three design decisions", font_size=34, color=GREY_), Tex(r"Created by Pablo De Villota for the HSRW Submarine Team", font_size=26, color=GREY_)).arrange(DOWN, buff=0.25).to_edge(DOWN, buff=0.5)
         self.play(FadeIn(nx))
         self.wait(3)
         self.play(FadeOut(end), FadeOut(nx))

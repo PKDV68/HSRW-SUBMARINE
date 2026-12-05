@@ -19,6 +19,7 @@ Manim CE 0.19 explainer videos about the Isurus human-powered submarine (HSRW Su
 - Minimum on-screen text size: `font_size=27` for notes, 30+ for anything important.
 - Live readouts: numbers in one left-aligned column, units on the baseline with `glue(unit, number)` from `isurus2.py` (a degree sign sits tight and top-aligned).
 - Label lines directly at their ends, not with a legend block.
+- Branding: `build.py` adds the corner mark (team logo + hsrwsubmarine.de), the moving "Animation by Pablo De Villota" credit and file metadata in the music pass, and every end card carries "Created by Pablo De Villota for the HSRW Submarine Team". Keep the bottom-right corner and the top-right edge free of content.
 - Audio: `build.py` normalises every episode to -18 LUFS (loudnorm), so levels match across the series.
 - Chapter header pattern: `chapter(scene, "Part N", title)`; episode title: `episode_title(...)`; every episode starts with `Sting`, Ep 2 and 4 end with `EndCard`.
 

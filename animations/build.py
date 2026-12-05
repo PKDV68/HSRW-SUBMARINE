@@ -34,6 +34,38 @@ QUALITY = {"low": (["-ql"], "480p15"), "hd": (["--resolution", "1920,1080", "--f
            "final": (["--resolution", "1920,1080", "--frame_rate", "60"], "1080p60")}
 
 
+CREATOR = "Pablo De Villota"
+LM = "/usr/share/texmf/fonts/opentype/public/lm"   # Latin Modern, the same face as the Manim text
+
+
+def brand_filter(dur):
+    """Corner mark (team logo + site) and a credit that turns up in different places, so a clip keeps its origin."""
+    def txt(text, x, y, size, alpha, t0=None, t1=None, font="lmroman10-regular.otf"):
+        a = f"{alpha}"
+        if t0 is not None:  # fade in 0.6 s, hold, fade out 0.6 s
+            a = f"{alpha}*min(1\\,min((t-{t0})/0.6\\,({t1}-t)/0.6))"
+        en = f":enable='between(t,{t0},{t1})'" if t0 is not None else f":enable='between(t,6,{dur - 6:.2f})'"
+        return (f"drawtext=fontfile={LM}/{font}:text='{text}':fontcolor=white:fontsize={size}"
+                f":x={x}:y={y}:alpha='{a}'{en}")
+    f = ["[2:v]scale=-1:46,format=rgba,colorchannelmixer=aa=0.6[lg]",
+         f"[0:v][lg]overlay=x=W-w-36-262:y=H-h-30:enable='between(t,6,{dur - 6:.2f})'[v0]"]
+    chain = [txt("hsrwsubmarine.de", "w-tw-36", "h-th-44", 27, 0.38, font="lmmono10-regular.otf")]
+    spots = [("w-tw-40", "34"), ("40", "h-th-40"), ("w-tw-40", "h/2-th/2"), ("w/2-tw/2", "34")]
+    t, k = 22.0, 0
+    while t + 5 < dur - 8:   # every ~35 s, never during the sting or the end card
+        x, y = spots[k % len(spots)]
+        chain.append(txt(f"Animation by {CREATOR}", x, y, 30, 0.55, f"{t:.1f}", f"{t + 4:.1f}"))
+        t += 35; k += 1
+    f.append("[v0]" + ",".join(chain) + "[v]")
+    return ";".join(f)
+
+
+def meta(ep, title):
+    return ["-metadata", f"title={title}", "-metadata", f"artist={CREATOR}", "-metadata", f"author={CREATOR}",
+            "-metadata", f"copyright=(c) 2026 {CREATOR} and HSRW Submarine Team", "-metadata", "album=Isurus series",
+            "-metadata", f"track={ep}", "-metadata", f"comment=Created by {CREATOR} for the HSRW Submarine Team. https://hsrwsubmarine.de"]
+
+
 def run(cmd, **kw):
     print("  $", " ".join(map(str, cmd)))
     subprocess.run(cmd, check=True, cwd=HERE, **kw)
@@ -65,7 +97,12 @@ def stitch(title, parts, q, music, ep):
     tr, seed = MUSIC[ep]
     run([sys.executable, "music.py", str(wav), f"{duration(silent):.3f}", str(tr), str(seed)])
     # loudnorm: every episode at the same level (-18 LUFS, a calm music bed), no more jumps between episodes
-    run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(wav), "-c:v", "copy", "-af", "loudnorm=I=-18:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", str(OUT / f"{title}.mp4")])
+    # + branding (corner mark, moving credit, metadata); this pass re-encodes the picture once
+    run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(wav), "-i", str(HERE / "img" / "logo.png"),
+         "-filter_complex", brand_filter(duration(silent)), "-map", "[v]", "-map", "1:a",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+         "-af", "loudnorm=I=-18:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest",
+         *meta(ep, title), str(OUT / f"{title}.mp4")])
     wav.unlink()
 
 

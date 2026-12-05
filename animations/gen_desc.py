@@ -35,7 +35,7 @@ With our current estimate of 5 mm for BG, the simulator predicts a heel of about
 We explain why the tow eye sits exactly on the propeller axis, how the self-righting top hat keeps the rope from twisting and when bearing friction can beat it, how every part holds up under a 1 kN snatch load, and why the real danger is a slack line drifting back into the propeller.""",
 }
 OUTRO = """
-All formulas are animated with Manim, and every number comes from our open simulator. Thank you for watching, and if you are a student or engineer interested in human-powered submarines, we would love to hear from you.
+The series is created by Pablo De Villota for the HSRW Submarine Team. All formulas are animated with Manim, and every number comes from our open simulator. Thank you for watching, and if you are a student or engineer interested in human-powered submarines, we would love to hear from you.
 
 PS: Simulator https://hsrwsubmarine.de/sim, trim and buoyancy calculator https://hsrwsubmarine.de/trim, team website https://hsrwsubmarine.de"""
 

@@ -69,8 +69,9 @@ class EndCard(Scene):
         g = VGroup(Tex(r"ISURUS series", font_size=34, color=GREY_),
                    Tex(r"\texttt{hsrwsubmarine.de/sim}", font_size=56, color=BLUE_),
                    Tex(r"\texttt{hsrwsubmarine.de/trim}", font_size=40, color=AQUA_),
-                   Tex(r"HSRW Submarine Team $\cdot$ STT 2027, Haslar", font_size=28, color=GREY_)).arrange(DOWN, buff=0.35)
+                   Tex(r"HSRW Submarine Team $\cdot$ STT 2027, Haslar", font_size=28, color=GREY_),
+                   Tex(r"Created by Pablo De Villota for the HSRW Submarine Team", font_size=26, color=GREY_)).arrange(DOWN, buff=0.35)
         self.play(FadeIn(g[0]), Write(g[1]), run_time=1.2)
-        self.play(FadeIn(g[2]), FadeIn(g[3]))
+        self.play(FadeIn(g[2]), FadeIn(g[3]), FadeIn(g[4]))
         self.wait(2.5)
         self.play(FadeOut(g))
