@@ -7,7 +7,7 @@ import texpatch  # noqa: F401
 
 HERE = Path(__file__).resolve().parent
 from manim import *
-from isurus2 import chapter, note, episode_title, sub_side, sub_img, BLUE_, ORANGE_, AQUA_, GREY_, RED_, E
+from isurus2 import glue, chapter, note, episode_title, sub_side, sub_img, BLUE_, ORANGE_, AQUA_, GREY_, RED_, E
 
 config.background_color = "#000000"
 BOLL = json.load(open(f"{HERE}/data.json"))["r"]["boll"]
@@ -110,16 +110,20 @@ class E4S2Hat(Scene):
         def ro(lab, fn, d, unit, col=WHITE):
             g = VGroup(Tex(lab, font_size=28, color=GREY_), DecimalNumber(fn(), num_decimal_places=d, font_size=38, color=col), Tex(unit, font_size=28, color=GREY_))
             g[1].add_updater(lambda m: m.set_value(fn()))
-            g[1].next_to(g[0], RIGHT, buff=0.25); g[2].next_to(g[1], RIGHT, buff=0.12)
-            g[2].add_updater(lambda m, g=g: m.next_to(g[1], RIGHT, buff=0.12))
+            sup = unit == r"$^\circ$"  # a degree sign sits tight against the number, top-aligned
+            place = (lambda m, g=g: m.next_to(g[1], RIGHT, buff=0.04, aligned_edge=UP)) if sup else (lambda m, g=g: glue(m, g[1]))
+            g[1].next_to(g[0], RIGHT, buff=0.25); place(g[2])
+            g[2].add_updater(place)
             return g
         rows = VGroup(ro(r"bearing friction $\mu$", lambda: mu.get_value(), 3, r""),
                       ro(r"rope pull $F$", lambda: F.get_value(), 0, r"N"),
                       ro(r"friction torque", lambda: mu.get_value() * F.get_value() * R_FRIC, 4, r"N\,m"),
                       ro(r"hang angle", lambda: min(hang(mu.get_value(), F.get_value()), 90), 0, r"$^\circ$", YELLOW))
         rows.arrange(DOWN, aligned_edge=LEFT, buff=0.22).next_to(eqs, DOWN, buff=0.55).align_to(eqs, LEFT)
+        col = max(g[0].get_right()[0] for g in rows) + 0.3  # numbers in one column, left-aligned
         for g in rows:
-            g[2].next_to(g[1], RIGHT, buff=0.12)
+            g[1].align_to([col, 0, 0], LEFT)
+            g[2].update()
         self.play(FadeIn(rows))
         cap = Tex(r"clean bearings, steady pull", font_size=30, color=AQUA_).to_edge(DOWN, buff=0.4)
         self.play(FadeIn(cap))
@@ -176,8 +180,10 @@ class E4S4Wrap(Scene):
     def construct(self):
         chapter(self, "Part 4", r"The real danger: the line")
         sub = sub_img(6.0, [-3.4, 0.6, 0])
-        self.play(FadeIn(sub))
-        eye = sub[0].get_right() + RIGHT * 0.45
+        from isurus2 import tophat
+        hat = tophat().scale(0.6); hat.shift(sub[0].get_right() + RIGHT * 0.02 - hat[0].get_left())
+        self.play(FadeIn(sub), FadeIn(hat))
+        eye = hat[1].get_right()  # the rope starts at the eye on the prop axis, as in Part 1
         t = ValueTracker(0)
 
         def slack():

@@ -1,5 +1,6 @@
 """Isurus series, episodes 2 and 3. Data from data.json / data2.json (exported from sim/engine.js)."""
 import json
+import re
 import numpy as np
 from pathlib import Path
 import texpatch  # noqa: F401
@@ -27,6 +28,23 @@ def chapter(scene, num, title):
 
 def note(text, size=31, color=GREY_):
     return Tex(text, font_size=size, color=color)
+
+
+_DESC = {}
+
+
+def glue(u, num, buff=0.12):
+    """Put a unit after a number on the same baseline (descenders like the p in rpm hang below it)."""
+    if not getattr(u, "tex_string", "").strip():  # empty unit
+        return u.next_to(num, RIGHT, buff=buff)
+    fs = round(u.font_size)
+    if fs not in _DESC:
+        _DESC[fs] = Tex("p", font_size=fs).height - Tex("o", font_size=fs).height
+    u.next_to(num, RIGHT, buff=buff, aligned_edge=DOWN)
+    tex = u.tex_string if hasattr(u, "tex_string") else ""
+    if re.search(r"[gjpqy]", re.sub(r"\\[a-zA-Z]+", "", tex)):
+        u.shift(DOWN * _DESC[fs])
+    return u
 
 
 def lerp_list(rows, key, x):
@@ -105,7 +123,12 @@ class E2S1Pitch(Scene):
         dot = always_redraw(lambda: Dot(ax.c2p(scal("v"), np.interp(scal("v"), [q["v"] for q in pit[0]["curves"]], [q["drag"] for q in pit[0]["curves"]])), color=WHITE))
         self.play(Create(drag), run_time=0.8)
         self.play(FadeIn(tp), FadeIn(ts), FadeIn(dot))
-        leg = VGroup(Tex(r"thrust, 350 W", color=BLUE_, font_size=27), Tex(r"thrust, 180 W", color=AQUA_, font_size=27), Tex(r"resistance", color=ORANGE_, font_size=27)).arrange(RIGHT, buff=0.5).next_to(ax, UP, buff=0.15)
+        # direct labels that ride on the line ends as the pitch changes
+        ymax = ax.y_range[1]
+        dend = pit[0]["curves"][-1]
+        leg = VGroup(always_redraw(lambda: Tex(r"$T$, 350 W", color=BLUE_, font_size=27).next_to(ax.c2p(*blend("tPeak")[-1]), RIGHT, buff=0.12)),
+                     always_redraw(lambda: Tex(r"$T$, 180 W", color=AQUA_, font_size=27).next_to(ax.c2p(*blend("tSus")[-1]), RIGHT, buff=0.12)),
+                     Tex(r"$R$, drag", color=ORANGE_, font_size=27).next_to(ax.c2p(dend["v"], min(ymax, dend["drag"])), RIGHT, buff=0.12))
         self.play(FadeIn(leg))
 
         # live readouts
@@ -120,11 +143,12 @@ class E2S1Pitch(Scene):
         r_pd.arrange(RIGHT, buff=0.3)
         rows = VGroup(readout(r"cadence", "cad", r"rpm", 0), readout(r"bollard pull", "boll", r"N", 0), readout(r"200 m time", "spr", r"s", 1), readout(r"50 m time", "acc", r"s", 1))
         panel = VGroup(r_pd, *rows)
-        for rw in rows:
-            rw[1].next_to(rw[0], RIGHT, buff=0.3); rw[2].next_to(rw[1], RIGHT, buff=0.15)
+        lw = max(rw[0].width for rw in rows)
+        for rw in rows:  # numbers in one column, units on the baseline
+            rw[1].next_to(rw[0], RIGHT, buff=0.3 + lw - rw[0].width); glue(rw[2], rw[1], 0.15)
         panel.arrange(DOWN, aligned_edge=LEFT, buff=0.42).to_edge(RIGHT, buff=0.9).shift(DOWN * 0.3)
         for rw in rows:  # keep units glued when numbers change width
-            rw[2].add_updater(lambda m, rw=rw: m.next_to(rw[1], RIGHT, buff=0.15))
+            rw[2].add_updater(lambda m, rw=rw: glue(m, rw[1], 0.15))
         self.play(FadeIn(panel))
         self.wait(0.5)
         self.play(pd.animate.set_value(0.6), run_time=3, rate_func=smooth)
@@ -275,11 +299,13 @@ class E2S3Rudders(Scene):
                       ro(r"pole clearance", lambda: max(0, get("clear")), 2, r"m", YELLOW),
                       ro(r"200 m time", lambda: get("spr"), 1, r"s"))
         for rw in rows:
-            rw[1].next_to(rw[0], RIGHT, buff=0.3); rw[2].next_to(rw[1], RIGHT, buff=0.12)
-            rw[2].add_updater(lambda m, rw=rw: m.next_to(rw[1], RIGHT, buff=0.12))
+            rw[1].next_to(rw[0], RIGHT, buff=0.3); glue(rw[2], rw[1])
+            rw[2].add_updater(lambda m, rw=rw: glue(m, rw[1]))
         rows.arrange(DOWN, aligned_edge=LEFT, buff=0.22).move_to([2.2, -2.15, 0])
+        col = max(rw[0].get_right()[0] for rw in rows) + 0.3  # numbers in one column, left-aligned
         for rw in rows:
-            rw[2].next_to(rw[1], RIGHT, buff=0.12)
+            rw[1].align_to([col, 0, 0], LEFT)
+            glue(rw[2], rw[1])
         self.play(FadeIn(rows))
         self.wait(0.6)
         self.play(span.animate.set_value(0.16), run_time=4, rate_func=smooth)
@@ -489,10 +515,13 @@ class E3S3Fix(Scene):
         self.wait(2)
         how = VGroup(Tex(r"How: foam as high as possible, lead low on the keel,", font_size=30, color=YELLOW),
                      Tex(r"heavy cylinders low. Then check it in Isurus Trim and the pool.", font_size=30, color=YELLOW)).arrange(DOWN, buff=0.1).to_edge(DOWN, buff=0.15)
-        self.play(FadeOut(res), FadeIn(how))
+        self.play(FadeOut(res), run_time=0.6)  # sequential: the two blocks share the bottom of the frame
+        self.play(FadeIn(how))
         self.wait(3.5)
         self.play(*[FadeOut(m) for m in self.mobjects])
         end = VGroup(Tex(r"Isurus series", font_size=30, color=GREY_), Tex(r"\texttt{hsrwsubmarine.de/sim}", font_size=54, color=BLUE_), Tex(r"\texttt{hsrwsubmarine.de/trim}", font_size=40, color=AQUA_)).arrange(DOWN, buff=0.35)
         self.play(FadeIn(end[0]), Write(end[1]), FadeIn(end[2]))
+        nx = Tex(r"Next: the tow point", font_size=34, color=GREY_).to_edge(DOWN, buff=0.6)
+        self.play(FadeIn(nx))
         self.wait(2.5)
-        self.play(FadeOut(end))
+        self.play(FadeOut(end), FadeOut(nx))

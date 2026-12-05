@@ -81,8 +81,8 @@ class S0Intro(Scene):
 class S1Resistance(Scene):
     def construct(self):
         chapter(self, "1", r"Resistance $R(v)$")
-        eq = MathTex(r"R", r"=", r"\tfrac12\rho v^2", r"\Big[\,", r"S_w C_f (1+k)", r"+", r"\textstyle\sum_\text{fins}",
-                     r"+", r"C_{d}A_\text{holes}", r"+", r"(C_dA)_\text{hub}", r"+", r"\Delta C_d\,A_f", r"\Big]", font_size=44)
+        eq = MathTex(r"R", r"=", r"\tfrac12\rho v^2", r"\Big[\,", r"S_w C_f (1+k)", r"+", r"\textstyle\sum_\text{fins} 2S\,C_f(1{+}k)",
+                     r"+", r"C_{d}A_\text{holes}", r"+", r"(C_dA)_\text{hub}", r"+", r"\Delta C_d\,A_f", r"\Big]", font_size=37)
         eq[0].set_color(ORANGE_)
         eq.shift(UP * 2.2)
         self.play(Write(eq), run_time=2.5)
@@ -106,6 +106,8 @@ class S1Resistance(Scene):
         lre = np.log10(D["ReSus"]); cfv = 0.075 / (lre - 2) ** 2
         dot = Dot(ax.c2p(lre, cfv), color=WHITE, radius=0.07)
         dl = Tex(rf"Isurus at {fmt(R['vSus'],2)} m/s\\$Re={D['ReSus']/1e6:.2f}\cdot10^6$, $C_f={cfv:.4f}$", font_size=27).next_to(ax.c2p(6.3, 0.0062), RIGHT, buff=0)
+        if dl.get_right()[0] > config.frame_x_radius - 0.3:  # keep the readout inside the frame
+            dl.shift(LEFT * (dl.get_right()[0] - config.frame_x_radius + 0.3))
         self.play(FadeIn(dot, scale=2), FadeIn(dl))
         self.wait(1.5)
 
@@ -231,7 +233,7 @@ class S4Pilot(Scene):
         f1 = MathTex(r"P_\text{max}(t) = P_s + (P_p - P_s)\,e^{-t/\tau}", font_size=40).to_corner(UL, buff=0.6).shift(DOWN * 1.1)
         self.play(Write(f1))
         ax = Axes(x_range=[0, 60, 10], y_range=[0, 400, 100], x_length=5.6, y_length=2.3,
-                  axis_config={"color": GREY_, "include_tip": False, "font_size": 22}).next_to(f1, DOWN, buff=0.45).align_to(f1, LEFT)
+                  axis_config={"color": GREY_, "include_tip": False, "font_size": 22}).next_to(f1, DOWN, buff=0.75).align_to(f1, LEFT)
         ax.add_coordinates()
         xl = Tex(r"time (s)", font_size=27, color=GREY_).next_to(ax.x_axis, DOWN, buff=0.35).align_to(ax, RIGHT)
         yl = Tex(r"W", font_size=27, color=GREY_).next_to(ax.y_axis, UP, buff=0.1)
@@ -280,7 +282,11 @@ class S5Race(Scene):
         self.play(Create(ax), FadeIn(xl, yl))
         self.play(Create(rr), run_time=1)
         self.play(Create(tp), Create(ts), run_time=1.2)
-        leg = VGroup(Tex(rf"thrust, {P['Ppeak']} W", color=BLUE_, font_size=28), Tex(rf"thrust, {P['Psus']} W", color=AQUA_, font_size=28), Tex(r"resistance", color=ORANGE_, font_size=28)).arrange(DOWN, aligned_edge=LEFT).next_to(ax, UP, buff=0.1).align_to(ax, LEFT).shift(RIGHT * 0.6)
+        # direct labels at the line ends (no legend to decode)
+        vend = cv[-1]
+        leg = VGroup(Tex(rf"$T$, {P['Ppeak']} W", color=BLUE_, font_size=28).next_to(ax.c2p(vend["v"], vend["tPeak"]), RIGHT, buff=0.12),
+                     Tex(rf"$T$, {P['Psus']} W", color=AQUA_, font_size=28).next_to(ax.c2p(vend["v"], vend["tSus"]), RIGHT, buff=0.12),
+                     Tex(r"$R$, drag", color=ORANGE_, font_size=28).next_to(ax.c2p(vend["v"], min(160, vend["drag"])), RIGHT, buff=0.12))
         self.play(FadeIn(leg))
         d = Dot(ax.c2p(R["vSus"], R["drag"]["total"]), color=WHITE)
         dt = MathTex(rf"T = R \Rightarrow v = {R['vSus']:.2f}\ \text{{m/s}}", font_size=30).next_to(ax.c2p(1.62, 25), RIGHT, buff=0)
@@ -362,5 +368,7 @@ class S7Air(Scene):
                      Tex(r"Calibrate it with pool data and it gets better every test.", font_size=30, color=GREY_)).arrange(DOWN, buff=0.4)
         self.play(FadeIn(end[0]), Write(end[1]))
         self.play(FadeIn(end[2]))
+        nx = Tex(r"Next: three design decisions", font_size=34, color=GREY_).to_edge(DOWN, buff=0.6)
+        self.play(FadeIn(nx))
         self.wait(3)
-        self.play(FadeOut(end))
+        self.play(FadeOut(end), FadeOut(nx))

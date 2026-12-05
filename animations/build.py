@@ -64,7 +64,8 @@ def stitch(title, parts, q, music, ep):
     wav = OUT / f"music_ep{ep}.wav"
     tr, seed = MUSIC[ep]
     run([sys.executable, "music.py", str(wav), f"{duration(silent):.3f}", str(tr), str(seed)])
-    run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(wav), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(OUT / f"{title}.mp4")])
+    # loudnorm: every episode at the same level (-18 LUFS, a calm music bed), no more jumps between episodes
+    run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(wav), "-c:v", "copy", "-af", "loudnorm=I=-18:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", str(OUT / f"{title}.mp4")])
     wav.unlink()
 
 

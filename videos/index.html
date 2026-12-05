@@ -116,15 +116,15 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 <script>
 'use strict';
 const EPS=[
- {n:1,title:'How the simulator works',dur:180.2,short:'Every formula in the simulator, from hull resistance to the pilot’s power.',
+ {n:1,title:'How the simulator works',dur:181.2,short:'Every formula in the simulator, from hull resistance to the pilot’s power.',
   desc:'Everything starts from Newton’s second law: effective mass times acceleration equals thrust minus resistance. The episode goes through the drag of the hull, why a flooded submarine accelerates like 454 kg instead of 122 kg, how the propeller and the pilot share the work, and how the simulator races the 50 m, the 200 m and the slalom.',
   ch:[[0,'Intro'],[8.1,'The equation behind everything'],[30.3,'Resistance'],[58.9,'A flooded sub is heavy'],[81.6,'The propeller'],[98.9,'The pilot'],[120,'Putting it together'],[141.3,'The slalom'],[162.6,'Air for every run']]},
  {n:2,title:'Three design decisions',dur:117.8,short:'Propeller pitch, tail hub and rudder size, tested in the simulator.',
   desc:'We sweep the propeller pitch and find it changes every event by only one or two percent, because the pilot’s cadence absorbs the difference, so the gear ratio matters more. A faired tail cone instead of the top-hat tow bearing saves about four seconds on the 200 m, and rudders of about 17 by 20 cm clear the slalom poles fully.',
   ch:[[0,'Intro'],[8.1,'Three decisions'],[19.9,'Propeller pitch'],[52,'Tail hub'],[71.2,'Rudder size'],[100.3,'What to change']]},
- {n:3,title:'Why the sub wants to roll',dur:97.8,short:'The propeller twists the hull. How much stability does Isurus need?',
+ {n:3,title:'Why the sub wants to roll',dur:100.4,short:'The propeller twists the hull. How much stability does Isurus need?',
   desc:'The propeller pushes the water round one way and the water pushes the hull round the other. Only the small gap between the centre of buoyancy and the centre of gravity resists it. With our current estimate of 5 mm, the model predicts a 35° heel at cruise and a roll-over at full bollard pull, which is why we are aiming for about 33 mm.',
-  ch:[[0,'Intro'],[14.1,'The righting moment'],[39.5,'The propeller twists the hull'],[67.6,'How much stability we need']]},
+  ch:[[0,'Intro'],[14.1,'The righting moment'],[39.5,'The propeller twists the hull'],[68.6,'How much stability we need']]},
  {n:4,title:'The tow point',dur:99,short:'Holding a pulling submarine still without twisting the rope.',
   desc:'For the bollard-pull event the submarine pulls on a line to a load cell on the tank wall. We show why the tow eye sits exactly on the propeller axis, how the self-righting top hat keeps the rope from twisting, how every part holds up under a 1 kN snatch load, and why the real danger is a slack line drifting into the propeller.',
   ch:[[0,'Intro'],[14.1,'Why the eye sits on the prop axis'],[32.9,'The self-righting top hat'],[58.5,'Will it hold a 1 kN snatch?'],[74.1,'The real danger: the line']]}];

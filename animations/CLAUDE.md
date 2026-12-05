@@ -17,6 +17,9 @@ Manim CE 0.19 explainer videos about the Isurus human-powered submarine (HSRW Su
 - Black background, LaTeX (Computer Modern) for all text and maths. No `Text()`/Pango.
 - Series colours (validated for colour-blind separation on black, all pairs): thrust/peak `#338ced` (blue), resistance `#e76624` (orange), mass/water/sustained `#00a888` (aqua), muted text `#8a8a8a`, warnings `YELLOW`, danger `#ff5a3c`. Never use colour alone: label lines directly.
 - Minimum on-screen text size: `font_size=27` for notes, 30+ for anything important.
+- Live readouts: numbers in one left-aligned column, units on the baseline with `glue(unit, number)` from `isurus2.py` (a degree sign sits tight and top-aligned).
+- Label lines directly at their ends, not with a legend block.
+- Audio: `build.py` normalises every episode to -18 LUFS (loudnorm), so levels match across the series.
 - Chapter header pattern: `chapter(scene, "Part N", title)`; episode title: `episode_title(...)`; every episode starts with `Sting`, Ep 2 and 4 end with `EndCard`.
 
 ## Gotchas
