@@ -9,8 +9,9 @@ Manim CE 0.19 explainer videos about the Isurus human-powered submarine (HSRW Su
 - Website: the episodes are self-hosted at hsrwsubmarine.de/videos (`../videos/`, no YouTube, so no cookies). After a final build, `python build.py --publish` copies them there as `ep1.mp4`… with fast start, plus `ep1.webp` posters. If a length or chapter time changed, update the `EPS` list (durations and chapter seconds) in `../videos/index.html`, then commit and push `main`.
 
 ## Facts and numbers
-- Every number on screen must come from `data.json` / `data2.json` (exported from `../sim/engine.js`) or from a team document (e.g. D47 tow-point calcs, the 26 Nov trim estimate). Never invent values. If something is an estimate, say so on screen.
+- Every number on screen must come from `data.json` / `data2.json` / `data5.json` (exported from `../sim/engine.js`) or from a team document (e.g. D47 tow-point calcs, the 26 Nov trim estimate). Never invent values. If something is an estimate, say so on screen.
 - The model is uncalibrated (flooded-hull drag allowance, rudder turning gain, pilot power are guesses). Results are framed as predictions to confirm in the pool.
+- Ep 5 Munk moment is ideal-flow theory (an upper bound; real flow weakens it). It says so on screen; keep that caveat.
 - Known honest corrections already in the videos: propeller pitch changes events by only 1–2 % (cadence absorbs it); BG ≈ 5 mm comes from the 26 Nov trim estimate.
 
 ## Style

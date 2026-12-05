@@ -18,6 +18,10 @@ EPS = {
     4: ("Isurus Ep4 - The tow point", [("isurus_sting", "Sting", "Intro")] + [("isurus4", s, n) for s, n in [
         ("E4S0Title", None), ("E4S1Axis", "Why the eye sits on the prop axis"), ("E4S2Hat", "The self-righting top hat"),
         ("E4S3Strength", "Will it hold a 1 kN snatch?"), ("E4S4Wrap", "The real danger: the line")]] + [("isurus_sting", "EndCard", None)]),
+    5: ("Isurus Ep5 - Steering and depth", [("isurus_sting", "Sting", "Intro")] + [("isurus5", s, n) for s, n in [
+        ("E5S0Title", None), ("E5S1Rudder", "The rudder turns the sub"), ("E5S2Planes", "Hydroplanes hold the depth"),
+        ("E5S3Hull", "The hull wants to turn sideways"), ("E5S4Coupling", "Coupling: a heeled rudder is a hydroplane"),
+        ("E5S5Summary", "What to do with it")]] + [("isurus_sting", "EndCard", None)]),
 }
 
 TEXT = {
@@ -33,6 +37,9 @@ With our current estimate of 5 mm for BG, the simulator predicts a heel of about
 4: """The fourth episode of the Isurus series covers the tow point for the bollard pull event at the Ship Tank Trials (STT) 2027. In our requirements list this is item D47: a towing point clear of the propeller, with its calculations in the design report.
 
 We explain why the tow eye sits exactly on the propeller axis, how the self-righting top hat keeps the rope from twisting and when bearing friction can beat it, how every part holds up under a 1 kN snatch load, and why the real danger is a slack line drifting back into the propeller.""",
+5: """The fifth episode of the Isurus series covers how a human-powered submarine steers and holds its depth, the last four lines of the classic list of submarine physics: the rudder, the hydroplanes, the lift on the hull and the coupling between them.
+
+We show why the tightest turn does not depend on speed, only on fin size and mass, how many degrees of hydroplane it takes to carry one kilogram of trim error and why that fails at low speed, why the hull itself wants to turn sideways (the Munk moment, built from the same added-mass coefficients as in episode 1), and why a heeled submarine turns its rudders into hydroplanes, so every slalom turn pushes it up or down. The numbers come from our simulator and are predictions to confirm in the pool.""",
 }
 OUTRO = """
 The series is created by Pablo De Villota for the HSRW Submarine Team. All formulas are animated with Manim, and every number comes from our open simulator. Thank you for watching, and if you are a student or engineer interested in human-powered submarines, we would love to hear from you.

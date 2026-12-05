@@ -45,6 +45,13 @@ class Thumb3(Scene):
         self.add(big, sub_line(big, r"heel at cruise, as trimmed now"))
 
 
+class Thumb5(Scene):
+    def construct(self):
+        t = base(self, 5, "Steering\nand depth", img_y=-2.3)
+        big = Tex(r"$5\times$", font_size=150, color=ORANGE_).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(big, sub_line(big, r"the hull out-turns the fins (ideal flow)"))
+
+
 class Thumb4(Scene):
     def construct(self):
         t = base(self, 4, r"The tow point")

@@ -8,6 +8,7 @@
 | 2. Three design decisions | `isurus2.py` | `E2S0Title` … `E2S4Summary` |
 | 3. Why the sub wants to roll | `isurus2.py` | `E3S0Title` … `E3S3Fix` |
 | 4. The tow point (D47) | `isurus4.py` | `E4S0Title` … `E4S4Wrap` |
+| 5. Steering and depth | `isurus5.py` | `E5S0Title` … `E5S5Summary` |
 | Shared opening and end card | `isurus_sting.py` | `Sting`, `EndCard` |
 | Thumbnails | `thumbs.py` | `Thumb1` … `Thumb4` |
 
@@ -44,7 +45,7 @@ Output lands in `out/`: the episodes (with music), `out/silent/`, thumbnails and
 
 ## Files
 
-- `export.js`, `export2.js`: run the simulator engine and write `data.json` / `data2.json`. `build.py` runs them first, so the videos always use the current `sim/engine.js`.
+- `export.js`, `export2.js`, `export5.js`: run the simulator engine and write `data.json` / `data2.json` / `data5.json`. `build.py` runs them first, so the videos always use the current `sim/engine.js`.
 - `music.py`: generates a soft ambient music bed in pure numpy (no samples, no licences).
 - `gen_desc.py`: YouTube descriptions with chapter timestamps from the rendered scene lengths.
 - `texpatch.py`: LaTeX fallback for machines without `dvisvgm`; does nothing on a normal TeX install.

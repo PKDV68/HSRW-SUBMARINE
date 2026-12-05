@@ -28,8 +28,10 @@ EPISODES = {
         [STING] + [("isurus2.py", s) for s in "E3S0Title E3S1Righting E3S2Torque E3S3Fix".split()]),
     4: ("Isurus Ep4 - The tow point",
         [STING] + [("isurus4.py", s) for s in "E4S0Title E4S1Axis E4S2Hat E4S3Strength E4S4Wrap".split()] + [END]),
+    5: ("Isurus Ep5 - Steering and depth",
+        [STING] + [("isurus5.py", s) for s in "E5S0Title E5S1Rudder E5S2Planes E5S3Hull E5S4Coupling E5S5Summary".split()] + [END]),
 }
-MUSIC = {1: (0, 7), 2: (-3, 14), 3: (2, 21), 4: (-5, 28)}   # (transpose, seed) per episode
+MUSIC = {1: (0, 7), 2: (-3, 14), 3: (2, 21), 4: (-5, 28), 5: (3, 35)}   # (transpose, seed) per episode
 QUALITY = {"low": (["-ql"], "480p15"), "hd": (["--resolution", "1920,1080", "--frame_rate", "30"], "1080p30"),
            "final": (["--resolution", "1920,1080", "--frame_rate", "60"], "1080p60")}
 
@@ -146,7 +148,7 @@ def main():
         sys.exit(f"unknown scene {a.scene}")
 
     print("refreshing data from ../sim/engine.js")
-    run(["node", "export.js"], stdout=subprocess.DEVNULL); run(["node", "export2.js"], stdout=subprocess.DEVNULL)
+    run(["node", "export.js"], stdout=subprocess.DEVNULL); run(["node", "export2.js"], stdout=subprocess.DEVNULL); run(["node", "export5.js"], stdout=subprocess.DEVNULL)
     eps = a.episode or list(EPISODES)
     done = set()
     for ep in eps:

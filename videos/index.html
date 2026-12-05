@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0c3b52">
 <title>The maths of Isurus, animated · HSRW Submarine Team</title>
-<meta name="description" content="Four short animated episodes on the physics behind Isurus, our human-powered submarine: resistance, propeller and pilot, stability and the bollard-pull tow point.">
+<meta name="description" content="Five short animated episodes on the physics behind Isurus, our human-powered submarine: resistance, propeller and pilot, stability, the bollard-pull tow point, steering and depth.">
 <link rel="canonical" href="https://hsrwsubmarine.de/videos/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HSRW Submarine Team">
 <meta property="og:title" content="The maths of Isurus, animated">
-<meta property="og:description" content="Four short animated episodes on the physics behind Isurus, our human-powered submarine.">
+<meta property="og:description" content="Five short animated episodes on the physics behind Isurus, our human-powered submarine.">
 <meta property="og:url" content="https://hsrwsubmarine.de/videos/">
 <meta property="og:image" content="https://hsrwsubmarine.de/videos/ep1.webp">
 <meta property="og:image:width" content="1280">
@@ -25,7 +25,7 @@
 {"@type":"VideoObject","name":"How the Isurus simulator works","description":"Every formula in the Isurus performance simulator, animated.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep1.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep1.mp4","uploadDate":"2026-12-04","duration":"PT3M0S"},
 {"@type":"VideoObject","name":"Three design decisions for Isurus","description":"Propeller pitch, tail hub and rudder size, tested with the simulator.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep2.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep2.mp4","uploadDate":"2026-12-04","duration":"PT1M58S"},
 {"@type":"VideoObject","name":"Why the submarine wants to roll","description":"Propeller torque against the righting moment of the hull.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep3.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep3.mp4","uploadDate":"2026-12-04","duration":"PT1M38S"},
-{"@type":"VideoObject","name":"The bollard-pull tow point","description":"The self-righting top hat, strength at 1 kN and the danger of a slack line.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep4.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep4.mp4","uploadDate":"2026-12-04","duration":"PT1M39S"}]}</script>
+{"@type":"VideoObject","name":"The bollard-pull tow point","description":"The self-righting top hat, strength at 1 kN and the danger of a slack line.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep4.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep4.mp4","uploadDate":"2026-12-04","duration":"PT1M39S"},{"@type":"VideoObject","name":"Steering and depth","description":"Rudder, hydroplanes, hull lift and coupling: how a human-powered submarine turns and holds its depth.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep5.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep5.mp4","uploadDate":"2026-12-05","duration":"PT2M10S"}]}</script>
 <style>
 :root{--navy:#061a2e;--deep:#030f1c;--teal:#0c3b52;--cyan:#4fd1e8;--blue:#1e6fd9;--off:#f4f7fa;--line:#dbe5ee;--soft:#4a6076}
 *{box-sizing:border-box;min-width:0}
@@ -127,7 +127,10 @@ const EPS=[
   ch:[[0,'Intro'],[14.1,'The righting moment'],[39.5,'The propeller twists the hull'],[68.6,'How much stability we need']]},
  {n:4,title:'The tow point',dur:99,short:'Holding a pulling submarine still without twisting the rope.',
   desc:'For the bollard-pull event the submarine pulls on a line to a load cell on the tank wall. We show why the tow eye sits exactly on the propeller axis, how the self-righting top hat keeps the rope from twisting, how every part holds up under a 1 kN snatch load, and why the real danger is a slack line drifting into the propeller.',
-  ch:[[0,'Intro'],[14.1,'Why the eye sits on the prop axis'],[32.9,'The self-righting top hat'],[58.5,'Will it hold a 1 kN snatch?'],[74.1,'The real danger: the line']]}];
+  ch:[[0,'Intro'],[14.1,'Why the eye sits on the prop axis'],[32.9,'The self-righting top hat'],[58.5,'Will it hold a 1 kN snatch?'],[74.1,'The real danger: the line']]},
+ {n:5,title:'Steering and depth',dur:129.8,short:'Rudder, hydroplanes, hull lift and coupling.',
+  desc:'How a human-powered submarine turns and holds its depth. We show why the tightest turn depends on fin size and not on speed, how much hydroplane it takes to carry one kilogram of trim error and why that fails at low speed, why the hull itself wants to turn sideways (the Munk moment), and why a heeled sub turns its rudders into hydroplanes.',
+  ch:[[0,'Intro'],[14.1,'The rudder turns the sub'],[41.5,'Hydroplanes hold the depth'],[59.6,'The hull wants to turn sideways'],[82.7,'Coupling: a heeled rudder is a hydroplane'],[110.3,'What to do with it']]}];
 const $=id=>document.getElementById(id), vid=$('vid');
 const mmss=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 let cur=null;

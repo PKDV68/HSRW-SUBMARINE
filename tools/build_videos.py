@@ -1,4 +1,4 @@
-"""Writes videos/ep1/ … videos/ep4/ from videos/index.html.
+"""Writes videos/ep1/ … videos/ep5/ from videos/index.html.
 
 Each episode page is the same player with that episode preselected, plus its own title, description,
 canonical URL and link preview (og:image = that episode's thumbnail), so a shared link shows the right
@@ -13,6 +13,7 @@ EPS = {
     2: ('Three design decisions for Isurus', 'Propeller pitch, tail hub and rudder size for our human-powered submarine, tested in the simulator.'),
     3: ('Why the submarine wants to roll', 'The propeller twists the hull. How much stability does Isurus need to stay upright at full bollard pull?'),
     4: ('The bollard-pull tow point', 'Holding a pulling submarine still: the self-righting top hat, strength at 1 kN and the danger of a slack line.'),
+    5: ('Steering and depth', 'Rudder, hydroplanes, hull lift and coupling: how a human-powered submarine turns and holds its depth.'),
 }
 
 
