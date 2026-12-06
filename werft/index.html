@@ -421,8 +421,8 @@ body.slalom .keys{display:none}
 .fish{position:fixed;left:0;top:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .6s;will-change:transform}
 .fish.here{opacity:1}
 .fish:not(.here) *{pointer-events:none!important}
-.fsh{display:block;width:64px;height:36px;pointer-events:auto;cursor:grab;touch-action:none;transition:transform .35s,rotate .3s,scale .25s}
-.fish.drag .fsh{cursor:grabbing;transition:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.fsh{display:block;width:64px;height:36px;pointer-events:auto;cursor:grab;touch-action:none;filter:drop-shadow(0 0 5px rgba(255,230,150,.6));transition:transform .35s,rotate .3s,scale .25s}
+.fish.drag .fsh{cursor:grabbing;transition:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)) drop-shadow(0 0 5px rgba(255,230,150,.6))}
 .fsh.flip{transform:scaleX(-1)}
 .fish.zoom .fsh{scale:1.3 .78}.fish.squish .fsh{scale:.88 1.14}
 .fsh .tail{transform-origin:26px 22px;animation:wag .5s ease-in-out infinite alternate}
@@ -432,6 +432,10 @@ body.slalom .keys{display:none}
 .fsh .open{display:none;transform-origin:71px 27.5px}
 .fish.talk .fsh .open{display:block;animation:yap .3s ease-in-out infinite alternate}.fish.talk .fsh .smile{display:none}
 .fish.drag .fsh .tail{animation-duration:.18s}
+.fish.laugh .fsh{animation:ha .16s ease-in-out 9}.fish.laugh .fsh .open{display:block;animation:yap .12s ease-in-out infinite alternate}.fish.laugh .fsh .smile{display:none}
+.fish.roll .fsh{animation:roll .9s ease-in-out}
+@keyframes ha{50%{translate:0 -4px}}
+@keyframes roll{from{rotate:0deg}to{rotate:360deg}}
 @keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @keyframes flap{from{transform:rotate(-16deg)}to{transform:rotate(10deg)}}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
@@ -457,18 +461,18 @@ body.slalom .keys{display:none}
   <div class="bub" id="fishB" role="status" title="OK"><span id="fishT"></span></div>
   <svg class="fsh" id="fishBody" viewBox="0 0 78 44" aria-label="Isi">
     <defs>
-      <linearGradient id="isiG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa5f5"/><stop offset=".55" stop-color="#2f6fd0"/><stop offset="1" stop-color="#1f4fa6"/></linearGradient>
-      <linearGradient id="isiB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3f7"/></linearGradient>
+      <linearGradient id="isiG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84f"/><stop offset=".55" stop-color="#ffa930"/><stop offset="1" stop-color="#f37a1b"/></linearGradient>
+      <linearGradient id="isiB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffeccc"/></linearGradient>
     </defs>
     <g class="bodyg">
-      <g class="tail" id="fishTail"><path d="M26 22 Q15 12 4 7 Q9 22 4 37 Q15 32 26 22Z" fill="#2a63c2" stroke="#9bd2ff" stroke-width=".8" stroke-linejoin="round"/></g>
-      <path d="M44 11 Q48 -1 59 3 Q56 7 55 12Z" fill="#2a63c2" stroke="#9bd2ff" stroke-width=".8" stroke-linejoin="round"/>
-      <path d="M15 23 Q16 9 38 8 Q52 8 60 11 Q74 13 76 23 Q74 32 58 34 Q40 38 27 33 Q15 31 15 23Z" fill="url(#isiG)" stroke="#9bd2ff" stroke-width=".8"/>
+      <g class="tail" id="fishTail"><path d="M26 22 Q15 12 4 7 Q9 22 4 37 Q15 32 26 22Z" fill="#f06a1f" stroke="#ffe9a8" stroke-width=".8" stroke-linejoin="round"/></g>
+      <path d="M44 11 Q48 -1 59 3 Q56 7 55 12Z" fill="#f06a1f" stroke="#ffe9a8" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M15 23 Q16 9 38 8 Q52 8 60 11 Q74 13 76 23 Q74 32 58 34 Q40 38 27 33 Q15 31 15 23Z" fill="url(#isiG)" stroke="#ffeeb3" stroke-width=".8"/>
       <path d="M26 28 Q44 37 72 27 Q69 33 58 34.5 Q40 38 28 31Z" fill="url(#isiB)"/>
       <path d="M30 14 Q42 9 54 12" stroke="#fff" stroke-opacity=".38" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <path d="M49 16 Q51 20 49 24 M52 16.5 Q54 20 52 23.5" stroke="#173e82" stroke-opacity=".5" fill="none" stroke-width=".9" stroke-linecap="round"/>
-      <g class="pec"><path d="M42 29 Q40 39 33 39 Q36 33 38 28Z" fill="#2a63c2" stroke="#9bd2ff" stroke-width=".8" stroke-linejoin="round"/></g>
-      <ellipse cx="57.5" cy="25" rx="3.6" ry="2.1" fill="#ff8fb0" opacity=".55"/>
+      <path d="M49 16 Q51 20 49 24 M52 16.5 Q54 20 52 23.5" stroke="#a24a0c" stroke-opacity=".55" fill="none" stroke-width=".9" stroke-linecap="round"/>
+      <g class="pec"><path d="M42 29 Q40 39 33 39 Q36 33 38 28Z" fill="#f06a1f" stroke="#ffe9a8" stroke-width=".8" stroke-linejoin="round"/></g>
+      <ellipse cx="57.5" cy="25" rx="3.6" ry="2.1" fill="#ff5f8a" opacity=".6"/>
       <g class="eye"><circle cx="64" cy="18" r="5.6" fill="#fff"/><g id="fishPupil"><circle cx="65" cy="18.4" r="3.7" fill="#10213a"/><circle cx="66.4" cy="16.8" r="1.5" fill="#fff"/><circle cx="63.9" cy="20.2" r=".8" fill="#fff"/></g></g>
       <path class="smile" d="M67 26.5 Q70.5 30 74 26" stroke="#10213a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
       <ellipse class="open" cx="71" cy="27.5" rx="2.8" ry="2.4" fill="#5a1730"/>
@@ -562,6 +566,25 @@ tt3:'Pffft … Antriebssystem getestet. Funktioniert!',
 tt4:'Ich habe nur meine Blasen-Düse ausprobiert.',
 tt5:'Wer hat da geblubbert? Ich bestimmt nicht.',
 nmBad:'Diesen Namen nehme ich nicht. Such dir einen netten aus!',nmBadIsi:'Hihi, nee nee nee, diesen Namen lasse ich nicht durch. Nimm was Nettes!',
+ls1:'Hahaha! ISURUS war schneller! Aber nur ein kleines bisschen. Okay, ein größeres bisschen.',
+ls2:'Hihi, überholt! Aber hey, du hast mehr Mut als ein Goldfisch. Ich muss es wissen.',
+ls3:'Hahaha! Mein Opa Mako schwimmt schneller. Und der ist 87!',
+ls4:'*prust* Entschuldige! Ich lache nicht über dich. Ich lache neben dir. Hihi.',
+ls5:'Uiuiui, ISURUS hat dich vernascht! Aber kein Problem: mehr Gummibärchen, mehr Watt!',
+ls6:'Hahaha! Das war knapp. So knapp wie ein Wal in einer Badewanne.',
+ls7:'Verloren! Hihi. Aber jetzt weißt du, was du verbessern kannst. Schau dir die Grafiken an!',
+ls8:'Hahaha! Wenn Pedale reden könnten, würden sie jetzt lachen. Oder weinen. Beides!',
+wn1:'WOW! Du hast ISURUS geschlagen! Ich bin sprachlos. Okay, nicht ganz. BLUBB!',
+wn2:'Hahaha, jaaa!! Ein neuer Champion! Ich mache eine Party!',
+wn3:'Du bist schneller als ISURUS! Ich sage nichts. Ich schwimme nur ganz laut.',
+wn4:'Siiieg! Ich bin so stolz, ich platze fast. Wie eine Luftblase!',
+wn5:'Hihi, das habe ich dir vorher gesagt. Habe ich nicht, aber egal. Du bist die Beste! Oder der Beste!',
+pb1:'Neuer Rekord! Hihi, da kann ich nicht mal lachen. Gut gemacht!',
+pb2:'Persönliche Bestzeit! Du wirst immer schneller. Ich werde nervös.',
+pb3:'Rekord! Ich klatsche mit meinen Flossen. Ping, ping, ping.',
+rl1:'Wheee! Fass mich nicht so oft an, mir wird schwindelig!',
+rl2:'Fassrolle! Tadaa! Das war mein Zirkustrick.',
+rl3:'Ahhh, alles dreht sich! Ich glaube, ich habe Blasen im Kopf.',
 iq1:'Ich bin nicht dick, ich bin <b>hydrodynamisch</b>.',
 iq2:'Mein Formfaktor? Perfekt. Danke der Nachfrage.',
 iq3:'Ich schwimme ganz ohne Pedale. Angeber, ich weiß. Hihi.',
@@ -715,6 +738,25 @@ tt3:'Pffft … propulsion system tested. Works!',
 tt4:'I was just testing my bubble nozzle.',
 tt5:'Who blubbed? Definitely not me.',
 nmBad:'I can’t use that name. Pick a nice one!',nmBadIsi:'Hehe, nope nope nope, that name doesn’t get past me. Pick something nice!',
+ls1:'Hahaha! ISURUS was faster! Only a tiny bit. Okay, a bigger bit.',
+ls2:'Hehe, overtaken! But hey, you have more courage than a goldfish. I should know.',
+ls3:'Hahaha! My grandpa Mako swims faster. And he’s 87!',
+ls4:'*snort* Sorry! I’m not laughing at you. I’m laughing next to you. Hehe.',
+ls5:'Whoopsie, ISURUS gobbled you up! No problem: more gummy bears, more watts!',
+ls6:'Hahaha! That was close. Close like a whale in a bathtub.',
+ls7:'Lost! Hehe. But now you know what to improve. Check the charts!',
+ls8:'Hahaha! If pedals could talk, they’d be laughing now. Or crying. Both!',
+wn1:'WOW! You beat ISURUS! I’m speechless. Okay, not quite. BLUB!',
+wn2:'Hahaha, yesss!! A new champion! I’m throwing a party!',
+wn3:'You’re faster than ISURUS! I’m saying nothing. I’m just swimming very loudly.',
+wn4:'Victory! I’m so proud I could burst. Like an air bubble!',
+wn5:'Hehe, I told you so. I didn’t, but never mind. You’re the best!',
+pb1:'New record! Hehe, I can’t even laugh at that. Well done!',
+pb2:'Personal best! You keep getting faster. I’m getting nervous.',
+pb3:'Record! I’m clapping with my fins. Ping, ping, ping.',
+rl1:'Wheee! Don’t poke me so much, I’m getting dizzy!',
+rl2:'Barrel roll! Tadaa! That was my circus trick.',
+rl3:'Ahhh, everything’s spinning! I think I have bubbles in my head.',
 iq1:'I’m not fat, I’m <b>hydrodynamic</b>.',
 iq2:'My form factor? Perfect. Thanks for asking.',
 iq3:'I swim with no pedals at all. Show-off, I know. Hehe.',
@@ -1206,7 +1248,9 @@ const fish = {
     $('fd1').style.transform = 'translate(' + (mx + (ex - mx)*.25 - 3) + 'px,' + (my + (ey - my)*.25 - 3) + 'px)';
     $('fd2').style.transform = 'translate(' + (mx + (ex - mx)*.6 - 5) + 'px,' + (my + (ey - my)*.6 - 5) + 'px)';
   },
-  pickT(k){ const n = {iq:24, dg:12, rx:8, tp:5, ct:5, lf:4, tt:5}[k]; return t(k + (1 + Math.floor(Math.random()*n))); },
+  laugh(){ const e = $('fish'); e.classList.add('laugh'); setTimeout(() => e.classList.remove('laugh'), 1500); },
+  party(n){ for (let i = 0; i < (n || 40); i++) addBubble(this.x + 32 + (Math.random() - .5)*30, this.y + 18 + (Math.random() - .5)*16, (Math.random() - .5)*240, -40 - Math.random()*130, 1.5 + Math.random()*3.5); },
+  pickT(k){ const n = {iq:24, dg:12, rx:8, tp:5, ct:5, lf:4, tt:5, ls:8, wn:5, pb:3, rl:3}[k]; return t(k + (1 + Math.floor(Math.random()*n))); },
   say(txt, ms){
     if (!txt) return;
     if (txt !== this.last || !this.talking) { this.last = txt; $('fishT').innerHTML = txt; tone(900, .05, 'sine', .03, 1400); }
@@ -1218,6 +1262,8 @@ const fish = {
   hide(){ this.talking = false; $('fish').classList.remove('talk'); this.last = ''; clearTimeout(this.tm); },
   tip(){
     const n = this.now; this.taps = (this.taps || []).filter(x => n - x < 9); this.taps.push(n);
+    this.rl = (this.rl || []).filter(x => n - x < 14); this.rl.push(n);
+    if (this.rl.length >= 6) { this.rl.length = 0; this.taps.length = 0; const e = $('fish'); e.classList.add('roll'); setTimeout(() => e.classList.remove('roll'), 1000); this.party(25); sfx.bubble(); this.say(this.pickT('rl'), 4500); return; } // easter egg: barrel roll
     if (this.taps.length >= 3) { this.taps.length = 0; this.say(this.pickT('tp'), 4500); return; } // annoying on purpose
     if (state.screen === 'build') { SCR.build.tipN = (SCR.build.tipN || 0) + 1; const keys = ['tipCurve', 'tipPilot', 'tipFin', 'tipGear', 'tipBlase', 'fDrag']; fish.say(t(keys[SCR.build.tipN % keys.length])); }
     else if (state.screen === 'trim') { if (state.trim && !state.trim.passed && state.trim.tries >= 1) SCR.trim.hint(); else fish.say(t('fTrim')); }
@@ -1301,7 +1347,7 @@ function badName(x){
 const BHH = Math.max(...HULLS.map(h => h.H))/2, BFS = Math.max(...FINS.map(f => f.span))*1.15;
 let buildCol = {l:0, r:0, yb:0};
 SCR.build = {
-  enter(){ this.prev = null; this.lastTip = null; $('figRT')._shown = $('figRTp')._shown = null; this.render(); },
+  enter(){ fish.was = false; this.prev = null; this.lastTip = null; $('figRT')._shown = $('figRTp')._shown = null; this.render(); },
   render(){
     const d = state.d, box = $('buildOpts'); box.innerHTML = '';
     const sec = (title, note) => { const s = document.createElement('div'); s.className = 'sec'; s.innerHTML = '<div class="lab"><span>' + t(title) + '</span>' + (note ? '<small>' + note + '</small>' : '') + '</div>'; box.appendChild(s); return s; };
@@ -2068,7 +2114,13 @@ SCR.result = {
     $('rOther').addEventListener('click', () => { sfx.beep(true); SCR.race.mode = mode === 'slalom' ? 'sprint' : 'slalom'; show('race'); });
     $('rNew').addEventListener('click', () => { sfx.click(); state.trim = null; show('build'); });
     $('rMenu').addEventListener('click', () => { sfx.click(); state.trim = null; show('title'); });
-    if (again !== true) setTimeout(() => { if (state.screen === 'result') fish.say(mode === 'sprint' ? t('fTrySl') : (R.miss ? t('fMissed') : t('fSlDone')), 9000); }, 1200);
+    if (again !== true) setTimeout(() => {
+      if (state.screen !== 'result') return;
+      const tip = mode === 'sprint' ? t('fTrySl') : (R.miss ? t('fMissed') : t('fSlDone')), won = rel < 1;
+      fish.say(fish.pickT(won ? 'wn' : isPb && oldPb ? 'pb' : 'ls'), 6500);
+      if (won) { fish.party(45); sfx.win(); } else if (!(isPb && oldPb)) fish.laugh();
+      setTimeout(() => { if (state.screen === 'result') fish.say(tip, 9000); }, 7200);
+    }, 1200);
   },
   draw(time, dt){ drawWater(time, time*10); drawBubbles(dt); }
 };
