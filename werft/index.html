@@ -58,6 +58,15 @@ button{font:inherit;color:inherit}
 .chip{all:unset;cursor:pointer;height:32px;min-width:38px;padding:0 10px;box-sizing:border-box;display:grid;place-items:center;font:500 10.5px var(--mono);letter-spacing:.12em;border:1px solid var(--ln2);border-radius:2px;color:var(--dim)}
 .chip:hover{color:var(--ink);border-color:#555}
 .chip svg{width:16px;height:16px}
+.mpop{position:fixed;top:62px;right:14px;z-index:25;width:272px;padding:14px 16px 14px;border:1px solid var(--ln2);background:rgba(8,8,8,.94);backdrop-filter:blur(12px);display:none}
+.mpop.on{display:block}
+.mopts{display:grid;gap:6px;margin:10px 0 12px}
+.mopts button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 12px;border:1px solid var(--ln2);font:500 12.5px var(--sans);color:var(--ink)}
+.mopts button:hover{background:var(--p2)}.mopts button.on{border-color:var(--s1);background:rgba(51,140,237,.14)}
+.mvol{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font:400 11px var(--mono);color:var(--dim)}
+.mvol input{width:100%;accent-color:#338ced}
+.mnote{margin:10px 0 0;font:400 10.5px/1.5 var(--mono);color:var(--faint)}
+.chip.on{border-color:var(--s1);color:#fff}
 .chip .ld{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:linear-gradient(180deg,var(--g1),var(--g3));box-shadow:0 0 0 1px rgba(255,255,255,.5)}
 .chip{--g1:#ffd84f;--g3:#f37a1b}
 #bLook{display:inline-flex;align-items:center;white-space:nowrap}
@@ -67,10 +76,19 @@ button{font:inherit;color:inherit}
   <a class="brand" href="/" title="hsrwsubmarine.de"><img src="../img/logo.webp" alt="HSRW Submarine Team"><div><b>Sub Werft</b><span>HSRW Submarine Team</span></div></a>
   <nav class="steps" id="steps"></nav>
   <span class="sp"></span>
+  <button class="chip" id="bMusic" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 15V5l9-2v10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><circle cx="5" cy="15" r="2.2" fill="currentColor"/><circle cx="14" cy="13" r="2.2" fill="currentColor"/></svg></button>
   <button class="chip" id="bLook" type="button"><i class="ld"></i><span>ISI</span></button>
   <button class="chip" id="bSound" type="button" aria-label="Sound"></button>
   <button class="chip" id="bLang" type="button">EN</button>
 </header>
+
+<div class="mpop" id="musicPop" role="dialog" aria-labelledby="musH">
+  <div class="lab" id="musH" data-t="musH"></div>
+  <div class="mopts"><button type="button" data-m="ambient" data-t="musAmb"></button><button type="button" data-m="file" data-t="musFile"></button><button type="button" data-m="off" data-t="musOff"></button></div>
+  <label class="mvol"><span data-t="musVol"></span><input type="range" id="musVol" min="0" max="100" step="1"></label>
+  <p class="mnote" id="musNote"></p>
+  <input type="file" id="musPick" accept="audio/*" hidden>
+</div>
 
 <!-- TITLE -->
 <style>
@@ -114,14 +132,25 @@ button{font:inherit;color:inherit}
 .sec>.lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
 .sec>.lab small{font:400 10.5px var(--mono);letter-spacing:.04em;text-transform:none;color:var(--faint)}
 .opts{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));border:1px solid var(--ln)}
-.opt{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 8px 9px;border-right:1px solid var(--ln);text-align:left;position:relative;transition:background .12s}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 9px 10px;border-right:1px solid var(--ln);text-align:left;position:relative;transition:background .15s,box-shadow .15s}
 .opt:last-child{border-right:0}
 .opt:hover{background:var(--p2)}
-.opt.on{background:#141a22;box-shadow:inset 0 -2px 0 var(--s1)}
-.opt svg{display:block;width:100%;height:26px;margin-bottom:6px}
-.opt b{display:block;font:500 13px var(--sans)}
-.opt span{display:block;font:400 10.5px var(--mono);color:var(--dim)}
-.opt.sw{padding:8px}.opt.sw svg{height:22px;margin:0}
+.opt:focus-visible{outline:1px solid #fff;outline-offset:-3px}
+.opt.on{background:linear-gradient(180deg,rgba(51,140,237,.16),rgba(51,140,237,.05));box-shadow:inset 0 -2px 0 var(--s1)}
+.opt svg{display:block;width:100%;height:42px;margin-bottom:8px;padding:2px 0;background:rgba(255,255,255,.025);border-radius:2px;overflow:visible}
+.opt.on svg{background:rgba(51,140,237,.08)}
+.opt .st{stroke:#cfd6de;stroke-width:1.2;stroke-linejoin:round;transition:stroke .15s}.opt .nf{fill:none}
+.opt .fl{fill:rgba(51,140,237,.14);transition:fill .15s}
+.opt:hover .st,.opt.on .st{stroke:#9cc8f8}.opt.on .fl{fill:rgba(51,140,237,.36)}
+.opt .ga{transform-origin:var(--ox) var(--oy)}.opt .ga,.opt .gb,.opt .pp{transform-box:view-box}
+.opt:hover .ga,.opt.on .ga{animation:spin 7s linear infinite}.opt:hover .gb,.opt.on .gb{animation:spin 7s linear infinite reverse}
+.opt:hover .pp,.opt.on .pp{animation:spin 2.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.opt b{display:block;font:600 13px var(--sans)}
+.opt span{display:block;font:400 10.5px var(--mono);color:var(--dim);margin-top:1px}
+.opt em{display:inline-block;margin:6px 4px 0 0;padding:2px 6px;border-radius:2px;background:rgba(255,255,255,.05);font:500 10.5px var(--mono);font-style:normal;color:var(--dim);white-space:nowrap}
+.opt em.up{color:var(--ok);background:rgba(60,207,138,.1)}.opt em.dn{color:var(--bad);background:rgba(255,90,60,.1)}
+.opt.sw{padding:8px}.opt.sw svg{height:22px;margin:0;background:none;padding:0}
 .nm{width:100%;min-height:42px;padding:8px 12px;border-radius:2px;border:1px solid var(--ln2);background:var(--p);color:var(--ink);font:400 15px var(--sans)}
 .nm:focus{outline:0;border-color:#777}
 .nmw{margin:8px 0 0;font:400 12px var(--mono);color:var(--bad);animation:shk .35s}
@@ -612,6 +641,7 @@ lksun:'Sonnengelb! So sieht man mich am besten.',lkblue:'Klassisch blau. Sehr Ha
 cd2:'Zwei! Füße auf die Pedale!',cd1:'Eins! Gleich geht’s los, ich bin so aufgeregt!',
 imOn:'ISI-MODUS AN! Alles wird bunt und blubbig!',imOff:'Okay, Isi-Modus aus. Schade, es war so hübsch.',
 hd1:'Kuckuck!',hd2:'Buh! Habe ich dich erschreckt? Hihi.',hd3:'Ich bin gar nicht hier. Psst.',hd4:'Hinter deinem Boot! Das beste Versteck der Welt.',hd5:'Hast du mich vermisst? Ich war nur kurz … unsichtbar.',hd6:'Versteck dich nicht so gut, hat Mama gesagt. Ich schon!',
+musH:'Hintergrundmusik',musAmb:'Ambient (Unterwasser)',musFile:'Eigenen Song wählen …',musOff:'Aus',musVol:'Lautstärke',musNote:'Der Song bleibt auf deinem Gerät und wird nirgendwohin hochgeladen.',musPlay:'Läuft: {n}',
 iq1:'Ich bin nicht dick, ich bin <b>hydrodynamisch</b>.',
 iq2:'Mein Formfaktor? Perfekt. Danke der Nachfrage.',
 iq3:'Ich schwimme ganz ohne Pedale. Angeber, ich weiß. Hihi.',
@@ -788,6 +818,7 @@ lksun:'Sunshine yellow! Easiest to spot me this way.',lkblue:'Classic blue. Very
 cd2:'Two! Feet on the pedals!',cd1:'One! Here we go, I’m so excited!',
 imOn:'ISI MODE ON! Everything gets colourful and bubbly!',imOff:'Okay, Isi mode off. Shame, it was so pretty.',
 hd1:'Peekaboo!',hd2:'Boo! Did I scare you? Hehe.',hd3:'I’m not here at all. Psst.',hd4:'Behind your boat! Best hiding spot in the world.',hd5:'Did you miss me? I was just … invisible.',hd6:'Mum said don’t hide too well. I do!',
+musH:'Background music',musAmb:'Ambient (underwater)',musFile:'Choose your own song …',musOff:'Off',musVol:'Volume',musNote:'Your song stays on your device and is never uploaded.',musPlay:'Playing: {n}',
 iq1:'I’m not fat, I’m <b>hydrodynamic</b>.',
 iq2:'My form factor? Perfect. Thanks for asking.',
 iq3:'I swim with no pedals at all. Show-off, I know. Hehe.',
@@ -879,7 +910,7 @@ function sci(x){ const e = Math.floor(Math.log10(Math.abs(x))), m = x/10**e; ret
 function applyText(){
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = t(e.dataset.t); });
-  $('bLang').textContent = lang === 'de' ? 'EN' : 'DE';
+  $('bLang').textContent = lang === 'de' ? 'EN' : 'DE'; if (typeof music !== 'undefined') music.ui();
   renderSteps();
 }
 function renderSteps(){
@@ -950,18 +981,22 @@ function hullPath(h, sc, cx, cy){
 }
 const IC = '#cfd6de';
 const ICON = {
-  hull: h => '<svg viewBox="0 0 80 26" aria-hidden="true"><line x1="2" y1="13" x2="78" y2="13" stroke="#333" stroke-dasharray="2 2"/><path d="' + hullPath(h, 21, 40, 13) + '" fill="none" stroke="' + IC + '" stroke-width="1.2"/></svg>',
+  hull: h => '<svg viewBox="0 0 80 40" aria-hidden="true"><line x1="2" y1="20" x2="78" y2="20" stroke="#333" stroke-dasharray="2 2"/><path class="st fl" d="' + hullPath(h, 21, 40, 20) + '"/></svg>',
   paint: (p, h) => '<svg viewBox="0 0 80 22" aria-hidden="true"><path d="' + hullPath(h, 21, 40, 11) + '" fill="' + p.hull + '"/><path d="M14 14 Q30 12 46 14 T70 13" stroke="' + p.stripe + '" stroke-width="2" fill="none"/></svg>',
-  prop: pr => { const r = pr.Dp*42; let s = '<circle cx="40" cy="13" r="' + (r/2 + 1) + '" fill="none" stroke="#333" stroke-dasharray="2 2"/>'; for (let k = 0; k < 3; k++) s += '<ellipse cx="40" cy="' + (13 - r/4) + '" rx="' + (r*.11) + '" ry="' + (r/4) + '" transform="rotate(' + (k*120) + ' 40 13)" fill="none" stroke="' + IC + '" stroke-width="1.2"/>'; return '<svg viewBox="0 0 80 26" aria-hidden="true">' + s + '<circle cx="40" cy="13" r="1.8" fill="' + IC + '"/></svg>'; },
-  gear: g => { const R = 10, r = Math.max(2.4, 10*4/g.g); return '<svg viewBox="0 0 80 26" aria-hidden="true"><circle cx="30" cy="13" r="' + R + '" fill="none" stroke="' + IC + '" stroke-width="1.2" stroke-dasharray="2.2 1.4"/><circle cx="' + (30 + R + r + 1.5) + '" cy="13" r="' + r + '" fill="none" stroke="' + IC + '" stroke-width="1.2" stroke-dasharray="1.6 1"/><circle cx="30" cy="13" r="1.4" fill="' + IC + '"/></svg>'; },
-  fin: f => { const s = f.span*60; return '<svg viewBox="0 0 80 26" aria-hidden="true"><path d="M8 13 Q40 8 74 13 Q40 18 8 13Z" fill="none" stroke="#444"/><path d="M12 11.5 L22 11.5 L17 ' + (11.5 - s) + ' L9 ' + (11.5 - s) + 'Z M12 14.5 L22 14.5 L17 ' + (14.5 + s) + ' L9 ' + (14.5 + s) + 'Z" fill="none" stroke="' + IC + '" stroke-width="1.2"/></svg>'; },
+  prop: pr => { const r = pr.Dp*80; let s = '<circle cx="40" cy="20" r="' + (r/2 + 1.5) + '" class="nf" stroke="#3a3a3a" stroke-dasharray="2 2"/><g class="pp" style="transform-origin:40px 20px">'; for (let k = 0; k < 3; k++) s += '<ellipse class="st fl" cx="40" cy="' + (20 - r/4) + '" rx="' + Math.max(2, r*.12) + '" ry="' + (r/4) + '" transform="rotate(' + (k*120) + ' 40 20)"/>'; return '<svg viewBox="0 0 80 40" aria-hidden="true">' + s + '</g><circle cx="40" cy="20" r="2.2" fill="#cfd6de"/></svg>'; },
+  gear: g => {
+    const tooth = (cx, cy, r, n) => { let d = ''; for (let i = 0; i < n*2; i++) { const a0 = i/(n*2)*Math.PI*2, a1 = (i + 1)/(n*2)*Math.PI*2, rr = i % 2 ? r : r*1.2; d += (i ? 'L' : 'M') + (cx + Math.cos(a0)*rr).toFixed(1) + ' ' + (cy + Math.sin(a0)*rr).toFixed(1) + 'L' + (cx + Math.cos((a0 + a1)/2)*rr).toFixed(1) + ' ' + (cy + Math.sin((a0 + a1)/2)*rr).toFixed(1); } return d + 'Z'; };
+    const R = 11, r = Math.max(3.4, 46/g.g), x1 = 25, x2 = x1 + R*1.1 + r*1.1 + 2.4, n2 = Math.max(5, Math.round(14*r/R));
+    return '<svg viewBox="0 0 80 40" aria-hidden="true"><g class="ga" style="--ox:' + x1 + 'px;--oy:20px"><path class="st fl" d="' + tooth(x1, 20, R, 14) + '"/><circle cx="' + x1 + '" cy="20" r="3" class="st nf"/></g><g class="gb" style="transform-origin:' + x2.toFixed(1) + 'px 20px"><path class="st fl" d="' + tooth(x2, 20, r, n2) + '"/><circle cx="' + x2.toFixed(1) + '" cy="20" r="1.4" fill="#cfd6de"/></g></svg>';
+  },
+  fin: f => { const sp = f.span*62; return '<svg viewBox="0 0 80 40" aria-hidden="true"><path class="st nf" d="M6 20 Q40 14 76 20 Q40 26 6 20Z" stroke="#555"/><path class="st fl" d="M10 17.5 L26 17.5 L19 ' + (17.5 - sp).toFixed(1) + ' L9 ' + (17.5 - sp).toFixed(1) + 'Z M10 22.5 L26 22.5 L19 ' + (22.5 + sp).toFixed(1) + ' L9 ' + (22.5 + sp).toFixed(1) + 'Z"/></svg>'; },
   fish: type => {
     const P = {
       shark:'M6 15 Q24 6 52 9 L58 2 L60 10 Q70 11 76 14 Q70 17 60 17 Q46 22 26 19 L20 24 L18 18 Q10 17 6 15Z M8 15 L1 7 L4 15 L1 23Z',
       dolphin:'M5 14 Q2 8 8 12 Q24 4 46 7 L52 1 L54 8 Q66 10 70 13 L78 13 L70 16 Q50 22 22 19 Q12 19 8 16 Q2 20 5 14Z',
       tuna:'M6 13 L1 6 L3 13 L1 20Z M6 13 Q26 1 52 7 L56 2 L58 8 Q72 10 76 13 Q72 17 58 19 Q36 25 14 16 Z'
     };
-    return '<svg viewBox="0 0 80 26" aria-hidden="true"><path d="' + P[type] + '" fill="none" stroke="' + IC + '" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+    return '<svg viewBox="0 0 80 40" aria-hidden="true"><g transform="translate(0 7)"><path class="st fl" d="' + P[type] + '"/></g></svg>';
   },
   sound: on => on ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h3l5-4v14l-5-4H3z" fill="currentColor"/><path d="M14 6q3 4 0 8M16.5 3.5q5 6.5 0 13" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>'
                   : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h3l5-4v14l-5-4H3z" fill="currentColor"/><path d="M14 7l5 6M19 7l-5 6" stroke="currentColor" stroke-width="1.5"/></svg>',
@@ -1403,13 +1438,17 @@ SCR.build = {
   render(){
     const d = state.d, box = $('buildOpts'); box.innerHTML = '';
     const sec = (title, note) => { const s = document.createElement('div'); s.className = 'sec'; s.innerHTML = '<div class="lab"><span>' + t(title) + '</span>' + (note ? '<small>' + note + '</small>' : '') + '</div>'; box.appendChild(s); return s; };
+    const A0 = analyse(d), chip = (lab, df, d0, unit) => { const q = Math.abs(df) < .5*10**-d0; return '<em class="' + (q ? '' : df < 0 ? 'up' : 'dn') + '">' + lab + ' ' + (q ? '±0' : sgn(df, d0)) + ' ' + unit + '</em>'; };
+    const eff = (key, o) => { // what this choice would do to the 50 m time (and the turn radius for fins), compared with now
+      if (key === 'paint') return ''; const A1 = o.id === d[key] ? A0 : analyse(Object.assign({}, d, {[key]: o.id}));
+      return '<div>' + chip('50 m', A1.acc - A0.acc, 1, 's') + (key === 'fin' ? chip('R', A1.c.Rmin - A0.c.Rmin, 1, 'm') : '') + '</div>'; };
     const group = (key, title, list, icon, sub, note) => {
       const s = sec(title, note), row = document.createElement('div'); row.className = 'opts'; row.style.setProperty('--n', list.length);
       list.forEach((o, i) => {
         const on = key === 'paint' ? d.paint === i : d[key] === o.id;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'opt' + (on ? ' on' : '') + (key === 'paint' ? ' sw' : ''); b.setAttribute('aria-pressed', on);
         if (key === 'paint') { b.innerHTML = ICON.paint(o, pick(HULLS, d.hull)); b.setAttribute('aria-label', t('paint') + ' ' + (i + 1)); }
-        else b.innerHTML = icon(o) + '<b>' + t(o.id) + '</b><span>' + sub(o) + '</span>';
+        else b.innerHTML = icon(o) + '<b>' + t(o.id) + '</b><span>' + sub(o) + '</span>' + eff(key, o);
         b.addEventListener('click', () => { if (key === 'paint') d.paint = i; else d[key] = o.id; sfx.click(); SCR.build.render(); if (!fish.talking && Math.random() < .25) fish.say(fish.pickT('rx'), 4500); });
         row.appendChild(b);
       });
@@ -2188,8 +2227,49 @@ $('bLang').addEventListener('click', () => {
   if (state.screen === 'trim') { SCR.trim.renderTray(); SCR.trim.renderSlots(); SCR.trim.update(); $('bRelease').textContent = state.trim.passed ? t('toRace') : state.trim.held ? t('release') : t('again'); }
   if (state.screen === 'result') SCR.result.enter(true);
 });
+/* ---------- background music: a calm generated underwater loop, or a song the player picks from their own device ---------- */
+const music = {
+  mode: store.get('werft-music', 'ambient') === 'off' ? 'off' : 'ambient', vol: +store.get('werft-mvol', 50), name: '', url: null, el: null, g: null, nodes: [], timer: null,
+  SCALE: [220, 261.63, 293.66, 329.63, 392, 440, 523.25], idx: 3,
+  stop(){ clearInterval(this.timer); this.timer = null; this.nodes.forEach(n => { try { n.stop(); } catch (e) {} }); this.nodes = []; if (this.g) { try { this.g.disconnect(); } catch (e) {} this.g = null; } if (this.el) this.el.pause(); },
+  level(){ const v = this.vol/100; if (this.g) this.g.gain.value = v*v*.9; if (this.el) this.el.volume = v; },
+  note(){
+    const a = AC; if (!a || !this.g) return;
+    this.idx = clamp(this.idx + Math.round((Math.random() - .5)*4), 0, this.SCALE.length - 1);
+    const f = this.SCALE[this.idx]*(Math.random() < .2 ? .5 : 1), o = a.createOscillator(), e = a.createGain(), n = a.currentTime;
+    o.type = 'sine'; o.frequency.value = f; e.gain.setValueAtTime(0, n); e.gain.linearRampToValueAtTime(.09, n + .5); e.gain.exponentialRampToValueAtTime(.0001, n + 3.6);
+    o.connect(e); e.connect(this.g); e.connect(this.echo); o.start(n); o.stop(n + 3.8);
+  },
+  apply(){
+    this.stop(); if (!state.sound || this.mode === 'off') return;
+    if (this.mode === 'file' && this.url) { if (!this.el) { this.el = new Audio(); this.el.loop = true; } this.el.src = this.url; this.level(); this.el.play().catch(() => {}); return; }
+    const a = ac(); if (!a) return;
+    this.g = a.createGain(); this.g.connect(a.destination);
+    this.echo = a.createDelay(1); this.echo.delayTime.value = .55; const fb = a.createGain(); fb.gain.value = .38; this.echo.connect(fb); fb.connect(this.echo); this.echo.connect(this.g);
+    [110, 164.81, 220.4].forEach((f, i) => { const o = a.createOscillator(), og = a.createGain(), l = a.createOscillator(), lg = a.createGain(); o.type = 'sine'; o.frequency.value = f; og.gain.value = .05; l.frequency.value = .06 + i*.035; lg.gain.value = .03; l.connect(lg); lg.connect(og.gain); o.connect(og); og.connect(this.g); o.start(); l.start(); this.nodes.push(o, l); });
+    this.level(); this.note(); this.timer = setInterval(() => this.note(), 2300);
+  },
+  ui(){
+    document.querySelectorAll('#musicPop .mopts button').forEach(b => b.classList.toggle('on', b.dataset.m === this.mode));
+    $('musVol').value = this.vol; $('bMusic').classList.toggle('on', this.mode !== 'off' && state.sound);
+    $('musNote').textContent = this.mode === 'file' && this.name ? t('musPlay', {n: this.name}) : t('musNote');
+    $('bMusic').setAttribute('aria-label', t('musH'));
+  }
+};
+{ const pop = $('musicPop'), pick = $('musPick');
+  $('bMusic').addEventListener('click', e => { e.stopPropagation(); const on = !pop.classList.contains('on'); pop.classList.toggle('on', on); $('bMusic').setAttribute('aria-expanded', on); music.ui(); });
+  document.addEventListener('pointerdown', e => { if (pop.classList.contains('on') && !pop.contains(e.target) && !$('bMusic').contains(e.target)) pop.classList.remove('on'); });
+  pop.querySelectorAll('.mopts button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.m === 'file') { pick.click(); return; }
+    music.mode = b.dataset.m; store.set('werft-music', music.mode); music.apply(); music.ui();
+  }));
+  pick.addEventListener('change', () => { const f = pick.files && pick.files[0]; if (!f) return; if (music.url) URL.revokeObjectURL(music.url); music.url = URL.createObjectURL(f); music.name = f.name.replace(/\.[^.]+$/, ''); music.mode = 'file'; music.apply(); music.ui(); });
+  $('musVol').addEventListener('input', e => { music.vol = +e.target.value; store.set('werft-mvol', music.vol); music.level(); });
+  const kick = () => { music.apply(); music.ui(); removeEventListener('pointerdown', kick, true); removeEventListener('keydown', kick, true); }; // browsers only allow audio after a first click or key press
+  addEventListener('pointerdown', kick, true); addEventListener('keydown', kick, true);
+}
 function syncSound(){ $('bSound').innerHTML = ICON.sound(state.sound); $('bSound').setAttribute('aria-pressed', state.sound); }
-$('bSound').addEventListener('click', () => { state.sound = !state.sound; store.set('werft-sound', state.sound); syncSound(); });
+$('bSound').addEventListener('click', () => { state.sound = !state.sound; store.set('werft-sound', state.sound); syncSound(); music.apply(); music.ui(); });
 $('bTeach').addEventListener('click', () => {
   $('teachBox').innerHTML = '<span class="lab">SUB WERFT</span><h3 id="tHd">' + t('teachH') + '</h3>' + t('teachB') + '<button class="btn" type="button" id="tClose" style="margin-top:10px">' + t('close') + '</button>';
   $('mTeach').classList.add('on'); $('tClose').focus(); $('tClose').addEventListener('click', () => $('mTeach').classList.remove('on'));
