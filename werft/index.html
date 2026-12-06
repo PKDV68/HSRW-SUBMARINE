@@ -56,12 +56,16 @@ button{font:inherit;color:inherit}
 .chip{all:unset;cursor:pointer;height:32px;min-width:38px;padding:0 10px;box-sizing:border-box;display:grid;place-items:center;font:500 10.5px var(--mono);letter-spacing:.12em;border:1px solid var(--ln2);border-radius:2px;color:var(--dim)}
 .chip:hover{color:var(--ink);border-color:#555}
 .chip svg{width:16px;height:16px}
+.chip .ld{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:linear-gradient(180deg,var(--g1),var(--g3));box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.chip{--g1:#ffd84f;--g3:#f37a1b}
+#bLook{display:inline-flex;align-items:center;white-space:nowrap}
 @media (max-width:820px){.steps{display:none}.brand span{display:none}}
 </style>
 <header class="top">
   <a class="brand" href="/" title="hsrwsubmarine.de"><img src="../img/logo.webp" alt="HSRW Submarine Team"><div><b>Sub Werft</b><span>HSRW Submarine Team</span></div></a>
   <nav class="steps" id="steps"></nav>
   <span class="sp"></span>
+  <button class="chip" id="bLook" type="button"><i class="ld"></i><span>ISI</span></button>
   <button class="chip" id="bSound" type="button" aria-label="Sound"></button>
   <button class="chip" id="bLang" type="button">EN</button>
 </header>
@@ -418,11 +422,20 @@ body.slalom .keys{display:none}
 <section class="scr" id="sResult"><div class="res"><div class="rep" id="resBox"></div></div></section>
 <!-- ISI, the little mako who gives tips -->
 <style>
+.fish{--g1:#ffd84f;--g2:#ffa930;--g3:#f37a1b;--fin:#f06a1f;--rim:#ffeeb3;--gill:#a24a0c;--glow:rgba(255,230,150,.6);--cheek:#ff5f8a}
+.fish[data-look=blue]{--g1:#5aa5f5;--g2:#2f6fd0;--g3:#1f4fa6;--fin:#2a63c2;--rim:#9bd2ff;--gill:#173e82;--glow:rgba(140,200,255,.55);--cheek:#ff8fb0}
+.fish[data-look=mint]{--g1:#7df0c4;--g2:#2fcf9a;--g3:#0f9a78;--fin:#14a57f;--rim:#d3ffef;--gill:#0a5a46;--glow:rgba(160,255,220,.55);--cheek:#ff7fa6}
+.fish[data-look=pink]{--g1:#ff9ccf;--g2:#ff5fae;--g3:#d9308a;--fin:#e0489c;--rim:#ffd9ee;--gill:#7d1450;--glow:rgba(255,180,225,.55);--cheek:#ff3d7f}
+.fish[data-look=violet]{--g1:#c9a2ff;--g2:#8f5bf0;--g3:#5b2fc0;--fin:#6b3fd0;--rim:#e8d9ff;--gill:#34187a;--glow:rgba(210,180,255,.55);--cheek:#ff8fb0}
+.fish[data-look=clown]{--g1:#ff9a3d;--g2:#ff6a1a;--g3:#e8480c;--fin:#ff6a1a;--rim:#fff;--gill:#7a2a05;--glow:rgba(255,200,140,.6);--cheek:#ff3d7f}
+.fsh .fn{fill:var(--fin);stroke:var(--rim)}.fsh .bd{stroke:var(--rim)}.fsh .gl{stroke:var(--gill)}.fsh .ck{fill:var(--cheek)}
+.fsh .stripes,.fsh .crown{display:none}.fish[data-look=clown] .fsh .stripes{display:block}.fish.crowned .fsh .crown{display:block}
+@keyframes hue{to{filter:hue-rotate(360deg)}}.fish.rainbow{animation:hue 4s linear infinite}
 .fish{position:fixed;left:0;top:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .6s;will-change:transform}
 .fish.here{opacity:1}
 .fish:not(.here) *{pointer-events:none!important}
-.fsh{display:block;width:64px;height:36px;pointer-events:auto;cursor:grab;touch-action:none;filter:drop-shadow(0 0 5px rgba(255,230,150,.6));transition:transform .35s,rotate .3s,scale .25s}
-.fish.drag .fsh{cursor:grabbing;transition:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)) drop-shadow(0 0 5px rgba(255,230,150,.6))}
+.fsh{display:block;width:64px;height:36px;pointer-events:auto;cursor:grab;touch-action:none;filter:drop-shadow(0 0 5px var(--glow));transition:transform .35s,rotate .3s,scale .25s}
+.fish.drag .fsh{cursor:grabbing;transition:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)) drop-shadow(0 0 5px var(--glow))}
 .fsh.flip{transform:scaleX(-1)}
 .fish.zoom .fsh{scale:1.3 .78}.fish.squish .fsh{scale:.88 1.14}
 .fsh .tail{transform-origin:26px 22px;animation:wag .5s ease-in-out infinite alternate}
@@ -461,21 +474,24 @@ body.slalom .keys{display:none}
   <div class="bub" id="fishB" role="status" title="OK"><span id="fishT"></span></div>
   <svg class="fsh" id="fishBody" viewBox="0 0 78 44" aria-label="Isi">
     <defs>
-      <linearGradient id="isiG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84f"/><stop offset=".55" stop-color="#ffa930"/><stop offset="1" stop-color="#f37a1b"/></linearGradient>
+      <linearGradient id="isiG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset=".55" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g3)"/></linearGradient>
       <linearGradient id="isiB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffeccc"/></linearGradient>
+      <clipPath id="isiClip"><path d="M15 23 Q16 9 38 8 Q52 8 60 11 Q74 13 76 23 Q74 32 58 34 Q40 38 27 33 Q15 31 15 23Z"/></clipPath>
     </defs>
     <g class="bodyg">
-      <g class="tail" id="fishTail"><path d="M26 22 Q15 12 4 7 Q9 22 4 37 Q15 32 26 22Z" fill="#f06a1f" stroke="#ffe9a8" stroke-width=".8" stroke-linejoin="round"/></g>
-      <path d="M44 11 Q48 -1 59 3 Q56 7 55 12Z" fill="#f06a1f" stroke="#ffe9a8" stroke-width=".8" stroke-linejoin="round"/>
-      <path d="M15 23 Q16 9 38 8 Q52 8 60 11 Q74 13 76 23 Q74 32 58 34 Q40 38 27 33 Q15 31 15 23Z" fill="url(#isiG)" stroke="#ffeeb3" stroke-width=".8"/>
+      <g class="tail" id="fishTail"><path class="fn" d="M26 22 Q15 12 4 7 Q9 22 4 37 Q15 32 26 22Z" stroke-width=".8" stroke-linejoin="round"/></g>
+      <path class="fn" d="M44 11 Q48 -1 59 3 Q56 7 55 12Z" stroke-width=".8" stroke-linejoin="round"/>
+      <path class="bd" d="M15 23 Q16 9 38 8 Q52 8 60 11 Q74 13 76 23 Q74 32 58 34 Q40 38 27 33 Q15 31 15 23Z" fill="url(#isiG)" stroke-width=".8"/>
       <path d="M26 28 Q44 37 72 27 Q69 33 58 34.5 Q40 38 28 31Z" fill="url(#isiB)"/>
+      <g class="stripes" clip-path="url(#isiClip)"><path d="M35 6 L40 6 L38 40 L33 40Z M47 6 L51 6 L50 40 L46 40Z" fill="#fff" stroke="#3a1403" stroke-width=".9" stroke-opacity=".55"/></g>
       <path d="M30 14 Q42 9 54 12" stroke="#fff" stroke-opacity=".38" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <path d="M49 16 Q51 20 49 24 M52 16.5 Q54 20 52 23.5" stroke="#a24a0c" stroke-opacity=".55" fill="none" stroke-width=".9" stroke-linecap="round"/>
-      <g class="pec"><path d="M42 29 Q40 39 33 39 Q36 33 38 28Z" fill="#f06a1f" stroke="#ffe9a8" stroke-width=".8" stroke-linejoin="round"/></g>
-      <ellipse cx="57.5" cy="25" rx="3.6" ry="2.1" fill="#ff5f8a" opacity=".6"/>
+      <path class="gl" d="M49 16 Q51 20 49 24 M52 16.5 Q54 20 52 23.5" stroke-opacity=".55" fill="none" stroke-width=".9" stroke-linecap="round"/>
+      <g class="pec"><path class="fn" d="M42 29 Q40 39 33 39 Q36 33 38 28Z" stroke-width=".8" stroke-linejoin="round"/></g>
+      <ellipse class="ck" cx="57.5" cy="25" rx="3.6" ry="2.1" opacity=".6"/>
       <g class="eye"><circle cx="64" cy="18" r="5.6" fill="#fff"/><g id="fishPupil"><circle cx="65" cy="18.4" r="3.7" fill="#10213a"/><circle cx="66.4" cy="16.8" r="1.5" fill="#fff"/><circle cx="63.9" cy="20.2" r=".8" fill="#fff"/></g></g>
       <path class="smile" d="M67 26.5 Q70.5 30 74 26" stroke="#10213a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
       <ellipse class="open" cx="71" cy="27.5" rx="2.8" ry="2.4" fill="#5a1730"/>
+      <g class="crown" transform="rotate(12 60 10)"><path d="M52 11 L53.2 2.5 L56.6 7 L60 1 L63.4 7 L66.8 2.5 L68 11Z" fill="#ffd23a" stroke="#a87400" stroke-width=".7" stroke-linejoin="round"/><rect x="52" y="9.6" width="16" height="2.4" rx="1" fill="#e6a800" stroke="#a87400" stroke-width=".5"/><circle cx="60" cy="4.4" r="1.1" fill="#ff3d5a"/><circle cx="54" cy="5.6" r=".7" fill="#38b6ff"/><circle cx="66" cy="5.6" r=".7" fill="#38b6ff"/></g>
     </g>
   </svg>
 </div>
@@ -585,6 +601,9 @@ pb3:'Rekord! Ich klatsche mit meinen Flossen. Ping, ping, ping.',
 rl1:'Wheee! Fass mich nicht so oft an, mir wird schwindelig!',
 rl2:'Fassrolle! Tadaa! Das war mein Zirkustrick.',
 rl3:'Ahhh, alles dreht sich! Ich glaube, ich habe Blasen im Kopf.',
+lksun:'Sonnengelb! So sieht man mich am besten.',lkblue:'Klassisch blau. Sehr Hai, sehr tief.',lkmint:'Minzgrün! Frisch wie Zahnpasta.',lkpink:'Pink! Ich fühle mich fabelhaft.',lkviolet:'Lila! Königlich blubbig.',lkclown:'Clown-Mako! Findest du mich noch? Nemo wäre neidisch.',
+cd2:'Zwei! Füße auf die Pedale!',cd1:'Eins! Gleich geht’s los, ich bin so aufgeregt!',
+imOn:'ISI-MODUS AN! Alles wird bunt und blubbig!',imOff:'Okay, Isi-Modus aus. Schade, es war so hübsch.',
 iq1:'Ich bin nicht dick, ich bin <b>hydrodynamisch</b>.',
 iq2:'Mein Formfaktor? Perfekt. Danke der Nachfrage.',
 iq3:'Ich schwimme ganz ohne Pedale. Angeber, ich weiß. Hihi.',
@@ -757,6 +776,9 @@ pb3:'Record! I’m clapping with my fins. Ping, ping, ping.',
 rl1:'Wheee! Don’t poke me so much, I’m getting dizzy!',
 rl2:'Barrel roll! Tadaa! That was my circus trick.',
 rl3:'Ahhh, everything’s spinning! I think I have bubbles in my head.',
+lksun:'Sunshine yellow! Easiest to spot me this way.',lkblue:'Classic blue. Very shark, very deep.',lkmint:'Mint green! Fresh like toothpaste.',lkpink:'Pink! I feel fabulous.',lkviolet:'Purple! Royally bubbly.',lkclown:'Clown mako! Can you still find me? Nemo would be jealous.',
+cd2:'Two! Feet on the pedals!',cd1:'One! Here we go, I’m so excited!',
+imOn:'ISI MODE ON! Everything gets colourful and bubbly!',imOff:'Okay, Isi mode off. Shame, it was so pretty.',
 iq1:'I’m not fat, I’m <b>hydrodynamic</b>.',
 iq2:'My form factor? Perfect. Thanks for asking.',
 iq3:'I swim with no pedals at all. Show-off, I know. Hehe.',
@@ -1025,7 +1047,7 @@ function area(){
 }
 const motes = Array.from({length:80}, () => ({x:Math.random(), y:Math.random(), r:Math.random()*1.3 + .3, s:Math.random()*.015 + .004}));
 let bubbles = [];
-function addBubble(x, y, vx, vy, r){ if (bubbles.length < 260) bubbles.push({x, y, vx, vy, r: r || (1.2 + Math.random()*3), life: 1}); }
+function addBubble(x, y, vx, vy, r){ if (bubbles.length < 260) bubbles.push({h: (performance.now()/7) % 360, x, y, vx, vy, r: r || (1.2 + Math.random()*3), life: 1}); }
 function drawWater(time, camX, opt){
   opt = opt || {};
   const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -1054,7 +1076,7 @@ function drawWater(time, camX, opt){
 function drawBubbles(dt){
   ctx.strokeStyle = 'rgba(210,235,250,.6)'; ctx.lineWidth = 1;
   bubbles = bubbles.filter(b => { b.vy -= 30*dt; b.x += b.vx*dt; b.y += b.vy*dt; b.vx *= .96; b.life -= dt*.45; if (b.life <= 0 || b.y < 50) return false;
-    ctx.globalAlpha = clamp(b.life, 0, 1); ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke(); return true; });
+    ctx.globalAlpha = clamp(b.life, 0, 1); if (fish.im) ctx.strokeStyle = 'hsl(' + b.h.toFixed(0) + ',95%,72%)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke(); return true; });
   ctx.globalAlpha = 1;
 }
 function shade(hex, amt){ const n = parseInt(hex.slice(1), 16), f = c => clamp(c + amt, 0, 255); return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')'; }
@@ -1156,9 +1178,10 @@ function cbSymbol(x, y, col){ ctx.save(); ctx.strokeStyle = col; ctx.lineWidth =
 
 /* ================= ISI, the tip fish ================= */
 const fish = {
-  x:-80, y:0, vx:0, vy:0, th:0, tx:0, ty:0, nextT:0, now:0, nextQuip:0, nextToot:0, acc:0, px:-999, py:-999, dash:null, dodges:0, lastQ:-1, face:1, was:false, tm:null, last:'', talking:false, box:null, anchor:null, drag:null,
+  x:-80, y:0, vx:0, vy:0, th:0, tx:0, ty:0, nextT:0, now:0, nextQuip:0, nextToot:0, im:false, crowned:false, acc:0, px:-999, py:-999, dash:null, dodges:0, lastQ:-1, face:1, was:false, tm:null, last:'', talking:false, box:null, anchor:null, drag:null,
   bounds(){ // where Isi may swim on this screen: the free water, below the spec bar
     const sc = state.screen, a = area();
+    if (sc === 'race' && !$('chooser').classList.contains('on')) return {x0: a.x + 16, x1: a.x + a.w - 76, y0: a.y + 16, y1: a.y + 96}; // countdown: stay in the top strip
     if (sc === 'build' && wide()) { const x0 = a.x + 16; const y1 = a.y + a.h - 46; return {x0, x1: Math.max(x0, buildCol.l - 76), y0: Math.min(buildCol.yb, y1 - 70), y1}; } // lower-left gutter, below the callouts and beside the chart
     const top = sc === 'build' ? a.y + 70 : a.y + 20;
     return {x0: a.x + 16, x1: a.x + a.w - 76, y0: top, y1: a.y + a.h - 46};
@@ -1167,7 +1190,7 @@ const fish = {
     const sc = state.screen;
     if (sc === 'title') return wide();
     if (sc === 'build' || sc === 'trim') return true;
-    if (sc === 'race') return wide() && $('chooser').classList.contains('on');
+    if (sc === 'race') return wide() && ($('chooser').classList.contains('on') || (!!state.race && state.race.t < 0 && !state.race.done));
     return sc === 'result';
   },
   target(dt, time){
@@ -1200,7 +1223,7 @@ const fish = {
     const el = $('fish'), z = this.zone(); this.now = time;
     if (z && !this.nextQuip) this.nextQuip = time + 12;
     if (z && !this.talking && !this.drag && time > this.nextQuip && this.was) { // now and then Isi cracks a joke
-      let q; do q = 1 + Math.floor(Math.random()*24); while (q === this.lastQ); this.lastQ = q; this.say(t('iq' + q), 6000); this.nextQuip = time + 16 + Math.random()*16;
+      let q; do q = 1 + Math.floor(Math.random()*24); while (q === this.lastQ); this.lastQ = q; this.say(t('iq' + q), 6000); this.nextQuip = time + (this.im ? 5 : 16) + Math.random()*(this.im ? 4 : 16);
     }
     el.classList.toggle('here', !!z);
     if (!z) { this.was = false; if (this.talking) this.hide(); return; }
@@ -1222,14 +1245,14 @@ const fish = {
     { const ex = clamp((this.px - (this.x + fw/2))/160, -1, 1), ey = clamp((this.py - (fy + 18))/120, -1, 1); $('fishPupil').setAttribute('transform', 'translate(' + (ex*1.5*this.face).toFixed(2) + ' ' + (ey*1.2).toFixed(2) + ')'); }
     if (!this.drag) { // a trail of tiny bubbles from the tail; now and then a proper toot
       const tx = this.x + (this.face > 0 ? fw*.05 : fw*.95), ty = fy + 20;
-      this.acc += dt*(2 + sp/18);
+      this.acc += dt*(this.im ? 7 + sp/6 : 2 + sp/18);
       while (this.acc >= 1) { this.acc--; addBubble(tx + (Math.random() - .5)*3, ty + (Math.random() - .5)*3, -this.face*(4 + Math.random()*10), -4 - Math.random()*8, .7 + Math.random()*1.0); }
       if (!this.nextToot) this.nextToot = time + 6;
       if (time > this.nextToot) {
         for (let i = 0; i < 8; i++) addBubble(tx, ty + 2, -this.face*(10 + Math.random()*28), -6 - Math.random()*16, .8 + Math.random()*1.6);
         sfx.toot(); el.classList.add('squish'); setTimeout(() => el.classList.remove('squish'), 260);
         if (!this.talking && Math.random() < .4) this.say(this.pickT('tt'), 4200);
-        this.nextToot = time + 10 + Math.random()*10;
+        this.nextToot = time + (this.im ? 3.5 : 10) + Math.random()*(this.im ? 3 : 10);
       }
     }
   },
@@ -1248,6 +1271,10 @@ const fish = {
     $('fd1').style.transform = 'translate(' + (mx + (ex - mx)*.25 - 3) + 'px,' + (my + (ey - my)*.25 - 3) + 'px)';
     $('fd2').style.transform = 'translate(' + (mx + (ex - mx)*.6 - 5) + 'px,' + (my + (ey - my)*.6 - 5) + 'px)';
   },
+  LOOKS: ['sun', 'blue', 'mint', 'pink', 'violet', 'clown'], look: 'sun',
+  setLook(l, say){ this.look = l; $('fish').dataset.look = l === 'sun' ? '' : l; if (l === 'sun') $('fish').removeAttribute('data-look'); $('bLook').style.setProperty('--g1', getComputedStyle($('fish')).getPropertyValue('--g1')); $('bLook').style.setProperty('--g3', getComputedStyle($('fish')).getPropertyValue('--g3')); store.set('werft-look', l); if (say) this.say(t('lk' + l), 4500); },
+  setCrown(on){ this.crowned = on; $('fish').classList.toggle('crowned', on || this.im); store.set('werft-crown', !!on); },
+  setIm(on){ this.im = on; $('fish').classList.toggle('rainbow', on); $('fish').classList.toggle('crowned', on || !!this.crowned); this.say(t(on ? 'imOn' : 'imOff'), 5000); if (on) { this.party(60); sfx.win(); } },
   laugh(){ const e = $('fish'); e.classList.add('laugh'); setTimeout(() => e.classList.remove('laugh'), 1500); },
   party(n){ for (let i = 0; i < (n || 40); i++) addBubble(this.x + 32 + (Math.random() - .5)*30, this.y + 18 + (Math.random() - .5)*16, (Math.random() - .5)*240, -40 - Math.random()*130, 1.5 + Math.random()*3.5); },
   pickT(k){ const n = {iq:24, dg:12, rx:8, tp:5, ct:5, lf:4, tt:5, ls:8, wn:5, pb:3, rl:3}[k]; return t(k + (1 + Math.floor(Math.random()*n))); },
@@ -1272,6 +1299,8 @@ const fish = {
   }
 };
 $('fishB').addEventListener('click', () => fish.hide());
+fish.setLook(store.get('werft-look', 'sun') || 'sun'); fish.setCrown(!!store.get('werft-crown', false));
+$('bLook').addEventListener('click', () => { sfx.click(); fish.setLook(fish.LOOKS[(fish.LOOKS.indexOf(fish.look) + 1) % fish.LOOKS.length], true); });
 addEventListener('pointermove', e => { fish.px = e.clientX; fish.py = e.clientY; }, {passive:true});
 { // drag Isi anywhere; a tap without moving asks for a tip
   const fb = $('fishBody');
@@ -1369,9 +1398,9 @@ SCR.build = {
     group('fin', 'fins', FINS, ICON.fin, f => Math.round(f.span*1000) + ' mm');
     group('pilot', 'pilot', PILOTS, p => ICON.fish(p.fish), p => p.Ppeak + ' / ' + p.Psus + ' W');
     group('paint', 'paint', PAINTS);
-    const s = sec('name'), warn = document.createElement('p'), inp = document.createElement('input'); warn.className = 'nmw'; warn.hidden = true; warn.setAttribute('role', 'alert'); warn.textContent = t('nmBad'); let wasBad = false; inp.className = 'nm'; inp.maxLength = 14; inp.value = d.name; inp.setAttribute('aria-label', t('name')); inp.autocomplete = 'off';
+    const s = sec('name'), warn = document.createElement('p'), inp = document.createElement('input'); warn.className = 'nmw'; warn.hidden = true; warn.setAttribute('role', 'alert'); warn.textContent = t('nmBad'); let wasBad = false, wasIsi = false; inp.className = 'nm'; inp.maxLength = 14; inp.value = d.name; inp.setAttribute('aria-label', t('name')); inp.autocomplete = 'off';
     inp.addEventListener('input', () => { // d.name only ever holds a clean name; the sub and the leaderboard never see the rest
-      if (badName(inp.value)) { warn.hidden = false; if (!wasBad) { wasBad = true; fish.say(t('nmBadIsi'), 6000); } } else { warn.hidden = true; wasBad = false; d.name = inp.value; }
+      if (badName(inp.value)) { warn.hidden = false; if (!wasBad) { wasBad = true; fish.say(t('nmBadIsi'), 6000); } } else { warn.hidden = true; wasBad = false; d.name = inp.value; const isIsi = /^\s*isi(\s*(modus|mode))?\s*$/i.test(inp.value); if (isIsi && !wasIsi) fish.setIm(!fish.im); wasIsi = isIsi; }
     });
     inp.addEventListener('blur', () => { if (badName(inp.value)) { inp.value = d.name; warn.hidden = true; wasBad = false; } });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
@@ -1786,6 +1815,7 @@ SCR.race = {
     if ((prevT < -2 && R.t >= -2) || (prevT < -1 && R.t >= -1)) sfx.beep(false);
     if (prevT < 0 && R.t >= 0) { sfx.beep(true); this.coachSay(t('cGo')); }
     $('count').textContent = R.t < 0 ? Math.ceil(-R.t) : '';
+    if (R.t < 0) { const k = Math.ceil(-R.t); if (k !== R.cdK) { R.cdK = k; if (k <= 2) fish.say(t('cd' + k), 1100); } }
     $('chint').classList.toggle('on', R.t < 0);
     if (R.t < 0) return;
     const now = performance.now()/1000, crP = this.cadence(now);
@@ -2118,7 +2148,7 @@ SCR.result = {
       if (state.screen !== 'result') return;
       const tip = mode === 'sprint' ? t('fTrySl') : (R.miss ? t('fMissed') : t('fSlDone')), won = rel < 1;
       fish.say(fish.pickT(won ? 'wn' : isPb && oldPb ? 'pb' : 'ls'), 6500);
-      if (won) { fish.party(45); sfx.win(); } else if (!(isPb && oldPb)) fish.laugh();
+      if (won) { fish.party(45); sfx.win(); fish.setCrown(true); } else if (!(isPb && oldPb)) fish.laugh();
       setTimeout(() => { if (state.screen === 'result') fish.say(tip, 9000); }, 7200);
     }, 1200);
   },
