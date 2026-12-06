@@ -118,6 +118,8 @@ button{font:inherit;color:inherit}
 .opt.sw{padding:8px}.opt.sw svg{height:22px;margin:0}
 .nm{width:100%;min-height:42px;padding:8px 12px;border-radius:2px;border:1px solid var(--ln2);background:var(--p);color:var(--ink);font:400 15px var(--sans)}
 .nm:focus{outline:0;border-color:#777}
+.nmw{margin:8px 0 0;font:400 12px var(--mono);color:var(--bad);animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ln)}
 .kpi{padding:14px 14px 12px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln)}
 .kpi:nth-child(2n){border-right:0}.kpi:nth-last-child(-n+2){border-bottom:0}
@@ -419,34 +421,58 @@ body.slalom .keys{display:none}
 .fish{position:fixed;left:0;top:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .6s;will-change:transform}
 .fish.here{opacity:1}
 .fish:not(.here) *{pointer-events:none!important}
-.fsh{display:block;width:60px;height:34px;pointer-events:auto;cursor:grab;touch-action:none;transition:transform .35s}
+.fsh{display:block;width:64px;height:36px;pointer-events:auto;cursor:grab;touch-action:none;transition:transform .35s,rotate .3s,scale .25s}
 .fish.drag .fsh{cursor:grabbing;transition:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 .fsh.flip{transform:scaleX(-1)}
-.fsh .tail{transform-origin:22px 22px;animation:wag .5s ease-in-out infinite alternate}
+.fish.zoom .fsh{scale:1.3 .78}.fish.squish .fsh{scale:.88 1.14}
+.fsh .tail{transform-origin:26px 22px;animation:wag .5s ease-in-out infinite alternate}
+.fsh .pec{transform-origin:42px 28px;animation:flap .55s ease-in-out infinite alternate}
+.fsh .eye{transform-origin:64px 18px;animation:blink 4.6s infinite}
+.fsh .bodyg{animation:isibob 2.4s ease-in-out infinite alternate}
+.fsh .open{display:none;transform-origin:71px 27.5px}
+.fish.talk .fsh .open{display:block;animation:yap .3s ease-in-out infinite alternate}.fish.talk .fsh .smile{display:none}
 .fish.drag .fsh .tail{animation-duration:.18s}
-@keyframes wag{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
-/* the speech bubble is an air bubble Isi blows */
-.bub{position:absolute;left:0;top:0;width:max-content;max-width:230px;padding:10px 15px 11px;border-radius:24px;color:#0b1a28;font:400 12.5px/1.42 var(--sans);
- background:radial-gradient(120% 140% at 22% 12%,rgba(255,255,255,.98) 0,rgba(232,242,251,.95) 38%,rgba(196,220,242,.93) 100%);
- border:1.5px solid rgba(255,255,255,.95);box-shadow:inset -8px -10px 18px rgba(70,130,190,.22),inset 4px 4px 10px rgba(255,255,255,.7),0 8px 26px rgba(0,0,0,.4);
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes flap{from{transform:rotate(-16deg)}to{transform:rotate(10deg)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes isibob{from{transform:translateY(-1.3px)}to{transform:translateY(1.3px)}}
+@keyframes yap{from{transform:scaleY(.45)}to{transform:scaleY(1.1)}}
+/* the speech bubble is a real soap bubble Isi blows; its size follows the text */
+.bub{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;width:150px;height:150px;padding:13%;border-radius:50%;color:#0b1a28;font:400 12.5px/1.38 var(--sans);
+ background:radial-gradient(circle at 50% 50%,rgba(240,249,255,.94) 0,rgba(226,241,254,.92) 62%,rgba(190,222,248,.94) 86%,rgba(255,255,255,.98) 100%);
+ border:2px solid rgba(255,255,255,.95);box-shadow:inset 0 0 22px rgba(110,185,255,.55),inset -9px -11px 18px rgba(255,140,215,.22),inset 8px 7px 14px rgba(255,255,255,.75),0 8px 26px rgba(0,0,0,.4);
  opacity:0;transform:scale(.3);transition:opacity .25s,transform .38s cubic-bezier(.2,1.1,.3,1.25);pointer-events:none}
-.bub::before{content:"";position:absolute;left:14px;top:7px;width:16px;height:7px;border-radius:50%;background:rgba(255,255,255,.95);transform:rotate(-18deg)}
-.fish.talk .bub{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.bub::before{content:"";position:absolute;left:15%;top:9%;width:26%;height:13%;border-radius:50%;background:rgba(255,255,255,.95);transform:rotate(-35deg)}
+.bub::after{content:"";position:absolute;right:13%;bottom:12%;width:9%;height:9%;border-radius:50%;background:rgba(255,255,255,.7)}
+#fishT{position:relative;z-index:1}
+.fish.talk .bub{opacity:1;transform:none;pointer-events:auto;cursor:pointer;animation:wob 2.8s ease-in-out infinite}
+@keyframes wob{0%,100%{scale:1 1}50%{scale:1.035 .965}}
 .bub b{font-weight:600}.bub i{font:italic 14px var(--math)}
 .fdot{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,rgba(200,225,245,.9));border:1px solid rgba(255,255,255,.9);opacity:0;transition:opacity .25s}
 .fish.talk .fdot{opacity:1}
-@media (max-width:820px){.bub{max-width:190px;font-size:12px;padding:8px 12px 9px}.fsh{width:50px;height:28px}}
+@media (max-width:820px){.fsh{width:52px;height:29px}}
 </style>
 <div class="fish" id="fish" aria-live="polite">
   <i class="fdot" id="fd1" style="width:7px;height:7px"></i><i class="fdot" id="fd2" style="width:11px;height:11px"></i>
   <div class="bub" id="fishB" role="status" title="OK"><span id="fishT"></span></div>
   <svg class="fsh" id="fishBody" viewBox="0 0 78 44" aria-label="Isi">
-    <g class="tail"><path d="M24 22 L4 8 L9 22 L4 36 Z" fill="#1f4fa6" stroke="#79c3ff" stroke-width="1"/></g>
-    <path d="M20 22 Q30 9 52 10 L57 2 L60 11 Q72 14 76 21 Q72 28 60 31 Q44 35 30 31 L27 37 L25 30 Q21 27 20 22Z" fill="#1f4fa6" stroke="#79c3ff" stroke-width="1"/>
-    <path d="M32 26 Q50 32 72 24 Q66 30 56 31 Q42 33 32 26Z" fill="#dfe9f5"/>
-    <path d="M44 19 L50 18 M46 22 L52 21" stroke="#0a1d42" stroke-width="1"/>
-    <circle cx="66" cy="18" r="3.2" fill="#fff"/><circle cx="66.8" cy="18" r="1.8" fill="#0a0a0a"/>
-    <path d="M68 25 Q71 26 73 24" stroke="#0a1d42" stroke-width="1" fill="none"/>
+    <defs>
+      <linearGradient id="isiG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa5f5"/><stop offset=".55" stop-color="#2f6fd0"/><stop offset="1" stop-color="#1f4fa6"/></linearGradient>
+      <linearGradient id="isiB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3f7"/></linearGradient>
+    </defs>
+    <g class="bodyg">
+      <g class="tail" id="fishTail"><path d="M26 22 Q15 12 4 7 Q9 22 4 37 Q15 32 26 22Z" fill="#2a63c2" stroke="#9bd2ff" stroke-width=".8" stroke-linejoin="round"/></g>
+      <path d="M44 11 Q48 -1 59 3 Q56 7 55 12Z" fill="#2a63c2" stroke="#9bd2ff" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M15 23 Q16 9 38 8 Q52 8 60 11 Q74 13 76 23 Q74 32 58 34 Q40 38 27 33 Q15 31 15 23Z" fill="url(#isiG)" stroke="#9bd2ff" stroke-width=".8"/>
+      <path d="M26 28 Q44 37 72 27 Q69 33 58 34.5 Q40 38 28 31Z" fill="url(#isiB)"/>
+      <path d="M30 14 Q42 9 54 12" stroke="#fff" stroke-opacity=".38" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M49 16 Q51 20 49 24 M52 16.5 Q54 20 52 23.5" stroke="#173e82" stroke-opacity=".5" fill="none" stroke-width=".9" stroke-linecap="round"/>
+      <g class="pec"><path d="M42 29 Q40 39 33 39 Q36 33 38 28Z" fill="#2a63c2" stroke="#9bd2ff" stroke-width=".8" stroke-linejoin="round"/></g>
+      <ellipse cx="57.5" cy="25" rx="3.6" ry="2.1" fill="#ff8fb0" opacity=".55"/>
+      <g class="eye"><circle cx="64" cy="18" r="5.6" fill="#fff"/><g id="fishPupil"><circle cx="65" cy="18.4" r="3.7" fill="#10213a"/><circle cx="66.4" cy="16.8" r="1.5" fill="#fff"/><circle cx="63.9" cy="20.2" r=".8" fill="#fff"/></g></g>
+      <path class="smile" d="M67 26.5 Q70.5 30 74 26" stroke="#10213a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <ellipse class="open" cx="71" cy="27.5" rx="2.8" ry="2.4" fill="#5a1730"/>
+    </g>
   </svg>
 </div>
 
@@ -530,6 +556,12 @@ lPilot:'Sprinter oder Ausdauer',lPilotT:'Leistung fällt mit der Zeit: P(t) = P_
 lMako:'Warum ISURUS?',lMakoT:'Isurus ist die Gattung der Makohaie, der schnellsten Haie. Ihre Körperform ist das Vorbild für unseren Rumpf.',
 teachH:'Für Lehrkräfte',
 teachB:'<p>SUB WERFT ist ein Lernspiel des HSRW Submarine Teams (Hochschule Rhein-Waal, Kleve) für 10- bis 15-Jährige, etwa 10 Minuten pro Runde.</p><p><b>Lernziele</b></p><ul><li>Auftrieb, Archimedisches Prinzip, Kräftebilanz (Trimm)</li><li>Schwerpunkt, Auftriebspunkt, Drehmoment, Stabilität (Trimm)</li><li>Strömungswiderstand, Reynoldszahl, Stromlinienform (Konstruktion)</li><li>Übersetzung, Leistung, Wirkungsgrad, Ausdauer (Rennen)</li><li>Bionik: Hai, Delfin, Thunfisch als Vorbilder</li></ul><p><b>Physik</b>: Widerstand nach ITTC-1957 mit Formfaktor nach Hoerner, Propeller als B-Serie mit KT/KQ über J, Pilotenleistung mit Ermüdung. Das ist derselbe Simulator, mit dem das Team ISURUS auslegt. Der Trimm rechnet eine echte Massen- und Auftriebsbilanz; die Bauteilmassen sind realistische Annahmen, keine Messwerte von ISURUS.</p><p><b>Im Unterricht</b>: in Zweiergruppen spielen, dann vergleichen, wer warum am schnellsten war. Passt gut zu einem Flaschentaucher-Experiment.</p><p><b>Datenschutz</b>: keine Anmeldung, keine Cookies, die Bestenliste bleibt auf dem Gerät.</p><p>Kontakt: submarine-team@hsrw.org</p>',
+tt1:'Upps! Das war nur eine Luftblase. Ehrlich.',
+tt2:'Das war die Strömung! Ich war’s nicht.',
+tt3:'Pffft … Antriebssystem getestet. Funktioniert!',
+tt4:'Ich habe nur meine Blasen-Düse ausprobiert.',
+tt5:'Wer hat da geblubbert? Ich bestimmt nicht.',
+nmBad:'Diesen Namen nehme ich nicht. Such dir einen netten aus!',nmBadIsi:'Hihi, nee nee nee, diesen Namen lasse ich nicht durch. Nimm was Nettes!',
 iq1:'Ich bin nicht dick, ich bin <b>hydrodynamisch</b>.',
 iq2:'Mein Formfaktor? Perfekt. Danke der Nachfrage.',
 iq3:'Ich schwimme ganz ohne Pedale. Angeber, ich weiß. Hihi.',
@@ -677,6 +709,12 @@ lPilot:'Sprinter or endurance',lPilotT:'Power fades over time: P(t) = P_sus + (P
 lMako:'Why ISURUS?',lMakoT:'Isurus is the genus of the mako sharks, the fastest sharks. Their body shape is the model for our hull.',
 teachH:'For teachers',
 teachB:'<p>SUB WERFT is a learning game by the HSRW Submarine Team (Rhine-Waal University, Kleve) for ages 10 to 15, about 10 minutes per round.</p><p><b>Learning goals</b></p><ul><li>Buoyancy, Archimedes’ principle, force balance (trim)</li><li>Centre of gravity, centre of buoyancy, moments, stability (trim)</li><li>Drag, Reynolds number, streamlining (design)</li><li>Gearing, power, efficiency, stamina (race)</li><li>Bionics: shark, dolphin, tuna as models</li></ul><p><b>Physics</b>: ITTC-1957 drag with Hoerner form factor, B-series propeller with KT/KQ over J, pilot power with fatigue. It is the same simulator the team uses to design ISURUS. Trim computes a real mass and buoyancy budget; part masses are realistic assumptions, not ISURUS measurements.</p><p><b>In class</b>: play in pairs, then compare who was fastest and why. Pairs well with a Cartesian diver experiment.</p><p><b>Privacy</b>: no sign-up, no cookies, the leaderboard stays on the device.</p><p>Contact: submarine-team@hsrw.org</p>',
+tt1:'Oops! That was just an air bubble. Honest.',
+tt2:'That was the current! Not me.',
+tt3:'Pffft … propulsion system tested. Works!',
+tt4:'I was just testing my bubble nozzle.',
+tt5:'Who blubbed? Definitely not me.',
+nmBad:'I can’t use that name. Pick a nice one!',nmBadIsi:'Hehe, nope nope nope, that name doesn’t get past me. Pick something nice!',
 iq1:'I’m not fat, I’m <b>hydrodynamic</b>.',
 iq2:'My form factor? Perfect. Thanks for asking.',
 iq3:'I swim with no pedals at all. Show-off, I know. Hehe.',
@@ -871,6 +909,7 @@ function tone(f, dur, type, vol, slide){
 const sfx = {
   click(){ tone(1200, .03, 'sine', .05); },
   place(){ tone(180, .1, 'triangle', .08, 110); },
+  toot(){ tone(170, .06, 'sawtooth', .03, 110); setTimeout(() => tone(130, .1, 'sawtooth', .03, 80), 70); },
   bubble(){ tone(300 + Math.random()*500, .08, 'sine', .05, 900 + Math.random()*600); },
   pedal(){ tone(120, .04, 'triangle', .05); },
   beep(hi){ tone(hi ? 1320 : 660, hi ? .4 : .12, 'sine', .08); },
@@ -1075,7 +1114,7 @@ function cbSymbol(x, y, col){ ctx.save(); ctx.strokeStyle = col; ctx.lineWidth =
 
 /* ================= ISI, the tip fish ================= */
 const fish = {
-  x:-80, y:0, vx:0, vy:0, th:0, tx:0, ty:0, nextT:0, now:0, nextQuip:0, dash:null, dodges:0, lastQ:-1, face:1, was:false, tm:null, last:'', talking:false, box:null, anchor:null, drag:null,
+  x:-80, y:0, vx:0, vy:0, th:0, tx:0, ty:0, nextT:0, now:0, nextQuip:0, nextToot:0, acc:0, px:-999, py:-999, dash:null, dodges:0, lastQ:-1, face:1, was:false, tm:null, last:'', talking:false, box:null, anchor:null, drag:null,
   bounds(){ // where Isi may swim on this screen: the free water, below the spec bar
     const sc = state.screen, a = area();
     if (sc === 'build' && wide()) { const x0 = a.x + 16; const y1 = a.y + a.h - 46; return {x0, x1: Math.max(x0, buildCol.l - 76), y0: Math.min(buildCol.yb, y1 - 70), y1}; } // lower-left gutter, below the callouts and beside the chart
@@ -1135,7 +1174,22 @@ const fish = {
     el.style.transform = 'translate(' + this.x.toFixed(1) + 'px,' + fy.toFixed(1) + 'px)';
     $('fishBody').classList.toggle('flip', this.face < 0);
     this.place(fy);
-    if (!this.drag && Math.random() < dt*0.5) addBubble(this.x + (this.face > 0 ? 56 : 4), fy + 12, this.face*8, -15, 1 + Math.random()*1.5);
+    const fb = $('fishBody'), sp = Math.hypot(this.vx, this.vy), fw = fb.clientWidth || 60;
+    fb.style.rotate = (this.drag ? 0 : clamp(this.vy/9, -24, 24)*this.face) + 'deg';
+    $('fishTail').style.animationDuration = clamp(.62 - sp/420, .16, .62) + 's';
+    { const ex = clamp((this.px - (this.x + fw/2))/160, -1, 1), ey = clamp((this.py - (fy + 18))/120, -1, 1); $('fishPupil').setAttribute('transform', 'translate(' + (ex*1.5*this.face).toFixed(2) + ' ' + (ey*1.2).toFixed(2) + ')'); }
+    if (!this.drag) { // a trail of tiny bubbles from the tail; now and then a proper toot
+      const tx = this.x + (this.face > 0 ? fw*.05 : fw*.95), ty = fy + 20;
+      this.acc += dt*(2 + sp/18);
+      while (this.acc >= 1) { this.acc--; addBubble(tx + (Math.random() - .5)*3, ty + (Math.random() - .5)*3, -this.face*(4 + Math.random()*10), -4 - Math.random()*8, .7 + Math.random()*1.0); }
+      if (!this.nextToot) this.nextToot = time + 6;
+      if (time > this.nextToot) {
+        for (let i = 0; i < 8; i++) addBubble(tx, ty + 2, -this.face*(10 + Math.random()*28), -6 - Math.random()*16, .8 + Math.random()*1.6);
+        sfx.toot(); el.classList.add('squish'); setTimeout(() => el.classList.remove('squish'), 260);
+        if (!this.talking && Math.random() < .4) this.say(this.pickT('tt'), 4200);
+        this.nextToot = time + 10 + Math.random()*10;
+      }
+    }
   },
   place(fy){ // put the bubble on the side away from the sub, inside the screen
     const bb = $('fishB'), bw = bb.offsetWidth || 200, bh = bb.offsetHeight || 60, bx = this.box;
@@ -1144,20 +1198,21 @@ const fish = {
     let lx = left ? -bw + 24 : 36, ly = up ? -bh - 22 : 46;
     const ar = area(), bw2 = state.screen === 'build' && wide();
     const rx = bw2 ? buildCol.l : (state.screen === 'build' || state.screen === 'trim') ? ar.x + ar.w : W, by = bw2 ? H : (state.screen === 'build' || state.screen === 'trim') ? ar.y + ar.h : H;
-    bb.style.maxWidth = bw2 ? Math.max(150, rx - 24) + 'px' : '';
+    this.maxW = bw2 ? Math.max(150, rx - 24) : (wide() ? 240 : 190);
     const lo = 8 - this.x; lx = clamp(lx, lo, Math.max(lo, rx - 8 - this.x - bw)); const ty0 = bw2 || state.screen !== 'build' ? 60 : $('specHud').getBoundingClientRect().bottom + 6;
     ly = clamp(ly, ty0 - fy, by - 8 - fy - bh);
     bb.style.left = lx + 'px'; bb.style.top = ly + 'px';
-    const mx = this.face > 0 ? 56 : 4, my = 12, ex = clamp(mx, lx + 18, lx + bw - 18), ey = ly + (ly < 0 ? bh : 0);
+    const mx = this.face > 0 ? 56 : 4, my = 12, ex = clamp(mx, lx + bw*.3, lx + bw*.7), ey = ly + (ly < 0 ? bh : 0);
     $('fd1').style.transform = 'translate(' + (mx + (ex - mx)*.25 - 3) + 'px,' + (my + (ey - my)*.25 - 3) + 'px)';
     $('fd2').style.transform = 'translate(' + (mx + (ex - mx)*.6 - 5) + 'px,' + (my + (ey - my)*.6 - 5) + 'px)';
   },
-  pickT(k){ const n = {iq:24, dg:12, rx:8, tp:5, ct:5, lf:4}[k]; return t(k + (1 + Math.floor(Math.random()*n))); },
+  pickT(k){ const n = {iq:24, dg:12, rx:8, tp:5, ct:5, lf:4, tt:5}[k]; return t(k + (1 + Math.floor(Math.random()*n))); },
   say(txt, ms){
     if (!txt) return;
     if (txt !== this.last || !this.talking) { this.last = txt; $('fishT').innerHTML = txt; tone(900, .05, 'sine', .03, 1400); }
     this.talking = true; $('fish').classList.add('talk');
     const plain = txt.replace(/<[^>]+>/g, '');
+    { const bb = $('fishB'), avail = this.maxW || 240; let D = Math.max(104, Math.sqrt(plain.length*338)), fs = 12.5; if (D > avail) { fs = Math.max(10.5, 12.5*avail/D); D = avail; } bb.style.width = bb.style.height = Math.round(D) + 'px'; bb.style.fontSize = fs.toFixed(1) + 'px'; }
     clearTimeout(this.tm); this.tm = setTimeout(() => this.hide(), ms || clamp(plain.length*65, 4500, 11000));
   },
   hide(){ this.talking = false; $('fish').classList.remove('talk'); this.last = ''; clearTimeout(this.tm); },
@@ -1171,6 +1226,7 @@ const fish = {
   }
 };
 $('fishB').addEventListener('click', () => fish.hide());
+addEventListener('pointermove', e => { fish.px = e.clientX; fish.py = e.clientY; }, {passive:true});
 { // drag Isi anywhere; a tap without moving asks for a tip
   const fb = $('fishBody');
   fb.addEventListener('pointerdown', e => { e.preventDefault();
@@ -1178,7 +1234,7 @@ $('fishB').addEventListener('click', () => fish.hide());
       fish.dodges++; const B = fish.bounds(); let best = null;
       for (let i = 0; i < 10; i++) { const x = B.x0 + Math.random()*(B.x1 - B.x0), y = B.y0 + Math.random()*(B.y1 - B.y0), dd = Math.hypot(x - fish.x, y - fish.y); if (!best || dd > best.dd) best = {x, y, dd}; }
       fish.dash = {x: best.x, y: best.y, until: fish.now + 1.4}; fish.anchor = null; fish.face = best.x < fish.x ? -1 : 1;
-      fish.say(fish.pickT('dg'), 3000); sfx.bubble(); return;
+      fish.say(fish.pickT('dg'), 3000); const fe = $('fish'); fe.classList.add('zoom'); setTimeout(() => fe.classList.remove('zoom'), 700); sfx.bubble(); return;
     }
     fish.dodges = 0; fb.setPointerCapture(e.pointerId); fish.drag = {sx:e.clientX, sy:e.clientY, ox:fish.x, oy:fish.y, moved:false}; });
   fb.addEventListener('pointermove', e => {
@@ -1228,6 +1284,20 @@ $('bStart').addEventListener('click', () => { ac(); sfx.beep(true); show('build'
 setTimeout(() => { if (state.screen === 'title' && W > 820) fish.say(t('fHello'), 9000); }, 1400);
 
 /* ---------- BUILD ---------- */
+/* ---------- name filter: no offensive or silly-rude boat names ---------- */
+const squash = x => String(x || '').toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[@4]/g, 'a').replace(/3/g, 'e').replace(/[1!|]/g, 'i').replace(/0/g, 'o').replace(/[5$]/g, 's').replace(/7/g, 't').replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
+const BAD_SUB = ['hitler', 'adolf', 'goebbels', 'himmler', 'eichmann', 'mengele', 'auschwitz', 'holocaust', 'siegheil', 'heilhitler', 'binladen', 'alqaida', 'fuck', 'shit', 'bitch', 'cunt', 'asshole', 'nigger', 'nigga', 'faggot',
+  'retard', 'whore', 'slut', 'wichs', 'hurensohn', 'fotze', 'scheiss', 'schlampe', 'spast', 'kanake', 'schwuchtel', 'arschloch', 'pussy', 'dildo', 'porn', 'blowjob', 'handjob', 'cumshot', 'masturb', 'orgasm',
+  'bendover', 'mikehunt', 'hughjass', 'seymourbutts', 'amandahugnkiss', 'ipfreely', 'dixienormous', 'anitabath', 'heywoodjablome', 'kissmyass', 'suckmy', 'lickmy', 'bigdick', 'bigcock', 'mydick', 'leckmich', 'fickdich', 'fickdi'].map(squash);
+const BAD_WORD = new Set(['nazi', 'nazis', 'heil', 'isis', 'sex', 'dick', 'cock', 'penis', 'vagina', 'tits', 'anal', 'arse', 'arsch', 'hure', 'nutte', 'fick', 'ficken', 'ficker', 'neger', 'mongo', 'kacke', 'pisse', 'bastard', 'rape', 'nutten'].map(squash).concat(['88', '1488', 'kkk', 'rapist']));
+function badName(x){
+  const raw = String(x || ''), sq = squash(raw);
+  if (!sq && !/\d/.test(raw)) return false;
+  if (BAD_SUB.some(w => sq.includes(w))) return true;
+  return raw.toLowerCase().split(/[^\p{L}\p{N}@$!|]+/u).filter(Boolean).some(tk => BAD_WORD.has(squash(tk)) || BAD_WORD.has(tk));
+}
+
 const BHH = Math.max(...HULLS.map(h => h.H))/2, BFS = Math.max(...FINS.map(f => f.span))*1.15;
 let buildCol = {l:0, r:0, yb:0};
 SCR.build = {
@@ -1253,8 +1323,13 @@ SCR.build = {
     group('fin', 'fins', FINS, ICON.fin, f => Math.round(f.span*1000) + ' mm');
     group('pilot', 'pilot', PILOTS, p => ICON.fish(p.fish), p => p.Ppeak + ' / ' + p.Psus + ' W');
     group('paint', 'paint', PAINTS);
-    const s = sec('name'), inp = document.createElement('input'); inp.className = 'nm'; inp.maxLength = 14; inp.value = d.name; inp.setAttribute('aria-label', t('name')); inp.autocomplete = 'off';
-    inp.addEventListener('input', () => { d.name = inp.value; }); s.appendChild(inp);
+    const s = sec('name'), warn = document.createElement('p'), inp = document.createElement('input'); warn.className = 'nmw'; warn.hidden = true; warn.setAttribute('role', 'alert'); warn.textContent = t('nmBad'); let wasBad = false; inp.className = 'nm'; inp.maxLength = 14; inp.value = d.name; inp.setAttribute('aria-label', t('name')); inp.autocomplete = 'off';
+    inp.addEventListener('input', () => { // d.name only ever holds a clean name; the sub and the leaderboard never see the rest
+      if (badName(inp.value)) { warn.hidden = false; if (!wasBad) { wasBad = true; fish.say(t('nmBadIsi'), 6000); } } else { warn.hidden = true; wasBad = false; d.name = inp.value; }
+    });
+    inp.addEventListener('blur', () => { if (badName(inp.value)) { inp.value = d.name; warn.hidden = true; wasBad = false; } });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+    s.appendChild(inp); s.appendChild(warn);
     this.stats();
   },
   stats(){
@@ -1321,7 +1396,7 @@ SCR.build = {
       ctx.fillStyle = g; ctx.fillRect(-rr, -rr, rr*2, rr*2); ctx.restore();
     }
     const tail = drawSub(x, y, sc, d, {prop: time*10, pitch: Math.sin(time*1.1)*.008});
-    fish.box = big ? {cx: (colL + colW/2), cy: 0, hw: colW/2, hh: H} : {cx: x, cy: y + 20, hw: h.L*sc/2 + 0.14*sc + 30, hh: h.H*sc/2 + 34};
+    fish.box = big ? {cx: (colL + colW/2), cy: H*3, hw: colW/2, hh: H} : {cx: x, cy: y + 20, hw: h.L*sc/2 + 0.14*sc + 30, hh: h.H*sc/2 + 34};
     if (Math.random() < .35) addBubble(tail.tailX, tail.tailY, -40 - Math.random()*30, (Math.random() - .5)*16);
     drawBubbles(dt);
     const R = h.H/2*sc, Lp = h.L*sc, x0 = x - Lp/2, edge = u => radius(h.prof, u)*R;
@@ -1965,7 +2040,7 @@ SCR.result = {
     L.push(bg.id !== d.gear && A.acc > bg.a.acc*1.02 ? ['lGear', 'lGearT', {best: pick(GEARS, bg.id).g, pct: Math.round((A.acc/bg.a.acc - 1)*100)}] : ['lGearOk', 'lGearOkT', null, '<i>J</i> = ' + dec(A.op.J, 2) + ' · <i>η</i><sub>0</sub> = ' + dec(A.op.eta0*100, 0) + ' %']);
     if (tv) L.push(['lTrim', 'lTrimT', {v: dec(tv.V, 1), fb: dec(RHO*G*tv.V/1000, 0)}, '<i>F<sub>B</sub></i> = <i>ρ g</i> ∇']);
     L.push(R.wasted > 3 ? ['lPace', 'lPaceT'] : ['lPilot', 'lPilotT']);
-    const key = 'werft-board-' + mode; let top = store.get(key, []);
+    const key = 'werft-board-' + mode; let top = store.get(key, []).filter(e => !badName(e.n));
     if (again !== true) { const entry = {n: (d.name || '?').slice(0, 14), t: +time.toFixed(2), h: d.hull, id: Date.now()}; top.push(entry); top.sort((a, b) => a.t - b.t); top = top.slice(0, 8); store.set(key, top); this.entry = entry; }
     const entry = this.entry, diff = time - g.time;
     const rk = (lab, v, u, dd) => '<div><span class="lab">' + t(lab) + '</span><b>' + v + '<small>' + u + '</small></b><span class="d">' + dd + '</span></div>';
