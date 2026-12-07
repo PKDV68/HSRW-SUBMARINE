@@ -215,18 +215,6 @@
       linear-gradient(180deg, rgba(3,15,28,0.55) 0%, rgba(3,15,28,0.35) 30%, rgba(3,15,28,0.55) 65%, rgba(3,15,28,0.95) 100%),
       linear-gradient(90deg, rgba(3,15,28,0.75) 0%, rgba(3,15,28,0.15) 55%, rgba(3,15,28,0.15) 100%);
   }
-  /* water shader: threads of light blended over the hero photo (js/water-shader.js) */
-  .hero-media #heroWater {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    mix-blend-mode: screen;
-    opacity: .85;
-    pointer-events: none;
-  }
-  .hero-media .water-fallback { display: none; }
   .hero-content {
     position: relative;
     z-index: 2;
@@ -1296,7 +1284,6 @@
 <section class="hero" id="top">
 <div class="hero-media">
 <img alt="Das CAD-Modell des U-Boots Isurus gleitet unter Wasser, tiefblauer Rumpf mit dunkler Nase und vier Flossen" fetchpriority="high" height="1350" id="heroImg" src="../img/hero-isurus-cad.jpg" width="2400"/>
-<canvas aria-hidden="true" id="heroWater"></canvas>
 </div>
 <div class="hero-content">
 <div class="hero-eyebrow">HSRW Submarine Team · Technik mit Muskelkraft</div>
@@ -2598,20 +2585,6 @@
 })();
 </script>
 <script defer="" src="../js/lenis.min.js"></script>
-<script defer="" src="../js/water-shader.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  var c = document.getElementById('heroWater');
-  if (!c || !window.WaterShader) return;
-  var small = matchMedia('(max-width: 700px)').matches;
-  WaterShader.mount(c, {
-    palette: ['#000000', '#4fd1e8', '#1a6a8c', '#e8fbff'],
-    scale: 0.9, warp: 1.1, lines: 4, speed: 0.5, sharp: 30,
-    haze: 0.35, glow: 1.1, fade: 0, grain: 0.15,
-    quality: small ? 0.6 : 1
-  });
-});
-</script>
 <script>
 // Smooth, slightly slower scrolling for mouse wheels and in-page links. Touch scrolling stays native,
 // and visitors who ask their system for reduced motion get normal scrolling.
