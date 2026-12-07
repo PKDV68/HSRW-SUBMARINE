@@ -26,8 +26,7 @@
     glow: 1.2,    // thread brightness
     fade: 0.6,    // darken toward the bottom so text stays readable
     grain: 0.3,   // film grain, hides gradient banding
-    quality: 1,   // render scale, 1 = full, 0.5 = half resolution (cheaper on phones)
-    fps: 0        // frame-rate cap, 0 = display rate (e.g. 30 on phones to save battery)
+    quality: 1    // render scale, 1 = full, 0.5 = half resolution (cheaper on phones)
   };
 
   var VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -128,11 +127,6 @@
       return { set: function () {}, destroy: function () {} };
     }
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      console.error('Shader link failed: ' + gl.getProgramInfoLog(prog));
-      canvas.classList.add('water-fallback');
-      return { set: function () {}, destroy: function () {} };
-    }
     gl.useProgram(prog);
 
     var buf = gl.createBuffer();
@@ -179,7 +173,6 @@
     function frame(now) {
       raf = 0;
       if (destroyed) return;
-      if (opt.fps > 0 && last && now - last < 1000 / opt.fps - 2) { schedule(); return; } // frame-rate cap
       var dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
       last = now;
       simTime += dt * opt.speed;

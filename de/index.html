@@ -223,11 +223,10 @@
     height: 100%;
     display: block;
     mix-blend-mode: screen;
-    opacity: .6;
+    opacity: .85;
     pointer-events: none;
-    will-change: transform;
   }
-  .hero-media #heroWater.water-fallback { display: none; }
+  .hero-media .water-fallback { display: none; }
   .hero-content {
     position: relative;
     z-index: 2;
@@ -1775,14 +1774,12 @@
 
   // Hero parallax zoom-out effect
   const heroImg = document.getElementById('heroImg');
-  const heroWater = document.getElementById('heroWater');
   const heroContent = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : document.querySelector('.hero-content');
   window.addEventListener('scroll', () => {
     const y = window.scrollY;
     const scale = Math.max(1, 1.12 - y * 0.0004);
     const translate = y * 0.3;
     heroImg.style.transform = `scale(${scale}) translateY(${translate}px)`;
-    if (heroWater) heroWater.style.transform = `translateY(${translate}px)`; // threads move with the image
     if (heroContent && y < innerHeight * 1.2) {
       heroContent.style.transform = `translateY(${-y * 0.35}px)`;
       heroContent.style.opacity = Math.max(0, 1 - y / (innerHeight * 0.65));
@@ -2609,9 +2606,9 @@ document.addEventListener('DOMContentLoaded', function () {
   var small = matchMedia('(max-width: 700px)').matches;
   WaterShader.mount(c, {
     palette: ['#000000', '#4fd1e8', '#1a6a8c', '#e8fbff'],
-    scale: 1.2, warp: 1.1, lines: 4, speed: 0.5, sharp: 30,
-    haze: 0.35, glow: 1.1, fade: 0.5, grain: 0.15,   // fade: dim the threads toward the bottom, where the text sits
-    quality: small ? 0.5 : 1, fps: small ? 30 : 0      // phones: lower resolution and 30 fps to save battery
+    scale: 0.9, warp: 1.1, lines: 4, speed: 0.5, sharp: 30,
+    haze: 0.35, glow: 1.1, fade: 0, grain: 0.15,
+    quality: small ? 0.6 : 1
   });
 });
 </script>
