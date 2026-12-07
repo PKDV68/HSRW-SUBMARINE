@@ -1,2 +1,5 @@
 .DS_Store
 api/stats-key.php
+
+.venv/
+__pycache__/
