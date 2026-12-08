@@ -53,9 +53,16 @@ h2::after{content:"";flex:1;height:1px;background:var(--ln)}
 .tip b{color:var(--ink);font-weight:500}
 .tip code{font:14px var(--mono);color:var(--blue)}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+/* animated background (js/bg-shader.js): sits behind everything, cards stay readable on frosted glass */
+#hubBg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none}
+#hubBg.bg-fallback{display:none}
+.card{background:rgba(10,10,10,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.card:hover,.card:focus-visible{background:rgba(17,17,17,.82)}
+.tip{background:rgba(10,10,10,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 </style>
 </head>
 <body>
+<canvas id="hubBg" aria-hidden="true"></canvas>
 <div class="wrap">
   <header>
     <div>
@@ -137,5 +144,15 @@ h2::after{content:"";flex:1;height:1px;background:var(--ln)}
 
   <p class="tip"><b>Adding a new page?</b> Put it in its own folder (e.g. <code>/new-thing/</code>), add <code>&lt;meta name="robots" content="noindex"&gt;</code> if it shouldn't be public yet, and add a card here in <code>team/index.html</code>.</p>
 </div>
+<script src="/js/bg-shader.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var c = document.getElementById('hubBg');
+  if (!c || !window.BgShader) return;
+  var small = matchMedia('(max-width: 700px)').matches;
+  // mode: 'fluted' | 'pools' | 'grain' | 'dither'
+  BgShader.mount(c, { mode: 'fluted', size: 4, bright: 0.42, quality: small ? 0.6 : 1, fps: small ? 30 : 0 });
+});
+</script>
 </body>
 </html>

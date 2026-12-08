@@ -184,6 +184,34 @@
   .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
   .nav-toggle { display: none; }
 
+  /* ONE shader backdrop for the whole page: three fixed canvases cross-fade with the scroll position,
+     the dark sections are see-through, the light sections fade into it (see the script at the bottom) */
+  #bgStack { position: fixed; inset: 0; z-index: -2; background: #030f1c; pointer-events: none; }
+  #bgStack canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
+  #bgStack canvas + canvas { mix-blend-mode: screen; }
+  #bgStack canvas.bg-fallback, #bgStack canvas.water-fallback { display: none; }
+  /* every section is see-through now: the shader backdrop shows behind the whole page, cards stay light panels */
+  #about, #videos, #history, #team, #sponsors, #connect, .history, .tl-section, .sponsors, .connect { background: transparent !important; color: #fff; }
+  .vt-card, .focus-card, .history-card, .team-card, .advisor-card, .tier, .sponsor-logo, .cf, .tl-stats > div, .tl-card { color: var(--navy); }
+  .tier.top { color: #fff; }
+  #about .section-title, #videos .section-title, #history .section-title, #team .section-title, #sponsors .section-title, #connect .section-title { color: #fff; }
+  #about .eyebrow, #videos .eyebrow, #history .eyebrow, #team .eyebrow, #sponsors .eyebrow, #connect .eyebrow { color: var(--cyan) !important; }
+  .vt-head p, .tl-lead, .sponsors .lead, .cf-side p, .cf-side .cf-small, .about-copy p, .about-copy h3 { color: #c4d4e3 !important; }
+  .about-copy h3 { color: #fff !important; }
+  .vt-head .btn-solid { background: var(--cyan); color: var(--navy-deep); }
+  /* readability on top of the shaders: a dark veil over the backdrop, a soft shadow behind loose text, light small print */
+  #bgStack::after { content: ''; position: absolute; inset: 0; background: rgba(3,15,28,.32); }
+  .dept h3 { color: #fff !important; }
+  .dept span { color: var(--cyan) !important; }
+  .dept p { color: #c4d4e3 !important; }
+  .dept { border-bottom-color: rgba(255,255,255,.22) !important; }
+  .sponsors small, .sponsors .supported, .crew-banner figcaption { color: #c4d4e3 !important; }
+  .section-title, .vt-head p, .tl-lead, .sponsors .lead, .cf-side p, .cf-side .cf-small, .about-copy p, .dept p { text-shadow: 0 1px 14px rgba(3,15,28,.65); }
+  .iz { background: none !important; }
+  #game { background: transparent !important; }
+  footer { background: rgba(3,15,28,.5) !important; }
+  .hero { background: transparent !important; }
+
   /* ---------- HERO ---------- */
   .hero {
     position: relative;
@@ -205,14 +233,16 @@
     object-position: 72% 30%;
     transform: scale(1.12);
     will-change: transform;
+    -webkit-mask-image: radial-gradient(ellipse 52% 46% at 76% 38%, #000 38%, transparent 100%);
+    mask-image: radial-gradient(ellipse 52% 46% at 76% 38%, #000 38%, transparent 100%);
   }
   .hero-media::after {
     content: '';
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(180deg, rgba(3,15,28,0.55) 0%, rgba(3,15,28,0.35) 30%, rgba(3,15,28,0.55) 65%, rgba(3,15,28,0.95) 100%),
-      linear-gradient(90deg, rgba(3,15,28,0.75) 0%, rgba(3,15,28,0.15) 55%, rgba(3,15,28,0.15) 100%);
+      linear-gradient(180deg, rgba(3,15,28,0.20) 0%, rgba(3,15,28,0) 30%, rgba(3,15,28,0.10) 65%, rgba(3,15,28,0.90) 100%),
+      linear-gradient(90deg, rgba(3,15,28,0.62) 0%, rgba(3,15,28,0.28) 38%, rgba(3,15,28,0) 65%);
   }
   .hero-content {
     position: relative;
@@ -1252,6 +1282,7 @@
 </script>
 </head>
 <body>
+<div id="bgStack" aria-hidden="true"><canvas id="bgLines"></canvas><canvas id="bgPools"></canvas><canvas id="bgFlute"></canvas><canvas id="bgGrain"></canvas><canvas id="bgDither"></canvas></div>
 <a class="skip" href="#main">Skip to content</a>
 
 <!-- ================= NAV ================= -->
@@ -1284,7 +1315,6 @@
 <main id="main">
 <section class="hero" id="top">
   <div class="hero-media">
-    <img id="heroImg" src="img/hero-isurus-cad.jpg" alt="The Isurus submarine CAD model gliding underwater, deep blue hull with dark nose and four fins" width="2400" height="1350" fetchpriority="high">
   </div>
   <div class="hero-content">
     <div class="hero-eyebrow">HSRW Submarine Team &middot; Human-Powered Engineering</div>
@@ -1796,7 +1826,7 @@
     const y = window.scrollY;
     const scale = Math.max(1, 1.12 - y * 0.0004);
     const translate = y * 0.3;
-    heroImg.style.transform = `scale(${scale}) translateY(${translate}px)`;
+    if (heroImg) heroImg.style.transform = `scale(${scale}) translateY(${translate}px)`;
     if (heroContent && y < innerHeight * 1.2) {
       heroContent.style.transform = `translateY(${-y * 0.35}px)`;
       heroContent.style.opacity = Math.max(0, 1 - y / (innerHeight * 0.65));
@@ -2616,6 +2646,75 @@
 })();
 </script>
 <script src="js/lenis.min.js" defer></script>
+<script src="js/water-shader.js" defer></script>
+<script src="js/bg-shader.js" defer></script>
+<script>
+// One shader backdrop for the whole page. Three shaders (moving lines, glowing pools, ribbed glass) sit on top of each
+// other and cross-fade as you scroll, so the look keeps changing without any hard edge. Light sections hide it.
+document.addEventListener('DOMContentLoaded', function () {
+  var stack = document.getElementById('bgStack');
+  if (!stack || !window.WaterShader || !window.BgShader) return;
+  var small = matchMedia('(max-width: 700px)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var q = small ? 0.5 : 1, fps = small ? 30 : 0;
+  var cv = ['bgLines', 'bgPools', 'bgFlute', 'bgGrain', 'bgDither'].map(function (id) { return document.getElementById(id); });
+  var pal = ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'];
+  WaterShader.mount(cv[0], { palette: ['#04070c', '#9cc8ff', '#3f6a9a', '#e8f4ff'], scale: 0.8, warp: 1.1, lines: 4, speed: 0.6, sharp: 30, haze: 0.6, glow: 1.2, fade: 0, grain: 0.15, quality: q, fps: fps });
+  BgShader.mount(cv[1], { mode: 'pools', palette: pal, size: 5.5, bright: 0.34, quality: q, fps: fps });
+  BgShader.mount(cv[2], { mode: 'fluted', palette: pal, size: 4, bright: 0.34, quality: q, fps: fps });
+  BgShader.mount(cv[3], { mode: 'grain', palette: ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'], size: 3.2, bright: 0.36, quality: q, fps: fps });
+  BgShader.mount(cv[4], { mode: 'dither', palette: ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'], size: 4.5, bright: 0.34, px: small ? 4 : 3, quality: q, fps: fps });
+
+  // where each shader is strong along the page: [fraction of the section from its top, section, [lines, pools, glass]]
+  var map = [
+    ['top', '#top', [1, 0, 0, 0, 0]], ['bottom', '#top', [0.6, 0.4, 0, 0, 0]],
+    [0.5, '#about', [0, 0.3, 0, 0, 0.7]],
+    ['top', '#isurus', [0, 0.7, 0.3, 0, 0]], [0.3, '#isurus', [0, 1, 0, 0, 0]], [0.65, '#isurus', [0, 0.4, 0.6, 0, 0]], ['bottom', '#isurus', [0, 0, 1, 0, 0]],
+    [0.5, '#videos', [0, 0, 0.3, 0.7, 0]],
+    [0.5, '#history', [0.2, 0, 0, 0, 0.8]],
+    [0.5, '#team', [0, 0.6, 0, 0.4, 0]],
+    [0.5, '#sponsors', [0.7, 0, 0.3, 0, 0]],
+    ['top', '#game', [0, 0.2, 0.8, 0, 0]], ['bottom', '#game', [0.3, 0.2, 0.2, 0.3, 0]],
+    [0.5, '#connect', [0, 0, 0, 0.5, 0.5]],
+    ['top', 'footer', [0.5, 0.5, 0, 0, 0]], ['bottom', 'footer', [0.5, 0.5, 0, 0, 0]]
+  ];
+  var pts = [];
+  function measure() {
+    pts = map.map(function (m) {
+      var el = document.querySelector(m[1]); if (!el) return null;
+      var r = el.getBoundingClientRect(), top = r.top + scrollY;
+      var f = m[0] === 'top' ? 0 : m[0] === 'bottom' ? 1 : m[0];
+      return { y: top + r.height * f, w: m[2] };
+    }).filter(Boolean).sort(function (a, b) { return a.y - b.y; });
+  }
+  var pending = false;
+  function update() {
+    pending = false;
+    var y = scrollY + innerHeight / 2, w = [0, 0, 0, 0, 0], i;
+    if (pts.length) {
+      if (y <= pts[0].y) w = pts[0].w.slice();
+      else if (y >= pts[pts.length - 1].y) w = pts[pts.length - 1].w.slice();
+      else for (i = 1; i < pts.length; i++) if (y <= pts[i].y) {
+        var a = pts[i - 1], b = pts[i], t = (y - a.y) / Math.max(1, b.y - a.y);
+        t = t * t * (3 - 2 * t);
+        w = [0, 1, 2, 3, 4].map(function (k) { return a.w[k] + (b.w[k] - a.w[k]) * t; });
+        break;
+      }
+    }
+    var peak = Math.max.apply(null, w.concat(0.001));
+    cv.forEach(function (c, k) {
+      var o = w[k] / peak;                       // the strongest shader is always fully on, so the backdrop never dims
+      c.style.opacity = o.toFixed(3);
+      c.style.display = o < 0.02 ? 'none' : '';  // hidden canvas = paused shader
+    });
+  }
+  function req() { if (!pending) { pending = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', function () { measure(); req(); });
+  addEventListener('load', function () { measure(); req(); });
+  measure(); update();
+  setTimeout(function () { measure(); update(); }, 800);   // images settle and change the page height
+});
+</script>
 <script>
 // Smooth, slightly slower scrolling for mouse wheels and in-page links. Touch scrolling stays native,
 // and visitors who ask their system for reduced motion get normal scrolling.
