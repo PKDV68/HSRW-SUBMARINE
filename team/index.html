@@ -15,7 +15,7 @@
 <style>
 /* VOICE: the team's launcher. Same family as /sim and /trim: black ground, hairlines, IBM Plex.
    One card per page: what it is, who it's for, its address, whether the public can find it. */
-:root{color-scheme:dark;--bg:#000;--p:#0a0a0a;--p2:#111;--ln:#1e1e1e;--ln2:#2a2a2a;--ink:#e8e8e8;--dim:#8a8a8a;
+:root{color-scheme:dark;--bg:#000;--p:#0a0a0a;--p2:#111;--ln:#1e1e1e;--ln2:#2a2a2a;--ink:#e8e8e8;--dim:#b4b4b4;
 --blue:#338ced;--orange:#e76624;--aqua:#00a888;--warn:#f2b43c;
 --sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box}
@@ -56,9 +56,12 @@ h2::after{content:"";flex:1;height:1px;background:var(--ln)}
 /* animated background (js/bg-shader.js): sits behind everything, cards stay readable on frosted glass */
 #hubBg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none}
 #hubBg.bg-fallback{display:none}
-.card{background:rgba(10,10,10,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.card:hover,.card:focus-visible{background:rgba(17,17,17,.82)}
-.tip{background:rgba(10,10,10,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+header{background:rgba(3,7,13,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--ln);border-radius:14px;padding:22px 24px}
+h2{color:#d4d4d4;text-shadow:0 1px 8px #000}
+.desc{color:#d2d2d2}
+.card{background:rgba(4,8,14,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.card:hover,.card:focus-visible{background:rgba(10,16,26,.94)}
+.tip{background:rgba(4,8,14,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 </style>
 </head>
 <body>
@@ -151,7 +154,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!c || !window.BgShader) return;
   var small = matchMedia('(max-width: 700px)').matches;
   // mode: 'prism' | 'fluted' | 'pools' | 'grain' | 'dither'
-  BgShader.mount(c, { mode: 'prism', palette: ['#02070e', '#31c3ff', '#2a3cd8', '#e8601c'], speed: 0.6, bright: 0.5, spread: 14, bands: 2.4, split: 0.035, wobble: 1.6, grain: 0.1, quality: small ? 0.6 : 1, fps: small ? 30 : 0 });
+  BgShader.mount(c, { mode: 'prism', palette: ['#02070e', '#31c3ff', '#2a3cd8', '#e8601c'], speed: 0.6, bright: 0.4, spread: 14, bands: 2.4, split: 0.035, wobble: 1.6, grain: 0.1, quality: small ? 0.6 : 1, fps: small ? 30 : 0 });
 });
 </script>
 </body>
