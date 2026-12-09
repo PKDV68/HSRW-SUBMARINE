@@ -2649,8 +2649,8 @@
 })();
 </script>
 <script src="js/lenis.min.js" defer></script>
-<script src="js/water-shader.js" defer></script>
-<script src="js/bg-shader.js" defer></script>
+<script src="js/water-shader.js?v=1210" defer></script>
+<script src="js/bg-shader.js?v=1210" defer></script>
 <script>
 // One shader backdrop for the whole page. Three shaders (moving lines, glowing pools, ribbed glass) sit on top of each
 // other and cross-fade as you scroll, so the look keeps changing without any hard edge. Light sections hide it.
@@ -2661,11 +2661,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var q = small ? 0.5 : 1, fps = small ? 30 : 0;
   var cv = ['bgLines', 'bgPools', 'bgFlute', 'bgGrain', 'bgDither'].map(function (id) { return document.getElementById(id); });
   var pal = ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'];
-  WaterShader.mount(cv[0], { palette: ['#04070c', '#9cc8ff', '#3f6a9a', '#e8f4ff'], scale: 0.8, warp: 1.1, lines: 4, speed: 0.6, sharp: 30, haze: 0.6, glow: 1.2, fade: 0, grain: 0.15, quality: q, fps: fps });
-  BgShader.mount(cv[1], { mode: 'pools', palette: pal, size: 5.5, bright: 0.34, quality: q, fps: fps });
-  BgShader.mount(cv[2], { mode: 'fluted', palette: pal, size: 4, bright: 0.34, quality: q, fps: fps });
-  BgShader.mount(cv[3], { mode: 'grain', palette: ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'], size: 3.2, bright: 0.36, quality: q, fps: fps });
-  BgShader.mount(cv[4], { mode: 'dither', palette: ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'], size: 4.5, bright: 0.34, px: small ? 4 : 3, quality: q, fps: fps });
+  try { WaterShader.mount(cv[0], { palette: ['#04070c', '#9cc8ff', '#3f6a9a', '#e8f4ff'], scale: 0.8, warp: 1.1, lines: 4, speed: 0.6, sharp: 30, haze: 0.6, glow: 1.2, fade: 0, grain: 0.15, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
+  try { BgShader.mount(cv[1], { mode: 'pools', palette: pal, size: 5.5, bright: 0.34, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
+  try { BgShader.mount(cv[2], { mode: 'fluted', palette: pal, size: 4, bright: 0.34, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
+  try { BgShader.mount(cv[3], { mode: 'grain', palette: ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'], size: 3.2, bright: 0.36, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
+  try { BgShader.mount(cv[4], { mode: 'dither', palette: ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'], size: 4.5, bright: 0.34, px: small ? 4 : 3, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
 
   // where each shader is strong along the page: [fraction of the section from its top, section, [lines, pools, glass]]
   var map = [
