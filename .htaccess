@@ -34,6 +34,7 @@ ErrorDocument 404 /404.html
   ExpiresByType video/mp4 "access plus 30 days"
   ExpiresByType application/javascript "access plus 7 days"
   ExpiresByType text/javascript "access plus 7 days"
+  ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType text/css "access plus 7 days"
   ExpiresByType text/html "access plus 0 seconds"
@@ -45,4 +46,11 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+</IfModule>
+
+# Pages always re-check with the server, so a new deploy shows up without clearing the cache
+<IfModule mod_headers.c>
+  <FilesMatch "\.html?$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
 </IfModule>
