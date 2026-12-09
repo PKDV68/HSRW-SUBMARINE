@@ -7,7 +7,7 @@ RewriteRule ^ https://hsrwsubmarine.de%{REQUEST_URI} [L,R=301]
 # Password gate for The maths of Isurus (/videos) and /werft. No cookie, no entry: Apache sends the request to api/gate.php.
 # __GATE_TOKEN__ is filled in by the deploy from the STATS_PASSWORD secret. The home page's Isurus clip stays public.
 RewriteCond %{REQUEST_URI} !^/videos/isurus-
-RewriteCond %{HTTP_COOKIE} !(^|;\s*)hsrw_gate=__GATE_TOKEN__(;|$)
+RewriteCond %{HTTP_COOKIE} !hsrw_gate=__GATE_TOKEN__
 RewriteRule ^(videos|werft)(/|$) /api/gate.php [L]
 
 # The home page is ~1 MB (embedded images), too big for WhatsApp's link preview,
