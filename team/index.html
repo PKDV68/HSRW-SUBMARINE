@@ -150,8 +150,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var c = document.getElementById('hubBg');
   if (!c || !window.BgShader) return;
   var small = matchMedia('(max-width: 700px)').matches;
-  // mode: 'fluted' | 'pools' | 'grain' | 'dither'
-  BgShader.mount(c, { mode: 'fluted', size: 4, bright: 0.42, quality: small ? 0.6 : 1, fps: small ? 30 : 0 });
+  // mode: 'prism' | 'fluted' | 'pools' | 'grain' | 'dither'
+  BgShader.mount(c, { mode: 'prism', palette: ['#02070e', '#31c3ff', '#2a3cd8', '#e8601c'], speed: 0.6, bright: 0.5, spread: 14, bands: 2.4, split: 0.035, wobble: 1.6, grain: 0.1, quality: small ? 0.6 : 1, fps: small ? 30 : 0 });
 });
 </script>
 </body>

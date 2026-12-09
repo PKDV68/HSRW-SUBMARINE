@@ -5,6 +5,7 @@
  *   'fluted' : the same glow seen through vertical ribbed glass
  *   'grain'  : big soft gradients with heavy film grain
  *   'dither' : the glow rendered as chunky ordered-dither pixels
+ *   'prism'  : a glowing tilted sheet of light that splits into colours, like light through a prism
  *
  * <canvas id="bg" aria-hidden="true"></canvas>
  * BgShader.mount(document.getElementById('bg'), { mode: 'pools' });
@@ -15,7 +16,7 @@
 (function (root) {
   'use strict';
 
-  var MODES = { pools: 0, fluted: 1, grain: 2, dither: 3 };
+  var MODES = { pools: 0, fluted: 1, grain: 2, dither: 3, prism: 4 };
 
   var DEFAULTS = {
     mode: 'pools',
@@ -28,14 +29,20 @@
     ribs: 16,       // fluted: number of glass ribs across the screen
     px: 3,          // dither: pixel size in screen pixels
     quality: 1,     // render scale, lower is cheaper
-    fps: 0          // 0 = every frame, 30 = capped (good for phones)
+    fps: 0,         // 0 = every frame, 30 = capped (good for phones)
+    tilt: 0.32,     // prism: slope of the sheet
+    spread: 3.56,   // prism: sheet thickness, small = thicker
+    bands: 3.2,     // prism: how often the colours repeat
+    shift: 1.76,    // prism: where in the colour cycle the sheet starts
+    split: 0.03,    // prism: red/blue separation
+    wobble: 2       // prism: wave height
   };
 
   var VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 
   var FRAG = [
     'precision highp float;',
-    'uniform vec2 uRes; uniform float uTime, uMode, uSize, uWarp, uBright, uGrain, uRibs, uPx;',
+    'uniform vec2 uRes; uniform float uTime, uMode, uSize, uWarp, uBright, uGrain, uRibs, uPx, uTilt, uSpread, uBands, uShift, uSplit, uWob;',
     'uniform vec3 uC0, uC1, uC2, uC3;',
 
     'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
@@ -57,6 +64,27 @@
     '  return 1.-exp(-c*uBright*1.5);',   // soft shoulder so overlaps never blow out
     '}',
 
+    // prism: one tilted sheet of light, wavy, coloured by distance from its centre line
+    'vec3 sheet(float d,float t){',
+    '  float ph=d*uBands+uShift+t*.04;',
+    '  vec3 k=pow(.5+.5*vec3(sin(ph*6.283),sin(ph*6.283+2.094),sin(ph*6.283+4.188)),vec3(3.));',
+    '  vec3 c=uC1*k.x+uC2*k.y+uC3*k.z;',
+    '  float core=exp(-d*d*uSpread*5.);',
+    '  float veil=exp(-abs(d)*2.4)*.09;',
+    '  return c*(core*1.4+veil);',
+    '}',
+    'vec3 prism(vec2 uv,float t){',
+    '  float asp=uRes.x/uRes.y;',
+    '  vec2 p=(uv-.5)*vec2(asp,1.);',
+    '  float cs=cos(uTilt),sn=sin(uTilt); p=vec2(cs*p.x-sn*p.y,sn*p.x+cs*p.y);',
+    '  float w=.11*(sin(p.x*1.3+t*.6)+.7*sin(p.x*2.7-t*.45))*uWob',
+    '         +.025*uWob*sin(p.x*9.+t*1.3+noise(p*3.+t*.2)*3.);',
+    '  float d=p.y-w;',
+    '  vec3 c=vec3(sheet(d+uSplit,t).r,sheet(d,t).g,sheet(d-uSplit,t).b);',
+    '  c+=(uC1+uC2)*.05*noise(p*2.+t*.1)*exp(-abs(d)*.8);',   // smoky haze
+    '  return 1.-exp(-c*uBright*1.8);',
+    '}',
+
     // 4x4 ordered-dither threshold
     'float bayer2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}',
     'float bayer4(vec2 a){return bayer2(.5*a)*.25+bayer2(a);}',
@@ -76,6 +104,8 @@
     '    col=field(q,t)*(1.-.5*pow(abs(f)*2.,3.))*(1.05+.25*(1.-abs(f)*2.));',
     '  }else if(uMode<2.5){',                           // grain
     '    col=field(uv,t);',
+    '  }else if(uMode>3.5){',                           // prism
+    '    col=prism(uv,t);',
     '  }else{',                                         // dither
     '    col=field(uv,t);',
     '    float th=bayer4(gl_FragCoord.xy/uPx);',
@@ -121,7 +151,7 @@
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     var U = {};
-    ['uRes', 'uTime', 'uMode', 'uSize', 'uWarp', 'uBright', 'uGrain', 'uRibs', 'uPx', 'uC0', 'uC1', 'uC2', 'uC3']
+    ['uRes', 'uTime', 'uMode', 'uSize', 'uWarp', 'uBright', 'uGrain', 'uRibs', 'uPx', 'uTilt', 'uSpread', 'uBands', 'uShift', 'uSplit', 'uWob', 'uC0', 'uC1', 'uC2', 'uC3']
       .forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -133,6 +163,8 @@
       gl.uniform1f(U.uMode, MODES[opt.mode] || 0);
       gl.uniform1f(U.uSize, opt.size); gl.uniform1f(U.uWarp, opt.warp); gl.uniform1f(U.uBright, opt.bright);
       gl.uniform1f(U.uGrain, opt.grain); gl.uniform1f(U.uRibs, opt.ribs); gl.uniform1f(U.uPx, opt.px);
+      gl.uniform1f(U.uTilt, opt.tilt); gl.uniform1f(U.uSpread, opt.spread); gl.uniform1f(U.uBands, opt.bands);
+      gl.uniform1f(U.uShift, opt.shift); gl.uniform1f(U.uSplit, opt.split); gl.uniform1f(U.uWob, opt.wobble);
     }
     function draw() {
       var dpr = Math.min(window.devicePixelRatio || 1, 1.5) * opt.quality;
