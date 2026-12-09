@@ -36,7 +36,7 @@ if (!hash_equals($hash, hash('sha256', $pw))) { usleep(500000); deny('bad-passwo
 
 // ---- serve the file ----
 $root = realpath(__DIR__ . '/..');
-$url = rawurldecode((string) parse_url((string) ($_SERVER['REDIRECT_URL'] ?? $_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH));
+$url = rawurldecode((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH));
 if (!preg_match('#^/(videos|werft)(/|$)#', $url)) { http_response_code(404); exit; }
 $file = realpath($root . $url);
 if ($file !== false && is_dir($file)) {
