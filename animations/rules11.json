@@ -1,0 +1,9 @@
+{
+  "_source": "Hand-maintained from STT_2027_Rulebook.pdf Rev 0.1 (Sept 2026) and STT_2027_contestant_handbook.pdf Rev 0.1 (13 Sep 2026), both DRAFT. Recheck when new revisions come out.",
+  "faults": [["touch a gate or slalom pole", 4], ["touch the underwater camera gear", 8], ["wrong side of a gate or pole", 8], ["drag the anchor of a pole", 8], ["touch the safety net", 8], ["broach (break the surface)", 4]],
+  "points_four_days": [12, 10, 8, 6, 5, 4, 3, 2],
+  "run_hours": 3,
+  "dive_min": 30,
+  "poles": 12,
+  "pole_gap_m": 12
+}

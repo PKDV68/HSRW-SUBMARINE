@@ -1,0 +1,15 @@
+{
+  "_source": "Hand-maintained: claude/ISURUS_Mass_Properties.md (Fusion, 2 Dec 2026) and claude/Buoyancy_Trim_Ledger_v4_Review.md (9 Dec 2026). Edit here when the ledger changes; episode 6 and the reels read it.",
+  "fusion_rows": [["Hull laminate", -4.31], ["Safety buoy (foam)", -0.61], ["Hatch", -0.40], ["Main tank hardware", 0.60],
+                  ["Tow bearing", 0.71], ["Fins assembly", 1.02], ["Steering gearbox", 1.32], ["Air system", 1.95]],
+  "fusion_total": 2.40,
+  "n_parts": 21,
+  "ledger": {"net": 29.8, "lo": 10, "hi": 18, "bg_full": 20.2, "bg_full_t": 30, "bg_emp": 17.3, "bg_emp_t": 25, "mass": 123.2},
+  "internals_N": -65.0,
+  "internals_kg": 16,
+  "foam_L": 5.2,
+  "target_N": 12,
+  "XG": 904.2,
+  "XB": 903.0,
+  "layup": {"cad_kg": 8.1, "cad_N": 46, "ledger_kg": 20.5, "ledger_N": 54}
+}

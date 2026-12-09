@@ -31,6 +31,53 @@ class Thumb1(Scene):
         self.add(eq)
 
 
+class Thumb6(Scene):
+    def construct(self):
+        t = base(self, 6, "Weight and\nbuoyancy", img_y=-2.2)
+        big = Tex(r"9 N", font_size=150, color=AQUA_).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(big, sub_line(big, r"of lift from one litre of foam"))
+
+
+class Thumb7(Scene):
+    def construct(self):
+        t = base(self, 7, "Added mass", img_y=-2.2)
+        big = Tex(r"13$\times$", font_size=150, color=BLUE_).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(big, sub_line(big, r"more water moved sideways than forward"))
+
+
+import json as _j
+DATA1 = _j.load(open(__import__("pathlib").Path(__file__).resolve().parent / "data.json"))
+DATA9 = _j.load(open(__import__("pathlib").Path(__file__).resolve().parent / "data9.json"))
+
+
+class Thumb8(Scene):
+    def construct(self):
+        t = base(self, 8, "Viscous drag", img_y=-2.2)
+        big = Tex(r"0.8 s", font_size=150, color=ORANGE_).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(big, sub_line(big, r"per newton of drag on the 200 m"))
+
+
+class Thumb9(Scene):
+    def construct(self):
+        t = base(self, 9, "Propeller\nthrust", img_y=-2.2)
+        big = Tex(r"%d N" % round(DATA9["boll"]["Tnet"]), font_size=150, color=BLUE_).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(big, sub_line(big, r"bollard pull from a standing start"))
+
+
+class Thumb11(Scene):
+    def construct(self):
+        t = base(self, 11, "Race day is\na measurement", img_y=-2.2)
+        big = Tex(r"4 guesses", font_size=130, color=YELLOW).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(big, sub_line(big, r"and the four events that measure them"))
+
+
+class Thumb10(Scene):
+    def construct(self):
+        t = base(self, 10, "The five\nevents", img_y=-2.2)
+        big = Tex(r"%d s" % round(DATA1["r"]["spr"]), font_size=150, color=YELLOW).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(big, sub_line(big, r"predicted 200 m, before the first pool test"))
+
+
 class Thumb2(Scene):
     def construct(self):
         t = base(self, 2, "Three design\ndecisions", img_y=-2.2)

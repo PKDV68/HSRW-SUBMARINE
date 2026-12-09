@@ -347,6 +347,7 @@ class E2S4Summary(Scene):
 # =============================================================== EPISODE 3
 RL = E["roll"]
 MG = RL["m"] * RL["g"]
+BGM = 0.0202  # metres: BG from the trim ledger v4 (about 20 mm)
 
 
 def section(bg_px=0.28):
@@ -375,7 +376,7 @@ class E3S1Righting(Scene):
         self.play(FadeIn(gl, bl))
         txt = VGroup(Tex(r"$G$: centre of gravity (where the weight acts)", font_size=30, color=ORANGE_),
                      Tex(r"$B$: centre of buoyancy (where the lift acts)", font_size=30, color=BLUE_),
-                     Tex(r"$\overline{BG} \approx 5$ mm on Isurus (trim estimate, 26 Nov)", font_size=30)).arrange(DOWN, aligned_edge=LEFT, buff=0.25).to_edge(RIGHT, buff=0.6).shift(UP * 1.5)
+                     Tex(r"$\overline{BG} \approx 20$ mm on Isurus (trim ledger, Dec 2026)", font_size=30)).arrange(DOWN, aligned_edge=LEFT, buff=0.25).to_edge(RIGHT, buff=0.6).shift(UP * 1.5)
         self.play(LaggedStart(*[FadeIn(t) for t in txt], lag_ratio=0.4))
         ex = note(r"(gap drawn 50$\times$ larger)", 28).to_corner(DL, buff=0.4)
         self.play(FadeIn(ex))
@@ -404,7 +405,7 @@ class E3S1Righting(Scene):
         eq = MathTex(r"M_\text{right}", r"=", r"mg\,\overline{BG}\,\sin\varphi", font_size=46).next_to(txt, DOWN, buff=0.7)
         eq[0].set_color(BLUE_)
         self.play(Write(eq))
-        mx = MathTex(rf"M_\text{{right,max}} = {RL['m']}\cdot 9.81\cdot 0.005 = {MG*0.005:.1f}\ \text{{N\,m}}", font_size=36).next_to(eq, DOWN, buff=0.4)
+        mx = MathTex(rf"M_\text{{right,max}} = {RL['m']}\cdot 9.81\cdot 0.020 = {MG*BGM:.1f}\ \text{{N\,m}}", font_size=36).next_to(eq, DOWN, buff=0.4)
         self.play(Write(mx))
         self.play(phi.animate.set_value(-20), run_time=2, rate_func=there_and_back_with_pause)
         self.play(phi.animate.set_value(0), run_time=1.5)
@@ -445,21 +446,22 @@ class E3S2Torque(Scene):
         tab = VGroup(
             Tex(rf"cruise, 180 W: $Q = {RL['Qcruise']:.1f}$ N\,m", font_size=32),
             Tex(rf"bollard, 350 W: $Q = {RL['Qboll']:.1f}$ N\,m", font_size=32),
-            Tex(rf"hull can resist at most {MG*0.005:.1f} N\,m", font_size=32, color=BLUE_)).arrange(DOWN, aligned_edge=LEFT, buff=0.25).next_to(sub_note, DOWN, buff=0.5)
+            Tex(rf"hull can resist at most {MG*BGM:.1f} N\,m", font_size=32, color=BLUE_)).arrange(DOWN, aligned_edge=LEFT, buff=0.25).next_to(sub_note, DOWN, buff=0.5)
         self.play(FadeIn(tab[0]), FadeIn(tab[1]))
         self.play(FadeIn(tab[2]))
         eqb = MathTex(r"mg\,\overline{BG}\,\sin\varphi = Q", r"\ \Rightarrow\ ", r"\varphi = \arcsin\frac{Q}{mg\,\overline{BG}}", font_size=40).next_to(tab, DOWN, buff=0.5)
         self.play(Write(eqb))
-        ph_c = np.degrees(np.arcsin(RL["Qcruise"] / (MG * 0.005)))
+        ph_c = np.degrees(np.arcsin(RL["Qcruise"] / (MG * BGM)))
+        ph_b = np.degrees(np.arcsin(RL["Qboll"] / (MG * BGM)))
         ang = always_redraw(lambda: MathTex(rf"\varphi = {phi.get_value():.0f}^\circ", font_size=44, color=YELLOW).next_to(live, DOWN, buff=0.4))
         self.add(ang)
         self.play(phi.animate.set_value(ph_c), run_time=3, rate_func=smooth)
         cl = Tex(rf"cruise: heels {ph_c:.0f}$^\circ$", font_size=34, color=YELLOW).next_to(eqb, DOWN, buff=0.35)
         self.play(FadeIn(cl))
         self.wait(1.5)
-        bl = Tex(rf"bollard: $Q/(mg\overline{{BG}}) = {RL['Qboll']/(MG*0.005):.2f} > 1$\\no balance: it rolls over", font_size=30, color=RED_).next_to(eqb, DOWN, buff=0.35)
+        bl = Tex(rf"bollard: heels {ph_b:.0f}$^\circ$\\with $\overline{{BG}}$ of 5 mm it would roll over", font_size=30, color=RED_).next_to(eqb, DOWN, buff=0.35)
         self.play(Transform(cl, bl))
-        self.play(phi.animate.set_value(160), run_time=3, rate_func=rate_functions.ease_in_quad)
+        self.play(phi.animate.set_value(ph_b), run_time=3, rate_func=smooth)
         self.wait(1.5)
         self.play(phi.animate.set_value(0), run_time=1.5)
         cav = note(r"first-order: ignores the pilot bracing and fin roll control\\at speed; at bollard pull the fins do nothing", 28).to_corner(DR, buff=0.3)
@@ -490,7 +492,7 @@ class E3S3Fix(Scene):
         ten = DashedLine(ax.c2p(0, 10), ax.c2p(40, 10), color=GREY_)
         tl = Tex(r"10$^\circ$", font_size=28, color=GREY_).next_to(ax.c2p(40, 10), RIGHT, buff=0.1)
         self.play(Create(ten), FadeIn(tl))
-        bg = ValueTracker(5)
+        bg = ValueTracker(20)
         dc = always_redraw(lambda: Dot(ax.c2p(bg.get_value(), heel(RL["Qcruise"], bg.get_value())), color=WHITE))
         db = always_redraw(lambda: Dot(ax.c2p(bg.get_value(), heel(RL["Qboll"], bg.get_value())), color=WHITE))
         vl = always_redraw(lambda: DashedLine(ax.c2p(bg.get_value(), 0), ax.c2p(bg.get_value(), 68), color=WHITE, stroke_width=1.5))  # stops below the curve labels
@@ -506,7 +508,8 @@ class E3S3Fix(Scene):
         ls = always_redraw(live_sec)
         cap = always_redraw(lambda: Tex(rf"bollard pull at $\overline{{BG}} = {bg.get_value():.0f}$ mm", font_size=28).next_to([4.2, -1.4, 0], DOWN, buff=0))
         self.play(FadeIn(ls), FadeIn(cap))
-        self.play(bg.animate.set_value(33), run_time=5, rate_func=smooth)
+        self.play(bg.animate.set_value(5), run_time=2.5, rate_func=smooth)
+        self.play(bg.animate.set_value(33), run_time=4, rate_func=smooth)
         req_b = RL["Qboll"] / (MG * np.sin(np.radians(10))) * 1000
         req_c = RL["Qcruise"] / (MG * np.sin(np.radians(10))) * 1000
         res = VGroup(Tex(rf"$\le 10^\circ$ at cruise: $\overline{{BG}} \ge {req_c:.0f}$ mm", font_size=30, color=BLUE_),

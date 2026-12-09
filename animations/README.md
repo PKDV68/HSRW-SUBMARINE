@@ -9,6 +9,12 @@
 | 3. Why the sub wants to roll | `isurus2.py` | `E3S0Title` … `E3S3Fix` |
 | 4. The tow point (D47) | `isurus4.py` | `E4S0Title` … `E4S4Wrap` |
 | 5. Steering and depth | `isurus5.py` | `E5S0Title` … `E5S5Summary` |
+| 6. Weight and buoyancy | `isurus6.py` | `E6S0Title` … |
+| 7. Added mass | `isurus7.py` | `E7S0Title` … |
+| 8. Viscous drag | `isurus8.py` | `E8S0Title` … |
+| 9. Propeller thrust | `isurus9.py` | `E9S0Title` … `E9S4Summary` |
+| 10. The five events | `isurus10.py` | `E10S0Title` … `E10S5Summary` |
+| 11. Race day is a measurement | `isurus11.py` | `E11S0Title` … `E11S4Summary` |
 | Shared opening and end card | `isurus_sting.py` | `Sting`, `EndCard` |
 | Thumbnails | `thumbs.py` | `Thumb1` … `Thumb4` |
 
@@ -35,7 +41,7 @@ pip install -r requirements.txt
 ## Build
 
 ```
-python build.py                      # all four episodes, 1080p60, with music, thumbnails, descriptions
+python build.py                      # all episodes, 1080p60, with music, thumbnails, descriptions
 python build.py -q low               # fast 480p check of everything
 python build.py -e 2 -q low          # one episode
 python build.py --scene E2S1Pitch -q low   # one scene, opens when done
