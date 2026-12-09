@@ -11,7 +11,6 @@ $hash = is_file($keyFile) ? (string) (include $keyFile) : '';
 
 function deny($why, $msg) {
     header('X-Gate: ' . $why);
-    header('X-Gate-Seen: ' . implode(',', array_keys(function_exists('getallheaders') ? getallheaders() : [])) . ' | env:' . implode(',', array_filter(array_keys($_SERVER), fn($k) => stripos($k, 'auth') !== false)));
     header('WWW-Authenticate: Basic realm="HSRW Submarine Team (any user name)", charset="UTF-8"');
     http_response_code(401);
     echo '<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Team only</title>'
@@ -24,7 +23,9 @@ if ($hash === '') { http_response_code(503); echo 'Password not set up yet.'; ex
 
 $pw = $_SERVER['PHP_AUTH_PW'] ?? null;
 if ($pw === null) {
-    $h = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+    // IONOS hides the header from PHP; mod_rewrite hands it over as (REDIRECT_)*HTTP_AUTHORIZATION
+    $h = '';
+    foreach ($_SERVER as $k => $v) if (is_string($v) && $v !== '' && preg_match('/HTTP_AUTHORIZATION$/', $k)) { $h = $v; break; }
     if (stripos($h, 'basic ') === 0) {
         $d = base64_decode(substr($h, 6), true);
         if ($d !== false && strpos($d, ':') !== false) $pw = substr($d, strpos($d, ':') + 1);
