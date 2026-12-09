@@ -2771,17 +2771,6 @@ window.addEventListener('DOMContentLoaded',()=>{
 })();
 </script>
 <script>
-// Hide the top bar while scrolling down, bring it back as soon as you scroll up
-(()=>{const h=document.getElementById('siteNav'),menu=document.getElementById('navMenu');if(!h)return;let last=scrollY,tick=false;
-  addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;const y=scrollY,d=y-last;
-    if(menu&&!menu.hidden){h.classList.remove('nav-hide')}
-    else if(y<120||d<-4){h.classList.remove('nav-hide')}
-    else if(d>4){h.classList.add('nav-hide')}
-    if(Math.abs(d)>4)last=y})},{passive:true});
-  h.addEventListener('focusin',()=>h.classList.remove('nav-hide'));
-})();
-</script>
-<script>
 // Meet Isurus: scrolling scrubs the exploded-view video forwards and backwards
 (()=>{const sec=document.getElementById('isurus'),v=sec&&sec.querySelector('.iz-vid'),pin=sec&&sec.querySelector('.iz-pin'),head=sec&&sec.querySelector('.iz-head');
   if(!v||!pin)return;
