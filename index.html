@@ -1176,7 +1176,9 @@
   .iz-head p { color: #c4d4e3; font-size: 18px; line-height: 1.65; margin: 18px auto 0; max-width: 640px; text-shadow: 0 1px 14px rgba(3,15,28,.65); }
   /* the video is full width; its dark background is blended away with "screen" so the page shader shows through */
   .iz-reel { position: relative; max-width: 1920px; margin: 8px auto 0; }
-  .iz-reel::before { content: ''; position: absolute; inset: 4% 2%; background: radial-gradient(ellipse 58% 52% at 50% 52%, rgba(1,6,14,.6) 0, rgba(1,6,14,.5) 45%, rgba(1,6,14,0) 100%); pointer-events: none; }
+  .iz::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(2,8,16,0) 0, rgba(2,8,16,.9) 16%, rgba(2,8,16,.92) 84%, rgba(2,8,16,0) 100%); }
+  .iz-head, .iz-facts { position: relative; }
   .iz-vid { position: relative; display: block; width: 100%; margin: 0 auto; aspect-ratio: 16 / 9; object-fit: cover; pointer-events: none; mix-blend-mode: screen;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 10%, #000 90%, transparent 100%);
     -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0, #000 10%, #000 90%, transparent 100%); mask-composite: intersect; }
