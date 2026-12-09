@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c3b52">
+<title>Added mass · Isurus series · HSRW Submarine Team</title>
+<meta name="description" content="Pushing the hull also pushes the water: how much extra mass Isurus carries.">
+<link rel="canonical" href="https://hsrwsubmarine.de/videos/ep7/">
+<meta property="og:type" content="video.other">
+<meta property="og:site_name" content="HSRW Submarine Team">
+<meta property="og:title" content="Added mass · Isurus series">
+<meta property="og:description" content="Pushing the hull also pushes the water: how much extra mass Isurus carries.">
+<meta property="og:url" content="https://hsrwsubmarine.de/videos/ep7/">
+<meta property="og:image" content="https://hsrwsubmarine.de/videos/ep7.webp">
+<meta property="og:video" content="https://hsrwsubmarine.de/videos/ep7.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon-256.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"VideoObject","name":"How the Isurus simulator works","description":"Every formula in the Isurus performance simulator, animated.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep1.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep1.mp4","uploadDate":"2026-12-04","duration":"PT3M0S"},
+{"@type":"VideoObject","name":"Three design decisions for Isurus","description":"Propeller pitch, tail hub and rudder size, tested with the simulator.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep2.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep2.mp4","uploadDate":"2026-12-04","duration":"PT1M58S"},
+{"@type":"VideoObject","name":"Why the submarine wants to roll","description":"Propeller torque against the righting moment of the hull.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep3.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep3.mp4","uploadDate":"2026-12-04","duration":"PT1M38S"},
+{"@type":"VideoObject","name":"The bollard-pull tow point","description":"The self-righting top hat, strength at 1 kN and the danger of a slack line.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep4.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep4.mp4","uploadDate":"2026-12-04","duration":"PT1M39S"},{"@type":"VideoObject","name":"Steering and depth","description":"Rudder, hydroplanes, hull lift and coupling: how a human-powered submarine turns and holds its depth.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep5.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep5.mp4","uploadDate":"2026-12-05","duration":"PT2M10S"}]}</script>
+<style>
+:root{--navy:#061a2e;--deep:#030f1c;--teal:#0c3b52;--cyan:#4fd1e8;--blue:#1e6fd9;--off:#f4f7fa;--line:#dbe5ee;--soft:#4a6076}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--off);color:var(--navy);font:16px/1.7 Inter,system-ui,sans-serif}
+a{color:var(--blue)}
+.top{background:linear-gradient(180deg,var(--teal),var(--navy) 70%,var(--deep));color:#fff;padding:22px 0 40px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{color:#fff;text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.04em;font-size:18px}.brand span{color:var(--cyan)}
+.bar nav a{color:#dfe8f0;text-decoration:none;font-size:14px;margin-left:22px}.bar nav a:hover{color:var(--cyan)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);margin:40px 0 8px}
+h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(40px,6vw,60px);line-height:1.02;margin:0;text-transform:uppercase}
+.top p.lead{color:#c4d6e6;margin:14px 0 0;max-width:680px}
+/* player */
+.stage{background:var(--deep);padding:0 0 34px}
+.player{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;border:1px solid #0f2a40}
+.screen{background:#000;position:relative}
+.screen video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.side{background:#071a2b;border-left:1px solid #0f2a40;padding:20px 20px 22px;color:#dfe8f0;display:flex;flex-direction:column}
+.side .ep{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.side h2{font-family:'Barlow Condensed',sans-serif;font-size:28px;line-height:1.05;margin:4px 0 14px;color:#fff}
+.chap{list-style:none;padding:0;margin:0;display:grid;gap:2px;overflow:auto}
+.chap button{all:unset;box-sizing:border-box;display:flex;gap:12px;width:100%;padding:9px 10px;border-radius:3px;cursor:pointer;font-size:14px;line-height:1.35;color:#c4d6e6;border-left:2px solid transparent}
+.chap button:hover{background:#0c2338;color:#fff}
+.chap button:focus-visible{outline:2px solid var(--cyan)}
+.chap button.on{background:#0c2a42;color:#fff;border-left-color:var(--cyan)}
+.chap time{font:500 12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--cyan);flex:none;width:38px}
+.about{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;margin-top:22px;color:#c4d6e6}
+.about p{margin:0;max-width:720px;font-size:16px}
+.about .note{font-size:13.5px;color:#8fa6ba;padding-left:20px}
+.about .note a{color:var(--cyan)}
+/* episodes */
+.eps{padding:44px 0 80px}
+.lab{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-top:2px solid var(--cyan);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -24px rgba(6,26,46,.45)}
+.card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.card.on{border-top-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.card .th{position:relative}
+.card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.card .len{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.78);color:#fff;font:600 12px/1 ui-monospace,Menlo,Consolas,monospace;padding:4px 6px;border-radius:2px}
+.card .in{padding:14px 16px 18px;display:flex;flex-direction:column;flex:1}
+.card .ep{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.card h3{font-family:'Barlow Condensed',sans-serif;font-size:23px;line-height:1.1;margin:4px 0 6px}
+.card p{margin:0;color:var(--soft);font-size:14px;line-height:1.55}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:56px;padding-top:30px;border-top:1px solid var(--line)}
+.how h4{font-family:'Barlow Condensed',sans-serif;font-size:22px;margin:0 0 6px}
+.how p{margin:0;color:var(--soft);font-size:15px}
+footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(--soft)}footer a{color:var(--soft);margin-right:16px}
+@media(max-width:980px){.player,.about{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:1px solid #0f2a40}.chap{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.about .note{padding:12px 0 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.bar nav a{margin-left:14px;font-size:13px}.bar nav a.opt{display:none}.wrap{padding:0 16px}.stage .wrap{padding:0}.side,.about{padding-left:16px;padding-right:16px}.grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body data-ep="7">
+<header class="top"><div class="wrap">
+<div class="bar"><a class="brand" href="/">HSRW SUBMARINE <span>TEAM</span></a><nav><a href="/#team" class="opt">Team</a><a href="/news/" class="opt">News</a><a href="/sim/">Isurus Sim</a><a href="/videos/">Videos</a></nav></div>
+<p class="eyebrow">Isurus series</p><h1>The maths of Isurus, animated</h1>
+<p class="lead">Isurus is the human-powered submarine we are building for the Ship Tank Trials 2027 in Haslar, UK. These short episodes show the physics behind it, straight from the simulator we use to design it.</p>
+</div></header>
+<main>
+
+<div class="stage"><div class="wrap">
+  <div class="player">
+    <div class="screen"><video id="vid" controls playsinline preload="metadata" poster="/videos/ep7.webp"><source id="src" src="/videos/ep7.mp4" type="video/mp4">Your browser cannot play this video. <a id="dl" href="/videos/ep1.mp4">Download it</a> instead.</video></div>
+    <div class="side">
+      <div class="ep" id="pEp">Episode 1 · 3:00</div>
+      <h2 id="pTitle">How the simulator works</h2>
+      <ol class="chap" id="chap" aria-label="Chapters"></ol>
+    </div>
+  </div>
+  <div class="about"><p id="pDesc"></p><p class="note">Every number on screen comes from our <a href="/sim/">Isurus simulator</a>. It is not calibrated yet, so treat the results as predictions we will check in the pool.</p></div>
+</div></div>
+
+<section class="eps" aria-labelledby="epsLab"><div class="wrap">
+  <p class="lab" id="epsLab">All episodes</p>
+  <div class="grid" id="grid"></div>
+  <div class="how">
+    <div><h4>How they are made</h4><p>Each episode is written in Python with Manim, the animation library behind the 3Blue1Brown videos. Equations are typeset in LaTeX and every curve is drawn from simulator data.</p></div>
+    <div><h4>Why we make them</h4><p>The Ship Tank Trials judge a design report as well as the races. Explaining the engineering clearly, to judges, sponsors and new team members, is part of the job.</p></div>
+    <div><h4>Try it yourself</h4><p>Change the hull, the propeller or the pilot in the <a href="/sim/">simulator</a>, or check buoyancy and trim in <a href="/trim/">Isurus Trim</a>.</p></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap"><a href="/">Home</a><a href="/news/">News</a><a href="/sim/">Isurus Sim</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz / Privacy</a></div></footer>
+
+<script>
+'use strict';
+const EPS=[
+ {n:1,title:'How the simulator works',dur:181.2,short:'Every formula in the simulator, from hull resistance to the pilot’s power.',
+  desc:'Everything starts from Newton’s second law: effective mass times acceleration equals thrust minus resistance. The episode goes through the drag of the hull, why a flooded submarine accelerates like 454 kg instead of 122 kg, how the propeller and the pilot share the work, and how the simulator races the 50 m, the 200 m and the slalom.',
+  ch:[[0,'Intro'],[8.1,'The equation behind everything'],[30.3,'Resistance'],[58.9,'A flooded sub is heavy'],[81.6,'The propeller'],[98.9,'The pilot'],[120,'Putting it together'],[141.3,'The slalom'],[162.6,'Air for every run']]},
+ {n:2,title:'Three design decisions',dur:117.8,short:'Propeller pitch, tail hub and rudder size, tested in the simulator.',
+  desc:'We sweep the propeller pitch and find it changes every event by only one or two percent, because the pilot’s cadence absorbs the difference, so the gear ratio matters more. A faired tail cone instead of the top-hat tow bearing saves about four seconds on the 200 m, and rudders of about 17 by 20 cm clear the slalom poles fully.',
+  ch:[[0,'Intro'],[8.1,'Three decisions'],[19.9,'Propeller pitch'],[52,'Tail hub'],[71.2,'Rudder size'],[100.3,'What to change']]},
+ {n:3,title:'Why the sub wants to roll',dur:100.4,short:'The propeller twists the hull. How much stability does Isurus need?',
+  desc:'The propeller pushes the water round one way and the water pushes the hull round the other. Only the small gap between the centre of buoyancy and the centre of gravity resists it. With our current estimate of 5 mm, the model predicts a 35° heel at cruise and a roll-over at full bollard pull, which is why we are aiming for about 33 mm.',
+  ch:[[0,'Intro'],[14.1,'The righting moment'],[39.5,'The propeller twists the hull'],[68.6,'How much stability we need']]},
+ {n:4,title:'The tow point',dur:99,short:'Holding a pulling submarine still without twisting the rope.',
+  desc:'For the bollard-pull event the submarine pulls on a line to a load cell on the tank wall. We show why the tow eye sits exactly on the propeller axis, how the self-righting top hat keeps the rope from twisting, how every part holds up under a 1 kN snatch load, and why the real danger is a slack line drifting into the propeller.',
+  ch:[[0,'Intro'],[14.1,'Why the eye sits on the prop axis'],[32.9,'The self-righting top hat'],[58.5,'Will it hold a 1 kN snatch?'],[74.1,'The real danger: the line']]},
+ {n:5,title:'Steering and depth',dur:129.8,short:'Rudder, hydroplanes, hull lift and coupling.',
+  desc:'How a human-powered submarine turns and holds its depth. We show why the tightest turn depends on fin size and not on speed, how much hydroplane it takes to carry one kilogram of trim error and why that fails at low speed, why the hull itself wants to turn sideways (the Munk moment), and why a heeled sub turns its rudders into hydroplanes.',
+  ch:[[0,'Intro'],[14.1,'The rudder turns the sub'],[41.5,'Hydroplanes hold the depth'],[59.6,'The hull wants to turn sideways'],[82.7,'Coupling: a heeled rudder is a hydroplane'],[110.3,'What to do with it']]},
+ {n:6,title:'Weight and buoyancy (draft)',dur:93.2,short:'Draft preview. Archimedes, foam and where the forces act.',
+  desc:'Underwater only the solid parts of a flooded submarine count. We add up what Isurus weighs and what it displaces, show how foam trims the difference and why it matters where the forces act, not just how big they are. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'A flooded sub: only the solid parts count'],[22.1,'Foam trims the rest'],[43.6,'Where the forces act'],[64.7,'What is still open'],[78.7,'What to do with it']]},
+ {n:7,title:'Added mass (draft)',dur:92.3,short:'Draft preview. Pushing the hull also pushes the water around it.',
+  desc:'To speed up, Isurus has to drag the surrounding water along. We size that extra mass with Lamb’s coefficients, show what it costs in each event and why the real unknown is the flooded water inside the hull. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'Pushing the hull pushes the water'],[25.1,'How much: Lamb’s coefficients'],[39.3,'What it costs'],[61.8,'The real unknown'],[77.9,'What to do with it']]},
+ {n:8,title:'Viscous drag (draft)',dur:86.7,short:'Draft preview. Drag grows almost with speed squared, and so does the power.',
+  desc:'Why drag grows almost with speed squared, what that means for the power a pilot has to give, which part of our drag estimate we cannot trust yet, and what saving one newton is worth on race day. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'Drag grows almost with speed squared'],[21.9,'Speed costs power'],[41.0,'The part we cannot trust'],[56.6,'What one newton is worth'],[72.3,'What to do with it']]},
+ {n:9,title:'Propeller thrust (draft)',dur:78.9,short:'Draft preview. A propeller is a water pump.',
+  desc:'Momentum theory for the propeller: why standing still is the hardest case, how much a perfect propeller could pull, and where the pilot’s legs and the propeller have to meet through the gearing. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'A propeller is a water pump'],[24.8,'Standing still is the hardest case'],[42.7,'Where the legs meet the propeller'],[64.4,'What the propeller asks of the pilot']]},
+ {n:10,title:'The five events (draft)',dur:82.7,short:'Draft preview. One course, five events, as the simulator sees them.',
+  desc:'The course, what a 50 m, slalom and 200 m run look like in the simulator, how points are scored and why one propeller is enough for every event. Based on the draft STT 2027 rules. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'One course, five events'],[20.2,'What a run looks like'],[39.4,'A clean run beats a fast one'],[53.0,'One propeller or two?'],[68.2,'The five events']]},
+ {n:11,title:'Race day is a measurement (draft)',dur:63.2,short:'Draft preview. Each event measures one guessed number.',
+  desc:'The series ends where it started: every number we had to guess is measured by one of the events. How much each guess moves the result, and how we put the measurement back in the simulator. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'Each event measures one guess'],[19.2,'How much the guess moves the result'],[33.9,'Measure, then put it back in the simulator'],[48.7,'The series in one line']]}];
+const $=id=>document.getElementById(id), vid=$('vid');
+const mmss=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+let cur=null;
+$('grid').innerHTML=EPS.map(e=>`<button class="card" data-n="${e.n}"><div class="th"><img src="/videos/ep${e.n}.webp" alt="" width="1280" height="720" loading="lazy"><span class="len">${mmss(e.dur)}</span></div><div class="in"><span class="ep">Episode ${e.n}</span><h3>${e.title}</h3><p>${e.short}</p></div></button>`).join('');
+document.querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>{load(+b.dataset.n,true,true);$('vid').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}));
+function load(n,play,nav){
+  const e=EPS.find(x=>x.n===n)||EPS[0];
+  if(cur!==e.n){cur=e.n;vid.pause();vid.poster=`/videos/ep${e.n}.webp`;$('src').src=`/videos/ep${e.n}.mp4`;$('dl').href=`/videos/ep${e.n}.mp4`;vid.load()}
+  $('pEp').textContent=`Episode ${e.n} · ${mmss(e.dur)}`;$('pTitle').textContent=e.title;$('pDesc').textContent=e.desc;
+  $('chap').innerHTML=e.ch.map(c=>`<li><button data-t="${c[0]}"><time>${mmss(c[0])}</time><span>${c[1]}</span></button></li>`).join('');
+  $('chap').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{vid.currentTime=+b.dataset.t+0.05;vid.play()}));
+  document.querySelectorAll('.card').forEach(c=>{const on=+c.dataset.n===e.n;c.classList.toggle('on',on);c.setAttribute('aria-current',on?'true':'false')});
+  document.title=`${e.title} · Isurus series · HSRW Submarine Team`;
+  if(nav)history.replaceState(null,'',`/videos/ep${e.n}/`);
+  mark();
+  if(play)vid.play().catch(()=>{});
+}
+function mark(){const e=EPS.find(x=>x.n===cur);if(!e)return;let k=0;e.ch.forEach((c,i)=>{if(vid.currentTime>=c[0]-0.01)k=i});
+  $('chap').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k))}
+vid.addEventListener('timeupdate',mark);vid.addEventListener('seeked',mark);
+vid.addEventListener('ended',()=>{if(cur<EPS.length)load(cur+1,false,true)});
+const h=/^#ep(\d)$/.exec(location.hash);load(+document.body.dataset.ep||(h?+h[1]:1),false);
+</script>
+<script>/* cookieless visit counter, see api/hit.php */(()=>{try{if(navigator.webdriver||localStorage.getItem('hsrw-nostats'))return}catch(e){}try{const q=new URLSearchParams(location.search),d=JSON.stringify({p:location.pathname,r:document.referrer,s:q.get('utm_source')||q.get('ref')||'',w:screen.width});navigator.sendBeacon?navigator.sendBeacon('/api/hit.php',d):fetch('/api/hit.php',{method:'POST',body:d,keepalive:true})}catch(e){}})()</script>
+</body>
+</html>

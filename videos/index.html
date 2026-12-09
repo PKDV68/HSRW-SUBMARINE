@@ -130,7 +130,25 @@ const EPS=[
   ch:[[0,'Intro'],[14.1,'Why the eye sits on the prop axis'],[32.9,'The self-righting top hat'],[58.5,'Will it hold a 1 kN snatch?'],[74.1,'The real danger: the line']]},
  {n:5,title:'Steering and depth',dur:129.8,short:'Rudder, hydroplanes, hull lift and coupling.',
   desc:'How a human-powered submarine turns and holds its depth. We show why the tightest turn depends on fin size and not on speed, how much hydroplane it takes to carry one kilogram of trim error and why that fails at low speed, why the hull itself wants to turn sideways (the Munk moment), and why a heeled sub turns its rudders into hydroplanes.',
-  ch:[[0,'Intro'],[14.1,'The rudder turns the sub'],[41.5,'Hydroplanes hold the depth'],[59.6,'The hull wants to turn sideways'],[82.7,'Coupling: a heeled rudder is a hydroplane'],[110.3,'What to do with it']]}];
+  ch:[[0,'Intro'],[14.1,'The rudder turns the sub'],[41.5,'Hydroplanes hold the depth'],[59.6,'The hull wants to turn sideways'],[82.7,'Coupling: a heeled rudder is a hydroplane'],[110.3,'What to do with it']]},
+ {n:6,title:'Weight and buoyancy (draft)',dur:93.2,short:'Draft preview. Archimedes, foam and where the forces act.',
+  desc:'Underwater only the solid parts of a flooded submarine count. We add up what Isurus weighs and what it displaces, show how foam trims the difference and why it matters where the forces act, not just how big they are. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'A flooded sub: only the solid parts count'],[22.1,'Foam trims the rest'],[43.6,'Where the forces act'],[64.7,'What is still open'],[78.7,'What to do with it']]},
+ {n:7,title:'Added mass (draft)',dur:92.3,short:'Draft preview. Pushing the hull also pushes the water around it.',
+  desc:'To speed up, Isurus has to drag the surrounding water along. We size that extra mass with Lamb’s coefficients, show what it costs in each event and why the real unknown is the flooded water inside the hull. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'Pushing the hull pushes the water'],[25.1,'How much: Lamb’s coefficients'],[39.3,'What it costs'],[61.8,'The real unknown'],[77.9,'What to do with it']]},
+ {n:8,title:'Viscous drag (draft)',dur:86.7,short:'Draft preview. Drag grows almost with speed squared, and so does the power.',
+  desc:'Why drag grows almost with speed squared, what that means for the power a pilot has to give, which part of our drag estimate we cannot trust yet, and what saving one newton is worth on race day. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'Drag grows almost with speed squared'],[21.9,'Speed costs power'],[41.0,'The part we cannot trust'],[56.6,'What one newton is worth'],[72.3,'What to do with it']]},
+ {n:9,title:'Propeller thrust (draft)',dur:78.9,short:'Draft preview. A propeller is a water pump.',
+  desc:'Momentum theory for the propeller: why standing still is the hardest case, how much a perfect propeller could pull, and where the pilot’s legs and the propeller have to meet through the gearing. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'A propeller is a water pump'],[24.8,'Standing still is the hardest case'],[42.7,'Where the legs meet the propeller'],[64.4,'What the propeller asks of the pilot']]},
+ {n:10,title:'The five events (draft)',dur:82.7,short:'Draft preview. One course, five events, as the simulator sees them.',
+  desc:'The course, what a 50 m, slalom and 200 m run look like in the simulator, how points are scored and why one propeller is enough for every event. Based on the draft STT 2027 rules. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'One course, five events'],[20.2,'What a run looks like'],[39.4,'A clean run beats a fast one'],[53.0,'One propeller or two?'],[68.2,'The five events']]},
+ {n:11,title:'Race day is a measurement (draft)',dur:63.2,short:'Draft preview. Each event measures one guessed number.',
+  desc:'The series ends where it started: every number we had to guess is measured by one of the events. How much each guess moves the result, and how we put the measurement back in the simulator. This is a draft preview without music; the final version follows.',
+  ch:[[0,'Intro'],[6.0,'Each event measures one guess'],[19.2,'How much the guess moves the result'],[33.9,'Measure, then put it back in the simulator'],[48.7,'The series in one line']]}];
 const $=id=>document.getElementById(id), vid=$('vid');
 const mmss=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 let cur=null;

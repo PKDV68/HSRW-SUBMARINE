@@ -14,6 +14,12 @@ EPS = {
     3: ('Why the submarine wants to roll', 'The propeller twists the hull. How much stability does Isurus need to stay upright at full bollard pull?'),
     4: ('The bollard-pull tow point', 'Holding a pulling submarine still: the self-righting top hat, strength at 1 kN and the danger of a slack line.'),
     5: ('Steering and depth', 'Rudder, hydroplanes, hull lift and coupling: how a human-powered submarine turns and holds its depth.'),
+    6: ('Weight and buoyancy of a flooded submarine', 'Archimedes, foam and where the forces act on Isurus.'),
+    7: ('Added mass', 'Pushing the hull also pushes the water: how much extra mass Isurus carries.'),
+    8: ('Viscous drag', 'Drag grows almost with speed squared: what it costs Isurus and the pilot.'),
+    9: ('Propeller thrust', 'A propeller is a water pump: thrust, bollard pull and the pilot’s cadence.'),
+    10: ('The five events', 'One course, five events: how Isurus is predicted to do at STT 2027.'),
+    11: ('Race day is a measurement', 'Each event measures one of the numbers we had to guess.'),
 }
 
 
