@@ -11,6 +11,7 @@ $hash = is_file($keyFile) ? (string) (include $keyFile) : '';
 
 function deny($why, $msg) {
     header('X-Gate: ' . $why);
+    header('X-Gate-Seen: ' . implode(',', array_keys(function_exists('getallheaders') ? getallheaders() : [])) . ' | env:' . implode(',', array_filter(array_keys($_SERVER), fn($k) => stripos($k, 'auth') !== false)));
     header('WWW-Authenticate: Basic realm="HSRW Submarine Team (any user name)", charset="UTF-8"');
     http_response_code(401);
     echo '<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Team only</title>'
