@@ -9,6 +9,7 @@ import texpatch  # noqa: F401
 HERE = Path(__file__).resolve().parent
 from manim import *
 from isurus2 import chapter, note, episode_title, BLUE_, ORANGE_, AQUA_, GREY_, RED_
+from isurus2 import takeaways
 
 config.background_color = "#000000"
 A = json.load(open(f"{HERE}/data8.json"))
@@ -67,7 +68,7 @@ class E8S2Power(Scene):
         ax = Axes(x_range=[0, 2.4, 0.4], y_range=[0, 400, 100], x_length=6.6, y_length=3.7,
                   axis_config={"color": GREY_, "include_tip": False, "include_numbers": True, "font_size": 24,
                                "decimal_number_config": {"num_decimal_places": 0}},
-                  x_axis_config={"decimal_number_config": {"num_decimal_places": 1}}).shift(LEFT * 3.0 + DOWN * 0.9)
+                  x_axis_config={"decimal_number_config": {"num_decimal_places": 1}}).shift(LEFT * 2.5 + DOWN * 0.9)
         xl = Tex(r"speed $v$ (m/s)", font_size=27, color=GREY_).next_to(ax, DOWN, buff=0.12).align_to(ax, RIGHT)
         yl = Tex(r"W", font_size=27, color=GREY_).next_to(ax.get_corner(UL), UP, buff=0.12)
         curve = VMobject(color=BLUE_, stroke_width=5)
@@ -94,18 +95,20 @@ class E8S3Guess(Scene):
     def construct(self):
         chapter(self, "Part 3", r"The part we cannot trust")
         tot = D0["total"]
-        parts = [(D0["hull"], ORANGE_, rf"hull friction and form: {100 * D0['hull'] / tot:.0f}\,\% (textbook formulas)"),
-                 (D0["allow"], YELLOW, rf"flooded-hull allowance: {100 * D0['allow'] / tot:.0f}\,\% (a guess, $\Delta C_d = {A['p']['dCd']:.2f}$)"),
-                 (tot - D0["hull"] - D0["allow"], GREY_, rf"hub, holes, fins: {100 * (tot - D0['hull'] - D0['allow']) / tot:.0f}\,\%")]
+        rest = tot - D0["hull"] - D0["allow"]
+        parts = [(D0["hull"], ORANGE_, r"hull friction and form", rf"{100 * D0['hull'] / tot:.0f}\,\% (textbook formulas)"),
+                 (D0["allow"], YELLOW, r"flooded-hull allowance", rf"{100 * D0['allow'] / tot:.0f}\,\% (a guess, $\Delta C_d = {A['p']['dCd']:.2f}$)"),
+                 (rest, GREY_, r"hub, holes, fins", rf"{100 * rest / tot:.0f}\,\%")]
         sc, x = 11.0 / tot, -5.5
         head = Tex(rf"drag at cruise, {tot:.1f} N", font_size=30).move_to([0, 2.45, 0])
         self.play(FadeIn(head))
         segs = VGroup()
-        for v, col, _ in parts:
+        for v, col, _, _ in parts:
             r = Rectangle(width=v * sc, height=0.5, stroke_width=0, fill_color=col, fill_opacity=1).move_to([x + v * sc / 2, 1.8, 0]); x += v * sc; segs.add(r)
         self.play(LaggedStart(*[GrowFromEdge(s, LEFT) for s in segs], lag_ratio=0.4), run_time=2)
-        leg = VGroup(*[VGroup(Dot(color=c, radius=0.07), Tex(t, font_size=27)).arrange(RIGHT, buff=0.15) for _, c, t in parts]).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([0, 0.75, 0])
-        self.play(FadeIn(leg))
+        tags = VGroup(*[VGroup(Tex(t1, font_size=27, color=c), Tex(t2, font_size=27, color=GREY_)).arrange(DOWN, buff=0.06).next_to(seg, DOWN, buff=0.15)
+                        for seg, (_, c, t1, t2) in zip(segs, parts)])
+        self.play(LaggedStart(*[FadeIn(t, shift=UP * 0.1) for t in tags], lag_ratio=0.3))
         cols = [-3.8, -0.8, 2.4]
         hdr = VGroup(MathTex(r"\Delta C_d", font_size=32, color=GREY_).move_to([cols[0], -0.3, 0]),
                      Tex(r"cruise speed", font_size=28, color=GREY_).move_to([cols[1], -0.3, 0]),
@@ -153,13 +156,7 @@ class E8S5Summary(Scene):
                  (BLUE_, rf"$10\,\%$ more speed needs about ${(A['P10'] - 1) * 100:.0f}\,\%$ more power"),
                  (YELLOW, rf"Half the drag is a guess ($\Delta C_d = {A['p']['dCd']:.2f}$): measure it"),
                  (AQUA_, rf"Every newton removed is worth about {k_per():.1f} s on the 200 m")]
-        g = VGroup(*[VGroup(Dot(color=c, radius=0.07), Tex(t, font_size=32)).arrange(RIGHT, buff=0.3) for c, t in items]).arrange(DOWN, aligned_edge=LEFT, buff=0.5)
-        for it in g:
-            self.play(FadeIn(it, shift=RIGHT * 0.2), run_time=0.8); self.wait(0.8)
-        self.wait(1.5)
-        end = Tex(r"Simple, right?", font_size=44, color=GREY_).to_edge(DOWN, buff=0.9)
-        self.play(FadeIn(end)); self.wait(2)
-        self.play(*[FadeOut(m) for m in self.mobjects])
+        takeaways(self, items)
 
 
 def k_per():

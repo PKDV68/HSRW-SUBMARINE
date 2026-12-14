@@ -8,6 +8,7 @@ import texpatch  # noqa: F401
 HERE = Path(__file__).resolve().parent
 from manim import *
 from isurus2 import chapter, note, episode_title, BLUE_, ORANGE_, AQUA_, GREY_, RED_
+from isurus2 import takeaways
 
 config.background_color = "#000000"
 A = json.load(open(f"{HERE}/data7.json"))
@@ -94,9 +95,6 @@ class E7S3Cost(Scene):
         chapter(self, "Part 3", r"What it costs")
         sc = 0.0085                                                # screen units per kg
         x0 = -6.0
-        leg = VGroup(*[VGroup(Dot(color=c, radius=0.07), Tex(t, font_size=27)).arrange(RIGHT, buff=0.15) for c, t in
-                       ((GREY_, r"sub and pilot"), (AQUA_, r"flood water, $f = 0.9$"), (BLUE_, r"added mass"))]).arrange(RIGHT, buff=0.6).move_to([0, 2.55, 0])
-        self.play(FadeIn(leg))
         def bar(y, parts, title, total):
             segs, x = VGroup(), x0
             lab = Tex(title, font_size=28, color=GREY_).move_to([x0, y + 0.5, 0]).align_to([x0, 0, 0], LEFT)
@@ -105,17 +103,27 @@ class E7S3Cost(Scene):
                 segs.add(r); x += m * sc
             tt = Tex(rf"{total:.0f} kg", font_size=32).next_to(segs, RIGHT, buff=0.2)
             return lab, segs, tt
-        b1 = bar(1.4, [(A["mDry"], GREY_), (A["mInt"], AQUA_), (A["mA1"], BLUE_)], r"forward (surge)", A["mLong"])
-        b2 = bar(0.0, [(A["mDry"], GREY_), (A["mInt"], AQUA_), (A["mA2"], BLUE_)], r"sideways (sway)", A["mLat"])
+        b1 = bar(1.9, [(A["mDry"], GREY_), (A["mInt"], AQUA_), (A["mA1"], BLUE_)], r"forward (surge)", A["mLong"])
+        b2 = bar(0.7, [(A["mDry"], GREY_), (A["mInt"], AQUA_), (A["mA2"], BLUE_)], r"sideways (sway)", A["mLat"])
         for lab, segs, tt in (b1, b2):
             self.play(FadeIn(lab)); self.play(LaggedStart(*[GrowFromEdge(s, LEFT) for s in segs], lag_ratio=0.4), run_time=1.6); self.play(FadeIn(tt))
+        # label the pieces directly (under the wider bar); the colours are the same in the bar above
+        names = [(r"sub and pilot", GREY_), (r"flood water, $f = 0.9$", AQUA_), (r"added mass", BLUE_)]
+        tags = VGroup()
+        for seg, (t_, col) in zip(b2[1], names):
+            tg = Tex(t_, font_size=27, color=col).next_to(seg, DOWN, buff=0.18)
+            tags.add(tg)
+        # the grey piece is narrow: its tag goes on a second row, joined by a short leader line
+        tags[0].shift(DOWN * 0.5).align_to(b2[1][0], LEFT)
+        lead = Line(b2[1][0].get_bottom() + DOWN * 0.04, [b2[1][0].get_center()[0], tags[0].get_top()[1] + 0.04, 0], color=GREY_, stroke_width=1.5)
+        self.play(FadeIn(tags, shift=UP * 0.1), Create(lead))
         t = A["t50"]
         res = VGroup(
             Tex(rf"50 m start: \textbf{{{t['full']:.1f} s}}", font_size=32),
             Tex(rf"without the added mass {t['noAdded']:.1f} s ($-{t['full'] - t['noAdded']:.2f}$ s)", font_size=30, color=BLUE_),
             Tex(rf"without the flood water {t['noFlood']:.1f} s ($-{t['full'] - t['noFlood']:.1f}$ s)", font_size=30, color=AQUA_),
             Tex(rf"tightest turn: $R_\text{{min}} = {A['Rmin']:.1f}$ m, and without the added mass {A['RminNoAdded']:.1f} m", font_size=30, color=ORANGE_)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        res.move_to([0, -1.55, 0]); res.align_to([-6.0, 0, 0], LEFT)
+        res.move_to([0, -1.75, 0]); res.align_to([-6.0, 0, 0], LEFT)
         for r in res:
             self.play(FadeIn(r, shift=UP * 0.1), run_time=0.9); self.wait(0.9)
         n = VGroup(note(r"forward: the flood water costs about 10 times the added mass", 26), note(r"sideways: the added mass doubles the turning radius", 26)).arrange(DOWN, buff=0.1).to_edge(DOWN, buff=0.3)
@@ -160,10 +168,4 @@ class E7S5Summary(Scene):
                  (ORANGE_, rf"Sideways $k_2 = {A['k2']:.2f}$ is about {A['k2'] / A['k1']:.0f} times forward $k_1 = {A['k1']:.2f}$"),
                  (AQUA_, r"Going forward, the flood water costs far more"),
                  (YELLOW, r"Measure $f$: it decides the 50 m and the slalom")]
-        g = VGroup(*[VGroup(Dot(color=c, radius=0.07), Tex(t, font_size=32)).arrange(RIGHT, buff=0.3) for c, t in items]).arrange(DOWN, aligned_edge=LEFT, buff=0.5)
-        for it in g:
-            self.play(FadeIn(it, shift=RIGHT * 0.2), run_time=0.8); self.wait(0.8)
-        self.wait(1.5)
-        end = Tex(r"Simple, right?", font_size=44, color=GREY_).to_edge(DOWN, buff=0.9)
-        self.play(FadeIn(end)); self.wait(2)
-        self.play(*[FadeOut(m) for m in self.mobjects])
+        takeaways(self, items)

@@ -100,7 +100,7 @@ class E5S2Planes(Scene):
         self.play(Write(eq2))
         ax = Axes(x_range=[0.3, 2.0, 0.5], y_range=[0, 40, 10], x_length=6.4, y_length=3.4, tips=False,
                   axis_config={"color": GREY_, "include_numbers": True, "font_size": 24, "decimal_number_config": {"num_decimal_places": 1}},
-                  y_axis_config={"decimal_number_config": {"num_decimal_places": 0}}).to_corner(DL, buff=0.75).shift(RIGHT * 0.3)
+                  y_axis_config={"decimal_number_config": {"num_decimal_places": 0}}).to_corner(DL, buff=1.05).shift(RIGHT * 0.3)
         xl = MathTex(r"u\ \text{(m/s)}", font_size=28, color=GREY_).next_to(ax.x_axis, DOWN, buff=0.35).align_to(ax, RIGHT)
         yl = Tex(r"plane angle $\delta$ ($^\circ$)", font_size=27, color=GREY_).next_to(ax, UP, buff=0.1).align_to(ax, LEFT)
         self.play(Create(ax), FadeIn(xl), FadeIn(yl))

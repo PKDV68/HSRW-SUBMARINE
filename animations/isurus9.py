@@ -8,6 +8,7 @@ import texpatch  # noqa: F401
 HERE = Path(__file__).resolve().parent
 from manim import *
 from isurus2 import chapter, note, episode_title, BLUE_, ORANGE_, AQUA_, GREY_, RED_
+from isurus2 import takeaways
 
 config.background_color = "#000000"
 A = json.load(open(f"{HERE}/data9.json"))
@@ -135,10 +136,4 @@ class E9S4Summary(Scene):
                  (BLUE_, rf"Bollard: {B['Tnet']:.0f} N net, but the propeller works at only {B['FM']:.2f} of ideal"),
                  (YELLOW, rf"Pilot and propeller meet near {cross(MC)[0]:.0f} rpm at cruise, {cross(MB)[0]:.0f} rpm standing"),
                  (AQUA_, r"The gear ratio only shifts that meeting point: measure it with the real pilot")]
-        g = VGroup(*[VGroup(Dot(color=c, radius=0.07), Tex(t, font_size=30)).arrange(RIGHT, buff=0.3) for c, t in items]).arrange(DOWN, aligned_edge=LEFT, buff=0.5)
-        for it in g:
-            self.play(FadeIn(it, shift=RIGHT * 0.2), run_time=0.8); self.wait(0.8)
-        self.wait(1.5)
-        end = Tex(r"Simple, right?", font_size=44, color=GREY_).to_edge(DOWN, buff=0.9)
-        self.play(FadeIn(end)); self.wait(2)
-        self.play(*[FadeOut(m) for m in self.mobjects])
+        takeaways(self, items)

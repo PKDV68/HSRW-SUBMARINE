@@ -30,6 +30,33 @@ def note(text, size=31, color=GREY_):
     return Tex(text, font_size=size, color=color)
 
 
+def takeaways(scene, items, end_text=r"Simple, right?"):
+    """Summary card list: numbered colour badges, the point being said is lit, earlier ones dim, then all together."""
+    rows = VGroup()
+    for i, (c, t) in enumerate(items, 1):
+        sq = RoundedRectangle(width=0.62, height=0.62, corner_radius=0.12, stroke_width=0, fill_color=c, fill_opacity=1)
+        num = Tex(str(i), font_size=34, color=BLACK).move_to(sq)
+        row = VGroup(VGroup(sq, num), Tex(t, font_size=32)).arrange(RIGHT, buff=0.35)
+        if row.width > 12.6:   # long lines shrink a little instead of running off the frame
+            row.scale(12.6 / row.width)
+        rows.add(row)
+    rows.arrange(DOWN, aligned_edge=LEFT, buff=0.45).move_to([0, 0.2, 0])
+    prev = None
+    for r in rows:
+        anims = [FadeIn(r, shift=RIGHT * 0.25)]
+        if prev is not None:
+            anims.append(prev.animate.set_opacity(0.4))
+        scene.play(*anims, run_time=0.8)
+        scene.wait(0.8)
+        prev = r
+    scene.play(*[r.animate.set_opacity(1) for r in rows], run_time=0.6)
+    scene.wait(1.5)
+    end = Tex(end_text, font_size=44, color=GREY_).to_edge(DOWN, buff=0.9)
+    scene.play(FadeIn(end))
+    scene.wait(2)
+    scene.play(*[FadeOut(m) for m in scene.mobjects])
+
+
 _DESC = {}
 
 
@@ -434,8 +461,11 @@ class E3S2Torque(Scene):
         self.play(Create(torque))
         # direct labels (never colour alone): torque arrow, G, B and the hatch, all tracking the rolling hull
         qlab = MathTex("Q", color=ORANGE_, font_size=40).move_to(piv + 2.8 * np.array([np.cos(PI * 0.87), np.sin(PI * 0.87), 0]))
-        glab = always_redraw(lambda: MathTex("G", color=ORANGE_, font_size=32).next_to(live[3], RIGHT, buff=0.12))
-        blab = always_redraw(lambda: MathTex("B", color=BLUE_, font_size=32).next_to(live[4], LEFT, buff=0.12))
+        def hdir():   # unit vector from the pivot to the hatch: G and B labels turn with the hull, away from the hatch label
+            c = live[2].get_center(); d = c - piv
+            return d / np.linalg.norm(d)
+        glab = always_redraw(lambda: MathTex("G", color=ORANGE_, font_size=32).next_to(live[3], np.array([hdir()[1], -hdir()[0], 0]), buff=0.12))
+        blab = always_redraw(lambda: MathTex("B", color=BLUE_, font_size=32).next_to(live[4], np.array([-hdir()[1], hdir()[0], 0]), buff=0.12))
 
         def hatch_lab():
             c = live[2].get_center()

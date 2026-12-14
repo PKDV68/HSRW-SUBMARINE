@@ -6,6 +6,7 @@ import numpy as np
 import texpatch  # noqa: F401
 from manim import *
 from isurus2 import chapter, note, episode_title, BLUE_, ORANGE_, AQUA_, GREY_, RED_, E
+from isurus2 import takeaways
 
 config.background_color = "#000000"
 G0 = 9.81
@@ -37,7 +38,7 @@ class E6S0Title(Scene):
 class E6S1Archimedes(Scene):
     def construct(self):
         chapter(self, "Part 1", r"A flooded sub: only the solid parts count")
-        eq = MathTex(r"F_\text{net}", r"=", r"g\sum_i\left(\rho_w V_i - m_i\right)", font_size=44).to_edge(UP, buff=0.9)
+        eq = MathTex(r"F_\text{net}", r"=", r"g\sum_i\left(\rho_w V_i - m_i\right)", font_size=44).to_edge(UP, buff=1.1)
         eq[0].set_color(BLUE_)
         self.play(Write(eq))
         n1 = note(r"the water inside cancels: only each part's own volume $V_i$ and mass $m_i$ count", 27).next_to(eq, DOWN, buff=0.15)
@@ -75,7 +76,7 @@ class E6S1Archimedes(Scene):
         yt = y0 - dy * len(steps) - 0.28
         tbar = Rectangle(width=abs(c) * sc, height=h + 0.06, stroke_width=0, fill_color=YELLOW, fill_opacity=1).move_to([(X(0) + X(c)) / 2, yt, 0])
         tl = Tex(rf"total, {L6['n_parts']} modelled parts", font_size=27, color=YELLOW).move_to([-6.5, yt, 0], aligned_edge=LEFT)
-        tv = Tex(rf"\textbf{{{FUSION_TOTAL:+.2f} kg}}: it sinks", font_size=30, color=YELLOW).next_to(tbar, RIGHT, buff=0.15)
+        tv = Tex(rf"\textbf{{{FUSION_TOTAL:+.2f} kg}}: it sinks", font_size=30, color=YELLOW).next_to(tbar, LEFT, buff=0.2)
         tlink = DashedLine([X(c), y0 - dy * (len(steps) - 1) - h / 2, 0], [X(c), yt + h / 2, 0], color=GREY_, stroke_width=1.5, dash_length=0.06)
         self.play(FadeIn(tlink), FadeIn(tl, shift=RIGHT * 0.2), GrowFromEdge(tbar, LEFT), run_time=1.2)
         self.play(FadeIn(tv, shift=LEFT * 0.2))
@@ -148,9 +149,8 @@ class E6S3Where(Scene):
         zn = note(r"zoomed in: the gap is drawn much larger", 27).next_to(inset, DOWN, buff=0.25)
         self.play(FadeIn(zn))
         t1 = VGroup(Tex(r"along the hull (pitch)", font_size=32),
-                    Tex(rf"$X_G = {L6['XG']}$ mm \qquad $X_B = {L6['XB']}$ mm", font_size=30),
+                    VGroup(Tex(rf"$X_G = {L6['XG']}$ mm", font_size=30, color=ORANGE_), Tex(rf"$X_B = {L6['XB']}$ mm", font_size=30, color=BLUE_)).arrange(RIGHT, buff=0.8),
                     Tex(rf"only {L6['XG'] - L6['XB']:.1f} mm apart: it sits level", font_size=30, color=AQUA_)).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([-2.3, -2.2, 0])
-        t1[1][0][:6].set_color(ORANGE_)
         self.play(FadeIn(t1))
         self.wait(2.5)
         self.play(FadeOut(hull, Gd, Bd, ring, inset, z1, z2, iG, iB, gl, bl, arrG, arrB, zn, t1))
@@ -191,12 +191,12 @@ class E6S3Where(Scene):
         # the propeller twists the sub one way; the weight/buoyancy couple pushes back
         twist = CurvedArrow(centre + [1.9, 0.6, 0], centre + [1.9, -0.6, 0], angle=-TAU / 5, color=YELLOW, stroke_width=4)
         tq = MathTex("Q", color=YELLOW, font_size=34).next_to(twist, RIGHT, buff=0.12)
-        read = always_redraw(lambda: Tex(rf"heel $\varphi = {phi.get_value():.0f}^\circ$", font_size=34).move_to([2.2, -1.45, 0], aligned_edge=LEFT).align_to(src, LEFT))
+        read = always_redraw(lambda: Tex(rf"heel $\varphi = {abs(phi.get_value()):.0f}^\circ$", font_size=34).move_to([2.2, -1.45, 0], aligned_edge=LEFT).align_to(src, LEFT))
         self.play(FadeIn(twist, tq), FadeIn(read))
         c1 = Tex(r"cruise", font_size=30, color=AQUA_)
         self.play(phi.animate.set_value(-hc), run_time=2.2)
         c1.next_to(read, RIGHT, buff=0.5); self.play(FadeIn(c1)); self.wait(1.2)
-        c2 = Tex(r"bollard pull (full torque, standing still)", font_size=30, color=ORANGE_).move_to(c1, aligned_edge=LEFT)
+        c2 = Tex(r"bollard pull", font_size=30, color=ORANGE_).move_to(c1, aligned_edge=LEFT)
         self.play(phi.animate.set_value(-hb), FadeOut(c1), FadeIn(c2), run_time=2.2)
         self.wait(1.5)
         n = note(r"Episode 3 used the earlier 5 mm estimate (26 Nov) and found a roll-over; both are below target, the lesson is the same", 27).to_edge(DOWN, buff=0.3)
@@ -207,24 +207,24 @@ class E6S3Where(Scene):
 class E6S4Open(Scene):
     def construct(self):
         chapter(self, "Part 4", r"What is still open")
-        n0 = Tex(r"two estimates of the hull layup disagree", font_size=36).move_to([0.5, 2.3, 0])
+        n0 = Tex(r"two estimates of the hull layup disagree", font_size=36).move_to([0.5, 2.55, 0])
         self.play(FadeIn(n0))
         sc = 0.075
         ax_x = 0.0
         cad = LAY["cad_N"]; led = LAY["ledger_N"]
-        a = Rectangle(width=cad * sc, height=0.55, stroke_width=0, fill_color=BLUE_, fill_opacity=1).move_to([ax_x + cad * sc / 2, 1.0, 0])
-        b = Rectangle(width=led * sc, height=0.55, stroke_width=0, fill_color=ORANGE_, fill_opacity=1).move_to([ax_x - led * sc / 2, -0.1, 0])
-        axis = Line([ax_x, 1.45, 0], [ax_x, -0.55, 0], color=GREY_, stroke_width=2)
+        a = Rectangle(width=cad * sc, height=0.55, stroke_width=0, fill_color=BLUE_, fill_opacity=1).move_to([ax_x + cad * sc / 2, 1.2, 0])
+        b = Rectangle(width=led * sc, height=0.55, stroke_width=0, fill_color=ORANGE_, fill_opacity=1).move_to([ax_x - led * sc / 2, 0.2, 0])
+        axis = Line([ax_x, 1.65, 0], [ax_x, -0.15, 0], color=GREY_, stroke_width=2)
         la = VGroup(Tex(rf"CAD: lifts ${cad:+d}$ N", font_size=32, color=BLUE_),
-                    Tex(rf"4 mm glass-cork-glass, hull and hatch {LAY['cad_kg']} kg", font_size=27, color=GREY_)).arrange(DOWN, aligned_edge=LEFT, buff=0.08)
-        la.next_to(a, RIGHT, buff=0.3)
+                    Tex(rf"(4 mm glass-cork-glass, {LAY['cad_kg']} kg)", font_size=27, color=GREY_)).arrange(RIGHT, buff=0.25, aligned_edge=DOWN)
+        la.next_to(a, UP, buff=0.15).align_to(a, LEFT)
         lb = VGroup(Tex(rf"ledger: pulls down ${led}$ N", font_size=32, color=ORANGE_),
-                    Tex(rf"heavier layup, {LAY['ledger_kg']} kg", font_size=27, color=GREY_)).arrange(DOWN, aligned_edge=RIGHT, buff=0.08)
-        lb.next_to(b, LEFT, buff=0.3)
-        self.play(Create(axis), GrowFromEdge(a, LEFT), FadeIn(la, shift=LEFT * 0.2))
-        self.play(GrowFromEdge(b, RIGHT), FadeIn(lb, shift=RIGHT * 0.2))
+                    Tex(rf"(heavier layup, {LAY['ledger_kg']} kg)", font_size=27, color=GREY_)).arrange(RIGHT, buff=0.25, aligned_edge=DOWN)
+        lb.next_to(b, DOWN, buff=0.15).align_to(b, RIGHT)
+        self.play(Create(axis), GrowFromEdge(a, LEFT), FadeIn(la, shift=RIGHT * 0.2))
+        self.play(GrowFromEdge(b, RIGHT), FadeIn(lb, shift=LEFT * 0.2))
         gap = cad + led
-        span = DoubleArrow([-led * sc, -0.85, 0], [cad * sc, -0.85, 0], buff=0, color=YELLOW, stroke_width=3, tip_length=0.18)
+        span = DoubleArrow([-led * sc, -1.0, 0], [cad * sc, -1.0, 0], buff=0, color=YELLOW, stroke_width=3, tip_length=0.18)
         spl = Tex(rf"$\approx {gap:.0f}$ N apart", font_size=34, color=YELLOW).next_to(span, DOWN, buff=0.12)
         self.play(GrowFromCenter(span), FadeIn(spl))
         # in foam: one litre of foam is about 9 N of lift
@@ -232,7 +232,7 @@ class E6S4Open(Scene):
         n_l = int(round(gap / per_l))
         side = 0.42
         cubes = VGroup(*[Square(side_length=side, stroke_width=1.5, stroke_color=BLACK, fill_color=AQUA_, fill_opacity=0.9) for _ in range(n_l)]).arrange(RIGHT, buff=0.06)
-        cubes.move_to([0, -2.35, 0])
+        cubes.move_to([0, -2.5, 0])
         fl = Tex(rf"$\approx {n_l}$ L of foam", font_size=34, color=AQUA_).next_to(cubes, UP, buff=0.18)
         self.play(LaggedStart(*[FadeIn(q, shift=DOWN * 0.3) for q in cubes], lag_ratio=0.12), FadeIn(fl), run_time=2.2)
         self.wait(1.2)
@@ -249,11 +249,4 @@ class E6S5Summary(Scene):
                  (AQUA_, r"Foam is the trim knob: about 9 N of lift per litre"),
                  (ORANGE_, r"Keep $G$ well below $B$, or the propeller heels the sub"),
                  (YELLOW, r"The ledger is only as good as its inputs: weigh the real parts")]
-        g = VGroup(*[VGroup(Dot(color=c, radius=0.07), Tex(t, font_size=32)).arrange(RIGHT, buff=0.3) for c, t in items]).arrange(DOWN, aligned_edge=LEFT, buff=0.5).move_to([0, 0, 0])
-        for it in g:
-            self.play(FadeIn(it, shift=RIGHT * 0.2), run_time=0.8)
-            self.wait(0.8)
-        self.wait(1.5)
-        end = Tex(r"Simple, right?", font_size=44, color=GREY_).to_edge(DOWN, buff=0.9)
-        self.play(FadeIn(end)); self.wait(2)
-        self.play(*[FadeOut(m) for m in self.mobjects])
+        takeaways(self, items)

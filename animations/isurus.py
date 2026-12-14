@@ -137,7 +137,7 @@ class S1Resistance(Scene):
         for row in rows:
             self.play(FadeIn(row[0]), GrowFromEdge(row[1], LEFT), FadeIn(row[2]), run_time=0.6)
         hl = SurroundingRectangle(rows[1], color=YELLOW, buff=0.1)
-        tip = note(r"Half the drag is the guess $\Delta C_d$: fit it with one timed pool run.", 28).to_edge(DOWN, buff=0.4)
+        tip = note(r"Half the drag is the guess $\Delta C_d$: fit it with one timed pool run.", 28).to_edge(DOWN, buff=0.55)
         self.play(Create(hl), FadeIn(tip))
         self.wait(2.5)
         self.play(*[FadeOut(m) for m in self.mobjects])
@@ -233,7 +233,7 @@ class S4Pilot(Scene):
         f1 = MathTex(r"P_\text{max}(t) = P_s + (P_p - P_s)\,e^{-t/\tau}", font_size=40).to_corner(UL, buff=0.6).shift(DOWN * 1.1)
         self.play(Write(f1))
         ax = Axes(x_range=[0, 60, 10], y_range=[0, 400, 100], x_length=5.6, y_length=2.3,
-                  axis_config={"color": GREY_, "include_tip": False, "font_size": 22}).next_to(f1, DOWN, buff=0.75).align_to(f1, LEFT)
+                  axis_config={"color": GREY_, "include_tip": False, "font_size": 22}).next_to(f1, DOWN, buff=0.75).align_to(f1, LEFT).shift(RIGHT * 0.45)
         ax.add_coordinates()
         xl = Tex(r"time (s)", font_size=27, color=GREY_).next_to(ax.x_axis, DOWN, buff=0.35).align_to(ax, RIGHT)
         yl = Tex(r"W", font_size=27, color=GREY_).next_to(ax.y_axis, UP, buff=0.1)
@@ -254,7 +254,7 @@ class S4Pilot(Scene):
         self.play(Create(cad), run_time=1.5)
         c0 = R["op"]["cr"] * 60; x = c0 / 120
         d = Dot(ax2.c2p(c0, 4 * x * (1 - x)), color=WHITE)
-        dt = Tex(rf"{c0:.0f} rpm at cruise", font_size=27).next_to(d, DOWN, buff=0.2)
+        dt = Tex(rf"{c0:.0f} rpm at cruise", font_size=27).next_to(d, UP, buff=0.15)
         self.play(FadeIn(d, scale=2), FadeIn(dt))
         self.wait(1)
         bal = MathTex(r"\eta_d\,P(c,t)", r"=", r"2\pi n\,Q(n,v)", r"\qquad n = G\,c", font_size=44).to_edge(DOWN, buff=0.3)

@@ -7,6 +7,7 @@ import texpatch  # noqa: F401
 HERE = Path(__file__).resolve().parent
 from manim import *
 from isurus2 import chapter, note, episode_title, BLUE_, ORANGE_, AQUA_, GREY_, RED_
+from isurus2 import takeaways
 
 config.background_color = "#000000"
 D7, D8, D9 = [json.load(open(f"{HERE}/data{n}.json")) for n in (7, 8, 9)]
@@ -55,7 +56,7 @@ class E11S2Ranges(Scene):
             line = VGroup(Tex(ev, font_size=32, color=col).move_to([cols[0], y, 0]).align_to([cols[0] - 0.7, 0, 0], LEFT),
                           Tex(g, font_size=30).move_to([cols[1], y, 0]), Tex(p, font_size=30, color=col).move_to([cols[2] + 0.9, y, 0]))
             self.play(FadeIn(line, shift=UP * 0.1), run_time=0.9); self.wait(0.6)
-        n = note(rf"the slalom needs a turning radius of {RREQ:.1f} m or less: only the lower $f$ values pass", 27).move_to([0, -2.6, 0])
+        n = note(rf"the slalom needs $R \leq {RREQ:.1f}$ m: only the lower $f$ values pass", 27).move_to([0, -2.6, 0])
         self.play(FadeIn(n)); self.wait(3)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
@@ -83,10 +84,4 @@ class E11S4Summary(Scene):
                  (ORANGE_, rf"Added mass: {F[0]['t50']:.1f} s to {F[-1]['t50']:.1f} s on the 50 m, until we measure it"),
                  (BLUE_, rf"Bollard pull: {D9['boll']['Tnet']:.0f} N predicted, one gauge reading to check it"),
                  (AQUA_, r"Every episode ended with a number to measure: now we have the list")]
-        g = VGroup(*[VGroup(Dot(color=c, radius=0.07), Tex(t, font_size=30)).arrange(RIGHT, buff=0.3) for c, t in items]).arrange(DOWN, aligned_edge=LEFT, buff=0.5)
-        for it in g:
-            self.play(FadeIn(it, shift=RIGHT * 0.2), run_time=0.8); self.wait(0.8)
-        self.wait(1.5)
-        end = Tex(r"Simple, right?", font_size=44, color=GREY_).to_edge(DOWN, buff=0.9)
-        self.play(FadeIn(end)); self.wait(2)
-        self.play(*[FadeOut(m) for m in self.mobjects])
+        takeaways(self, items)

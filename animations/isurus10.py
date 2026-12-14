@@ -8,6 +8,7 @@ import texpatch  # noqa: F401
 HERE = Path(__file__).resolve().parent
 from manim import *
 from isurus2 import chapter, note, episode_title, BLUE_, ORANGE_, AQUA_, GREY_, RED_
+from isurus2 import takeaways
 
 config.background_color = "#000000"
 D1, D2 = json.load(open(f"{HERE}/data.json")), json.load(open(f"{HERE}/data2.json"))
@@ -72,7 +73,7 @@ class E10S2Run(Scene):
         g.move_to([3.4, 0.3, 0]).align_to([2.6, 0, 0], LEFT)
         for t in g:
             self.play(FadeIn(t, shift=LEFT * 0.15), run_time=0.8); self.wait(0.4)
-        n = note(r"model prediction; its 200 m has a run-up, so it starts at speed", 27).to_edge(DOWN, buff=0.12)
+        n = note(r"model prediction; its 200 m has a run-up, so it starts at speed", 27).to_edge(DOWN, buff=0.3)
         self.play(FadeIn(n)); self.wait(3)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
@@ -135,10 +136,4 @@ class E10S5Summary(Scene):
                  (RED_, r"A single touched pole costs more than a slow clean run"),
                  (AQUA_, r"One propeller covers every event: swapping gains almost nothing"),
                  (YELLOW, r"Every prediction here is a hypothesis for the pool to test")]
-        g = VGroup(*[VGroup(Dot(color=c, radius=0.07), Tex(t, font_size=29)).arrange(RIGHT, buff=0.3) for c, t in items]).arrange(DOWN, aligned_edge=LEFT, buff=0.5)
-        for it in g:
-            self.play(FadeIn(it, shift=RIGHT * 0.2), run_time=0.8); self.wait(0.8)
-        self.wait(1.5)
-        end = Tex(r"Simple, right?", font_size=44, color=GREY_).to_edge(DOWN, buff=0.9)
-        self.play(FadeIn(end)); self.wait(2)
-        self.play(*[FadeOut(m) for m in self.mobjects])
+        takeaways(self, items)
