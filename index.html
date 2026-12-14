@@ -1275,6 +1275,14 @@
 .dept p{flex-basis:100%;margin:0;font-size:14px;color:#57697d}
 .dept + .team-grid{margin-top:22px}
 .skip{position:absolute;left:12px;top:-60px;z-index:1000;background:#fff;color:#061a2e;padding:10px 16px;border-radius:6px;font-weight:600;text-decoration:none}.skip:focus{top:12px}
+/* phones and tablets: tap targets at least 44px */
+@media (max-width:860px), (pointer:coarse){
+  header.nav .nav-toggle{min-width:44px;min-height:44px;align-items:center;justify-content:center}
+  .lang-sw{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .tl-f, .g-tab, .cf .btn{min-height:44px}
+  .tl-src, .foot-links a{display:inline-flex;align-items:center;min-height:44px}
+  .foot-bottom a{display:inline-block;padding:13px 0}
+}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SportsTeam","name":"HSRW Submarine Team","alternateName":["HSRW Submarine","HSRW Submarine Club","ISURUS"],"url":"https://hsrwsubmarine.de/","logo":"https://hsrwsubmarine.de/img/logo.webp","image":"https://hsrwsubmarine.de/og-image.jpg","description":"Student team at Hochschule Rhein-Waal in Kleve that designs, builds and races human-powered submarines. Current submarine: Isurus, racing at the eISR Ship Tank Trials 2027.","email":"submarine-team@hsrw.org","sport":"Human-powered submarine racing","memberOf":{"@type":"CollegeOrUniversity","name":"Hochschule Rhein-Waal","url":"https://www.hochschule-rhein-waal.de/"},"address":{"@type":"PostalAddress","streetAddress":"Marie-Curie-Straße 1","postalCode":"47533","addressLocality":"Kleve","addressCountry":"DE"},"sameAs":["https://www.instagram.com/hsrw.submarine"]}
@@ -2737,12 +2745,18 @@ window.addEventListener('DOMContentLoaded',()=>{
   const M=de?{ok:'Danke! Ihre Nachricht ist angekommen. Wir melden uns bald.',invalid:'Bitte füllen Sie Name, eine gültige E-Mail-Adresse und eine Nachricht (mindestens 10 Zeichen) aus.',consent:'Bitte stimmen Sie der Datenschutzerklärung zu.',rate:'Zu viele Nachrichten in kurzer Zeit. Bitte versuchen Sie es später noch einmal.',server:'Das hat leider nicht geklappt. Bitte schreiben Sie uns an submarine-team@hsrw.org.',sending:'Wird gesendet…'}
     :{ok:'Thank you! Your message has arrived. We will get back to you soon.',invalid:'Please fill in your name, a valid email address and a message (at least 10 characters).',consent:'Please agree to the privacy policy.',rate:'Too many messages in a short time. Please try again later.',server:'Sorry, that did not work. Please write to us at submarine-team@hsrw.org.',sending:'Sending…'};
   const sync=()=>{const t=f.topic.value;f.querySelectorAll('[data-for]').forEach(el=>{el.hidden=!el.dataset.for.split(' ').includes(t)})};
-  f.addEventListener('change',e=>{if(e.target.name==='topic')sync();e.target.classList&&e.target.classList.remove('bad');if(e.target.name==='consent')e.target.parentNode.classList.remove('bad');if(st.classList.contains('err')){st.textContent='';st.className='cf-status'}});
+  f.addEventListener('change',e=>{if(e.target.name==='topic')sync();e.target.classList&&e.target.classList.remove('bad');e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby');if(e.target.name==='consent')e.target.parentNode.classList.remove('bad');if(st.classList.contains('err')){st.textContent='';st.className='cf-status'}});
   sync();
   f.addEventListener('submit',async e=>{e.preventDefault();st.className='cf-status';
-    let bad=false;['name','email','message'].forEach(n=>{const el=f[n],ok=el.checkValidity()&&el.value.trim().length>(n==='message'?9:0);el.classList.toggle('bad',!ok);if(!ok)bad=true});
-    if(bad){st.textContent=M.invalid;st.classList.add('err');return}
-    if(!f.consent.checked){f.consent.parentNode.classList.add('bad');st.textContent=M.consent;st.classList.add('err');return}
+    // mark each wrong field for sight and screen readers, and move the cursor to the first one
+    const mark=(el,ok)=>{el.setAttribute('aria-invalid',!ok);ok?el.removeAttribute('aria-describedby'):el.setAttribute('aria-describedby','cfStatus')};
+    let first=null;['name','email','message'].forEach(n=>{const el=f[n],v=el.value.trim();
+      // same rule as the server: an email address needs a dot after the @
+      const ok=n==='email'?el.checkValidity()&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v):v.length>(n==='message'?9:0);
+      el.classList.toggle('bad',!ok);mark(el,ok);if(!ok&&!first)first=el});
+    if(first){st.textContent=M.invalid;st.classList.add('err');first.focus();return}
+    mark(f.consent,f.consent.checked);
+    if(!f.consent.checked){f.consent.parentNode.classList.add('bad');st.textContent=M.consent;st.classList.add('err');f.consent.focus();return}
     const b=f.querySelector('button');b.disabled=true;st.textContent=M.sending;
     const d={topic:f.topic.value,name:f.name.value,email:f.email.value,org:f.org.value,study:f.study.value,message:f.message.value,website:f.website.value,consent:true,t:t0,lang:de?'de':'en'};
     try{const r=await fetch('/api/contact.php',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));
@@ -2760,6 +2774,10 @@ window.addEventListener('DOMContentLoaded',()=>{
   m.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
   document.addEventListener('click',e=>{if(!m.hidden&&!m.contains(e.target))set(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){set(false);b.focus()}});
+  // while the menu is open, Tab cycles through the menu button and the menu links
+  document.addEventListener('keydown',e=>{if(e.key!=='Tab'||m.hidden)return;
+    const list=[b,...m.querySelectorAll('a[href]')],i=list.indexOf(document.activeElement);
+    e.preventDefault();list[i<0?0:(i+(e.shiftKey?-1:1)+list.length)%list.length].focus()});
   addEventListener('resize',()=>{if(innerWidth>1240&&!document.getElementById('siteNav').classList.contains('nav-compact'))set(false)});
 })();
 (()=>{const h=document.getElementById('siteNav'),l=h&&h.querySelector('nav.links'),br=h&&h.querySelector('.brand'),inner=h&&h.querySelector('.nav-inner');if(!l||!br||!inner)return;
@@ -2821,7 +2839,14 @@ window.addEventListener('DOMContentLoaded',()=>{
 </div>
 <script>
 (()=>{const box=document.getElementById('mbx'),$=i=>document.getElementById(i);
-  const close=()=>{box.hidden=true};
+  let opener=null;
+  // on closing, put the keyboard back on the link that opened the box
+  const close=()=>{if(box.hidden)return;box.hidden=true;if(opener)opener.focus({preventScroll:true})};
+  // pop-ups keep Tab inside: it wraps from the last control to the first
+  document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;
+    const open=['mbx','tm','lb'].map($).find(x=>x&&!x.hidden);if(!open)return;
+    const list=[...open.querySelectorAll('a[href],button:not([disabled])')].filter(x=>x.getClientRects().length),i=list.indexOf(document.activeElement);
+    if(!list.length)return;e.preventDefault();list[i<0?0:(i+(e.shiftKey?-1:1)+list.length)%list.length].focus()});
   document.addEventListener('click',e=>{
     const a=e.target.closest&&e.target.closest('a[href^="mailto:"]');
     if(!a||box.contains(a))return;
@@ -2833,7 +2858,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     $('mbxG').href=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${s}`;
     $('mbxO').href=`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(to)}&subject=${s}`;
     $('mbxM').href=a.href;
-    box.hidden=false;$('mbxC').focus()});
+    opener=a;box.hidden=false;$('mbxC').focus()});
   $('mbxC').addEventListener('click',async()=>{const t=$('mbxA').textContent;
     try{await navigator.clipboard.writeText(t)}catch(_){const r=document.createRange();r.selectNodeContents($('mbxA'));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy')}
     $('mbxC').textContent='Copied ✓'});
