@@ -1195,6 +1195,15 @@
   @media (max-width: 700px) { .iz-vid { inset: auto auto 7svh -17.5%; width: 135%; height: auto; aspect-ratio: 16 / 9; transform: none; } }
   @media (max-width: 900px) { .iz-facts { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .iz-facts { grid-template-columns: 1fr; gap: 26px; } .iz-head p { font-size: 16px; } }
+  .iz-3d { max-width: 1360px; margin: 0 auto clamp(40px, 5vw, 70px); display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; border: 1px solid rgba(79,209,232,.22); border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.025); color: #fff; text-decoration: none; transition: border-color .2s, background-color .2s; }
+  .iz-3d:hover { border-color: var(--cyan); background: rgba(79,209,232,.05); }
+  .iz-3d img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 1200 / 672; }
+  .iz-3d-txt { padding: clamp(24px, 3vw, 44px); }
+  .iz-3d .eyebrow { color: var(--cyan); }
+  .iz-3d h3 { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; text-transform: uppercase; line-height: 1; margin: 12px 0 0; font-size: clamp(30px, 3.2vw, 44px); }
+  .iz-3d p { color: #c4d4e3; font-size: 16px; line-height: 1.6; margin: 14px 0 22px; }
+  .iz-3d:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  @media (max-width: 860px) { .iz-3d { grid-template-columns: 1fr; margin-left: 20px; margin-right: 20px; } }
 
   /* ---------- TIMELINE: packed two-column layout + slalom (desktop) ---------- */
   .tl-course { position: absolute; left: 50%; top: 0; pointer-events: none; z-index: 2; overflow: visible; }
@@ -1306,6 +1315,7 @@
 <a href="#game">Spiele</a>
 <a href="../news/">News</a>
 <a href="../stt-2027/">Rennen 2027</a>
+<a href="../teardown/">Isurus 3D</a>
 <a href="../dive.html">Tauchschule</a>
 <a href="../trim/">Isurus Trim</a>
 <a href="../sim/">Isurus Sim</a>
@@ -1381,6 +1391,15 @@
 <a class="btn btn-solid" href="../stt-2027/">Zum Rennen</a>
 </div>
 </div>
+<a class="iz-3d" href="../teardown/">
+<img alt="Explosionsansicht von Isurus in 3D: Rumpf, Nase, Luke, Pilot, Luftflaschen, Lenkgetriebe, Flossen und Propeller auseinandergezogen" height="672" loading="lazy" src="../img/teardown-preview.webp" width="1200"/>
+<div class="iz-3d-txt">
+<span class="eyebrow">Interaktiv</span>
+<h3>Isurus in 3D zerlegen</h3>
+<p>Das echte CAD-Modell auseinanderziehen, durch den Rumpf schauen und Antrieb, Steuerung, Notboje und Luke in Aktion sehen, mit den Zahlen hinter jedem System.</p>
+<span class="btn btn-solid">3D-Ansicht öffnen</span>
+</div>
+</a>
 </div>
 <div aria-hidden="true" class="iz-fade bot"></div>
 </section>
