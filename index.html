@@ -1194,7 +1194,7 @@
   /* the poster image stays underneath until the video has a real frame, so phones never show a black stage */
   video.iz-vid { opacity: 0; transition: opacity .35s; }
   video.iz-vid.ready { opacity: 1; }
-  .iz-poster { object-fit: contain; }
+  .iz-poster { object-fit: contain; max-width: none; max-height: none; }
   /* phones: blend modes on <video> can render black in mobile WebKit; the video background is pure black anyway */
   @media (max-width: 900px), (hover: none) { .iz-vid { mix-blend-mode: normal; } .iz-stage { background: #000; } }
   @media (max-width: 700px) { .iz-vid { inset: auto auto 7svh -17.5%; width: 135%; height: auto; aspect-ratio: 16 / 9; transform: none; } }
@@ -1381,7 +1381,7 @@
         <div class="iz-scroll" aria-hidden="true">Scroll to take it apart</div>
       </div>
       <img class="iz-vid iz-poster" src="videos/isurus-poster.webp" alt="" aria-hidden="true">
-      <video class="iz-vid" src="videos/isurus-scrub.mp4" poster="videos/isurus-poster.webp" muted playsinline preload="auto" aria-label="Exploded view of the Isurus submarine: the parts separate and come back together as you scroll"></video>
+      <video class="iz-vid" src="videos/isurus-scrub.mp4" muted playsinline preload="auto" aria-label="Exploded view of the Isurus submarine: the parts separate and come back together as you scroll"></video>
     </div>
   </div>
   <div class="iz-after">
