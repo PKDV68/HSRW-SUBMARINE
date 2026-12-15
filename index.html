@@ -184,11 +184,10 @@
   .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
   .nav-toggle { display: none; }
 
-  /* ONE shader backdrop for the whole page: three fixed canvases cross-fade with the scroll position,
-     the dark sections are see-through, the light sections fade into it (see the script at the bottom) */
-  #bgStack { position: fixed; inset: 0; z-index: -2; background: #030f1c; pointer-events: none; }
+  /* ONE dark water shader behind the whole page: full strength in the hero, dimmed where there is text to read
+     or the exploded-view video to watch (see the script at the bottom) */
+  #bgStack { position: fixed; inset: 0; z-index: -2; background: #010307; pointer-events: none; }
   #bgStack canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
-  #bgStack canvas + canvas { mix-blend-mode: screen; }
   #bgStack canvas.bg-fallback, #bgStack canvas.water-fallback { display: none; }
   /* every section is see-through now: the shader backdrop shows behind the whole page, cards stay light panels */
   #about, #videos, #history, #team, #sponsors, #connect, .history, .tl-section, .sponsors, .connect { background: transparent !important; color: #fff; }
@@ -200,7 +199,7 @@
   .about-copy h3 { color: #fff !important; }
   .vt-head .btn-solid { background: var(--cyan); color: var(--navy-deep); }
   /* readability on top of the shaders: a dark veil over the backdrop, a soft shadow behind loose text, light small print */
-  #bgStack::after { content: ''; position: absolute; inset: 0; background: rgba(3,15,28,.32); }
+  #bgStack::after { content: ''; position: absolute; inset: 0; background: rgba(1,3,7,.22); }
   .dept h3 { color: #fff !important; }
   .dept span { color: var(--cyan) !important; }
   .dept p { color: #c4d4e3 !important; }
@@ -1304,7 +1303,7 @@
 </script>
 </head>
 <body>
-<div id="bgStack" aria-hidden="true"><canvas id="bgLines"></canvas><canvas id="bgPools"></canvas><canvas id="bgFlute"></canvas><canvas id="bgGrain"></canvas><canvas id="bgDither"></canvas></div>
+<div id="bgStack" aria-hidden="true"><canvas id="bgLines"></canvas></div>
 <a class="skip" href="#main">Skip to content</a>
 
 <!-- ================= NAV ================= -->
@@ -2685,35 +2684,30 @@
 </script>
 <script src="js/lenis.min.js" defer></script>
 <script src="js/water-shader.js?v=1210" defer></script>
-<script src="js/bg-shader.js?v=1210" defer></script>
 <script>
-// One shader backdrop for the whole page. Three shaders (moving lines, glowing pools, ribbed glass) sit on top of each
-// other and cross-fade as you scroll, so the look keeps changing without any hard edge. Light sections hide it.
+// One dark water shader behind the whole page. It is at full strength in the hero and fades down wherever
+// there is text to read or the exploded-view video to watch, so the content always stays on top.
 document.addEventListener('DOMContentLoaded', function () {
-  var stack = document.getElementById('bgStack');
-  if (!stack || !window.WaterShader || !window.BgShader) return;
-  var small = matchMedia('(max-width: 700px)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var q = small ? 0.5 : 1, fps = small ? 30 : 0;
-  var cv = ['bgLines', 'bgPools', 'bgFlute', 'bgGrain', 'bgDither'].map(function (id) { return document.getElementById(id); });
-  var pal = ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'];
-  try { WaterShader.mount(cv[0], { palette: ['#04070c', '#9cc8ff', '#3f6a9a', '#e8f4ff'], scale: 0.8, warp: 1.1, lines: 4, speed: 0.6, sharp: 30, haze: 0.6, glow: 1.2, fade: 0, grain: 0.15, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
-  try { BgShader.mount(cv[1], { mode: 'pools', palette: pal, size: 5.5, bright: 0.34, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
-  try { BgShader.mount(cv[2], { mode: 'fluted', palette: pal, size: 4, bright: 0.34, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
-  try { BgShader.mount(cv[3], { mode: 'grain', palette: ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'], size: 3.2, bright: 0.36, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
-  try { BgShader.mount(cv[4], { mode: 'dither', palette: ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'], size: 4.5, bright: 0.34, px: small ? 4 : 3, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
+  var cv = document.getElementById('bgLines');
+  if (!cv || !window.WaterShader) return;
+  var small = matchMedia('(max-width: 700px)').matches;
+  try {
+    WaterShader.mount(cv, { palette: ['#010307', '#6f9fe0', '#1e3a60', '#cfe0f7'], scale: 0.8, warp: 1.1, lines: 4, speed: 0.6,
+      sharp: 30, haze: 0.35, glow: 0.9, fade: 0, grain: 0.15, quality: small ? 0.5 : 1, fps: small ? 30 : 0 });
+  } catch (e) { console.warn('shader', e); return; }
 
-  // where each shader is strong along the page: [fraction of the section from its top, section, [lines, pools, glass]]
+  // shader strength along the page: [fraction of the section from its top, section, strength 0..1]
   var map = [
-    ['top', '#top', [1, 0, 0, 0, 0]], ['bottom', '#top', [0.6, 0.4, 0, 0, 0]],
-    [0.5, '#about', [0, 0.3, 0, 0, 0.7]],
-    ['top', '#isurus', [0, 0.7, 0.3, 0, 0]], [0.3, '#isurus', [0, 1, 0, 0, 0]], [0.65, '#isurus', [0, 0.4, 0.6, 0, 0]], ['bottom', '#isurus', [0, 0, 1, 0, 0]],
-    [0.5, '#videos', [0, 0, 0.3, 0.7, 0]],
-    [0.5, '#history', [0.2, 0, 0, 0, 0.8]],
-    [0.5, '#team', [0, 0.6, 0, 0.4, 0]],
-    [0.5, '#sponsors', [0.7, 0, 0.3, 0, 0]],
-    ['top', '#game', [0, 0.2, 0.8, 0, 0]], ['bottom', '#game', [0.3, 0.2, 0.2, 0.3, 0]],
-    [0.5, '#connect', [0, 0, 0, 0.5, 0.5]],
-    ['top', 'footer', [0.5, 0.5, 0, 0, 0]], ['bottom', 'footer', [0.5, 0.5, 0, 0, 0]]
+    ['top', '#top', 1], [0.7, '#top', 0.9], ['bottom', '#top', 0.55],
+    [0.5, '#about', 0.3],
+    ['top', '#isurus', 0.25], [0.2, '#isurus', 0.1], [0.75, '#isurus', 0.1], ['bottom', '#isurus', 0.3],
+    [0.5, '#videos', 0.4],
+    [0.5, '#history', 0.3],
+    [0.5, '#team', 0.35],
+    [0.5, '#sponsors', 0.3],
+    [0.5, '#game', 0.55],
+    [0.5, '#connect', 0.3],
+    ['top', 'footer', 0.5], ['bottom', 'footer', 0.6]
   ];
   var pts = [];
   function measure() {
@@ -2721,29 +2715,24 @@ document.addEventListener('DOMContentLoaded', function () {
       var el = document.querySelector(m[1]); if (!el) return null;
       var r = el.getBoundingClientRect(), top = r.top + scrollY;
       var f = m[0] === 'top' ? 0 : m[0] === 'bottom' ? 1 : m[0];
-      return { y: top + r.height * f, w: m[2] };
+      return { y: top + r.height * f, k: m[2] };
     }).filter(Boolean).sort(function (a, b) { return a.y - b.y; });
   }
   var pending = false;
   function update() {
     pending = false;
-    var y = scrollY + innerHeight / 2, w = [0, 0, 0, 0, 0], i;
+    var y = scrollY + innerHeight / 2, k = 1, i;
     if (pts.length) {
-      if (y <= pts[0].y) w = pts[0].w.slice();
-      else if (y >= pts[pts.length - 1].y) w = pts[pts.length - 1].w.slice();
+      if (y <= pts[0].y) k = pts[0].k;
+      else if (y >= pts[pts.length - 1].y) k = pts[pts.length - 1].k;
       else for (i = 1; i < pts.length; i++) if (y <= pts[i].y) {
         var a = pts[i - 1], b = pts[i], t = (y - a.y) / Math.max(1, b.y - a.y);
         t = t * t * (3 - 2 * t);
-        w = [0, 1, 2, 3, 4].map(function (k) { return a.w[k] + (b.w[k] - a.w[k]) * t; });
+        k = a.k + (b.k - a.k) * t;
         break;
       }
     }
-    var peak = Math.max.apply(null, w.concat(0.001));
-    cv.forEach(function (c, k) {
-      var o = w[k] / peak;                       // the strongest shader is always fully on, so the backdrop never dims
-      c.style.opacity = o.toFixed(3);
-      c.style.display = o < 0.02 ? 'none' : '';  // hidden canvas = paused shader
-    });
+    cv.style.opacity = k.toFixed(3);
   }
   function req() { if (!pending) { pending = true; requestAnimationFrame(update); } }
   addEventListener('scroll', req, { passive: true });
