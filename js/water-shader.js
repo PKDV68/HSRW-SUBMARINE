@@ -162,7 +162,7 @@
     }
 
     function resize() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5) * opt.quality;
+      var dpr = Math.min(window.devicePixelRatio || 1, opt.maxDpr || 2) * opt.quality; // sharp on retina phones
       var w = Math.max(2, Math.round(canvas.clientWidth * dpr));
       var h = Math.max(2, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -209,8 +209,7 @@
       set: function (next) {
         Object.assign(opt, next);
         applyParams();
-        draw();
-        last = 0;
+        if (!raf) { draw(); last = 0; } // while animating, the next frame picks the change up (keeps time flowing)
         schedule();
       },
       destroy: function () {
