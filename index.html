@@ -1191,6 +1191,12 @@
   .iz-fact h3 { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; text-transform: uppercase; line-height: 1; margin: 0; color: #fff; font-size: clamp(26px, 2.6vw, 34px); text-shadow: 0 1px 14px rgba(3,15,28,.65); }
   .iz-fact p { color: #c4d4e3; font-size: 15.5px; line-height: 1.6; margin-top: 10px; text-shadow: 0 1px 14px rgba(3,15,28,.65); }
   .iz-fact .btn { margin-top: 16px; }
+  /* the poster image stays underneath until the video has a real frame, so phones never show a black stage */
+  video.iz-vid { opacity: 0; transition: opacity .35s; }
+  video.iz-vid.ready { opacity: 1; }
+  .iz-poster { object-fit: contain; }
+  /* phones: blend modes on <video> can render black in mobile WebKit; the video background is pure black anyway */
+  @media (max-width: 900px), (hover: none) { .iz-vid { mix-blend-mode: normal; } .iz-stage { background: #000; } }
   @media (max-width: 700px) { .iz-vid { inset: auto auto 7svh -17.5%; width: 135%; height: auto; aspect-ratio: 16 / 9; transform: none; } }
   @media (max-width: 900px) { .iz-facts { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .iz-facts { grid-template-columns: 1fr; gap: 26px; } .iz-head p { font-size: 16px; } }
@@ -1374,6 +1380,7 @@
         <p>A one-person submarine, named after the shortfin mako, the fastest shark in the sea. No motor, no batteries for propulsion: just the pilot.</p>
         <div class="iz-scroll" aria-hidden="true">Scroll to take it apart</div>
       </div>
+      <img class="iz-vid iz-poster" src="videos/isurus-poster.webp" alt="" aria-hidden="true">
       <video class="iz-vid" src="videos/isurus-scrub.mp4" poster="videos/isurus-poster.webp" muted playsinline preload="auto" aria-label="Exploded view of the Isurus submarine: the parts separate and come back together as you scroll"></video>
     </div>
   </div>
@@ -2810,7 +2817,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 </script>
 <script>
 // Meet Isurus: scrolling scrubs the exploded-view video forwards and backwards
-(()=>{const sec=document.getElementById('isurus'),v=sec&&sec.querySelector('.iz-vid'),pin=sec&&sec.querySelector('.iz-pin'),head=sec&&sec.querySelector('.iz-head');
+(()=>{const sec=document.getElementById('isurus'),v=sec&&sec.querySelector('video.iz-vid'),pin=sec&&sec.querySelector('.iz-pin'),head=sec&&sec.querySelector('.iz-head');
   if(!v||!pin)return;
   v.pause();v.removeAttribute('autoplay');
   let target=0,cur=0,raf=0;
@@ -2824,7 +2831,17 @@ window.addEventListener('DOMContentLoaded',()=>{
   function tick(){raf=0;cur+=(target-cur)*0.16;if(Math.abs(target-cur)<0.0004)cur=target;paint();if(cur!==target||v.seeking)raf=requestAnimationFrame(tick)}
   function kick(){target=progress();if(!raf)raf=requestAnimationFrame(tick)}
   addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);
-  v.addEventListener('loadedmetadata',kick);v.addEventListener('seeked',()=>{if(cur!==target&&!raf)raf=requestAnimationFrame(tick)});
+  v.addEventListener('loadedmetadata',kick);
+  // show the video only once a frame is decoded; until then the poster image underneath stays visible
+  const poster=sec.querySelector('.iz-poster'),show=()=>{if(v.readyState>=2){v.classList.add('ready');if(poster)poster.style.visibility='hidden'}};
+  ['loadeddata','seeked','canplay'].forEach(e=>v.addEventListener(e,show));
+  // phones only fetch and decode video after play(): prime it (muted inline play is allowed), then pause and scrub
+  let primed=false;
+  const prime=()=>{if(primed)return;primed=true;if(v.readyState===0)v.load();
+    const q=v.play();if(q&&q.then)q.then(()=>{v.pause();kick()}).catch(()=>{primed=false});else{v.pause();kick()}};
+  if('IntersectionObserver'in window)new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){prime();if(primed)o.disconnect()}},{rootMargin:'150% 0px'}).observe(sec);else prime();
+  // iOS Low Power Mode blocks play() without a gesture: retry on the first touch
+  addEventListener('touchstart',prime,{passive:true,once:true});addEventListener('pointerdown',prime,{passive:true,once:true});v.addEventListener('seeked',()=>{if(cur!==target&&!raf)raf=requestAnimationFrame(tick)});
   kick();
 })();
 </script>
