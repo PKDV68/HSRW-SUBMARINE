@@ -1297,10 +1297,182 @@
   .tl-src, .foot-links a{display:inline-flex;align-items:center;min-height:44px}
   .foot-bottom a{display:inline-block;padding:13px 0}
 }
+
+/* ===================== Dec 2026 refresh ===================== */
+:root{--panel:#081a2a;--panel-2:#0c2437;--line:rgba(150,195,225,.17);--body:#c4d4e3;--soft:#9db6ca;--orange:#ff8a4c}
+section{padding:clamp(80px,10vw,136px) 0}
+.section-title{font-size:clamp(40px,6vw,76px);line-height:.95;text-wrap:balance}
+.eyebrow{display:none}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+body{background:#010307}
+/* hero: the submarine is the picture */
+.hero{display:block;min-height:max(100svh,min(56vw,800px))}
+.hero-content{padding:clamp(120px,17vh,190px) 28px 0}
+.hero h1{font-size:clamp(50px,9.2vw,138px);line-height:.9;letter-spacing:-.015em}
+.hero p.lead{max-width:400px;font-size:18px;margin-top:clamp(20px,3.4vh,36px);text-shadow:0 1px 14px rgba(1,3,7,.8)}
+.hero-actions{margin-top:28px}
+.hero-sub{position:absolute;z-index:1;right:-5vw;bottom:clamp(20px,6vh,70px);width:min(74vw,max(118svh,62vw));max-width:1700px;pointer-events:none;animation:subIn 1.8s cubic-bezier(.16,.8,.24,1) both}
+.hero-sub::before{content:"";position:absolute;inset:-30% -5% -25% 0;background:radial-gradient(50% 50% at 52% 50%,rgba(20,96,150,.42),rgba(10,50,90,.16) 55%,transparent 100%)}
+.hero-body,.hero-prop{position:relative;display:block;height:auto}
+.hero-body{width:100%}
+.hero-prop{position:absolute;left:79.347%;top:9.143%;width:18.241%}
+@keyframes subIn{from{opacity:0;transform:translateX(9%)}to{opacity:1;transform:none}}
+.hero-race{position:absolute;z-index:2;left:max(28px,calc((100vw - 1180px)/2 + 28px));bottom:clamp(24px,5vh,48px);color:#fff;line-height:1.2}
+.hero-race b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.hero-race span{font-size:15px;color:var(--body);text-decoration:underline;text-decoration-color:rgba(79,209,232,.5);text-underline-offset:4px}
+.hero-race:hover span{text-decoration-color:var(--cyan)}
+@media(max-width:860px){
+  .hero{min-height:0;padding-bottom:36px}
+  .hero-content{padding:112px 20px 0}
+  .hero h1{font-size:clamp(46px,15vw,104px)}
+  .hero p.lead{max-width:34em;font-size:17px}
+  .hero-sub{position:relative;right:auto;bottom:auto;width:165vw;margin:6px 0 18px -3vw}
+  .hero-actions{gap:10px}.hero-actions .btn{padding:14px 15px;font-size:12px!important;letter-spacing:.05em}
+  .hero-race{position:relative;left:auto;bottom:auto;display:block;padding:0 20px}
+}
+@media(prefers-reduced-motion:reduce){.hero-sub,.hero h1,.hero p.lead,.hero-actions{animation:none;opacity:1}.reveal{opacity:1;transform:none;transition:none}}
+
+/* about */
+.about-grid{margin-top:clamp(28px,4vw,48px)}
+.about-copy p{font-size:17px;line-height:1.7}
+.about-grid img{box-shadow:none}
+
+/* Isurus stage: what you are looking at, while it comes apart */
+.iz-head h2{font-size:clamp(56px,9vw,128px);margin-top:0;line-height:.9}
+.iz-caps{position:absolute;z-index:3;top:clamp(104px,14vh,150px);left:clamp(20px,5vw,90px);width:min(330px,20.5vw);pointer-events:none}
+.iz-cap{position:absolute;inset:0 0 auto;opacity:0;will-change:opacity,transform}
+.iz-cap h3{font-size:clamp(30px,3vw,44px);line-height:.95;text-transform:uppercase;color:#fff}
+.iz-cap p{margin-top:12px;font-size:16px;line-height:1.6;color:var(--body)}
+.iz-labels{position:absolute;z-index:2;left:50%;top:50%;width:min(100vw,177.78svh);aspect-ratio:16/9;transform:translate(-50%,calc(-50% + 4vh));pointer-events:none;opacity:0;transition:opacity .35s}
+.iz-labels.on{opacity:1}
+.iz-labels span{position:absolute;white-space:nowrap;font-size:clamp(12px,1vw,15px);font-weight:600;line-height:1;color:#e6f1f9;text-shadow:0 0 8px #020810,0 0 8px #020810}
+.iz-labels span::before{content:"";position:absolute;top:50%;width:22px;height:1px;background:var(--cyan)}
+.iz-labels .r{transform:translate(28px,-50%)}.iz-labels .r::before{right:calc(100% + 6px)}
+.iz-labels .l{transform:translate(calc(-100% - 28px),-50%)}.iz-labels .l::before{left:calc(100% + 6px)}
+@media(max-width:1150px){.iz-labels{display:none}.iz-caps{width:300px}}
+@media(max-width:900px){.iz-caps{top:96px;left:20px;right:20px;width:auto}.iz-cap h3{font-size:38px}}
+.iz-after{padding-top:20px}
+.iz-3d{max-width:1124px;border-radius:0;border-color:var(--line);background:var(--panel)}
+@media(max-width:1180px){.iz-3d{margin-left:28px;margin-right:28px}}
+@media(max-width:860px){.iz-3d{margin-left:20px;margin-right:20px}}
+.iz-3d h3{margin-top:0}
+
+/* race */
+.race{color:#fff}
+.race-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,88px);align-items:start}
+.race .section-title,.hn .section-title{color:#fff}
+.race-main p{margin-top:20px;font-size:17px;line-height:1.7;color:var(--body);max-width:34em}
+.race-main .btn{margin-top:30px}
+.race-prog h3{font-size:28px;color:#fff;letter-spacing:0}
+.race-bar{display:flex;gap:4px;margin-top:16px}
+.race-bar i{flex:1;height:10px;background:transparent;border:1px solid #46637b}
+.race-bar i.done{background:var(--cyan);border-color:var(--cyan)}
+.race-bar i.progress{background:linear-gradient(90deg,var(--cyan) 50%,transparent 50%);border-color:var(--cyan)}
+.race-prog ul{list-style:none;margin-top:14px}
+.race-prog li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px;color:#fff}
+.race-prog li span{color:var(--soft);font-size:15px}
+.race-prog li.done span{color:var(--cyan)}
+.race-prog li.todo{color:var(--soft)}
+.race-upd{margin-top:14px;font-size:14px;color:var(--soft)}
+@media(max-width:860px){.race-grid{grid-template-columns:1fr}}
+
+/* dark panels everywhere, so cards belong to the page */
+.tl-card,.team-card,.tier,.cf,.tm-card{background:var(--panel)!important;border:1px solid var(--line)!important;color:#fff!important;box-shadow:none!important}
+.tl-card,.team-card,.cf,.crew-banner{border-top:1px solid var(--line)!important}
+.crew-banner{border:0!important}
+.team-card:hover{transform:none;border-color:rgba(79,209,232,.6)!important}
+.tl-lead{font-size:17px;max-width:38em}
+.tl-stats{gap:0 28px;margin-top:44px}
+.tl-stats>div{background:none;border:0;border-top:1px solid var(--line);padding:16px 0 0}
+.tl-stats b{color:#fff;font-size:clamp(48px,6vw,76px)}
+.tl-stats>div>span{color:var(--soft);font-size:15px;font-weight:400}
+.tl-f{background:var(--panel-2);border-color:transparent;color:#dce8f2}
+.tl-f.on{background:var(--cyan);color:var(--navy-deep);border-color:transparent}
+.tl-year{color:var(--cyan)}
+.tl-body h3{color:#fff}
+.tl-body p,.tl.packed .tl-body p{color:var(--body);font-size:14.5px}
+.tl-chips span{background:rgba(150,195,225,.13);color:#d3e2ee}
+.tl-chips .aw{background:#f2c230;color:#2d2100}
+.tl-chips .boat{background:rgba(150,195,225,.13);color:#d3e2ee}
+.tl-item.star .tl-card{border-color:#f2c230!important}
+.tl-src{background:rgba(79,209,232,.16);color:#8fe6f5}
+.tl-src:hover{background:var(--cyan);color:var(--navy-deep)}
+.tl.packed .tl-line,.tl-item::before{background:#35526a}
+.tl-course .crs{stroke:#46637b}
+.tl-era span{background:var(--panel-2);letter-spacing:.03em}
+
+/* team */
+.team-grid.four{grid-template-columns:repeat(4,1fr)}
+.dept{border-bottom:0!important;padding-bottom:0;margin-top:64px}
+.dept h3{font-size:32px;letter-spacing:0}
+.dept p{font-size:16px}
+.dept-pair{display:grid;grid-template-columns:calc(60% - 7.2px) minmax(0,1fr);gap:18px}
+.team-grid.three{grid-template-columns:repeat(3,1fr)}.team-grid.two{grid-template-columns:repeat(2,1fr)}
+.dept-events .dept,.dept-media .dept{min-height:66px;align-content:start}
+.team-info h4{color:#fff;font-size:24px}
+.team-info span,.tm-role{color:var(--cyan);font-size:14px}
+.team-tags i{background:rgba(150,195,225,.13);color:#d3e2ee;font-weight:500;font-size:12px}
+.tm-body h3{color:#fff}.tm-study{color:var(--soft)}.tm-bio{color:var(--body)}
+.tm-nav button{background:var(--panel-2);color:#fff}.tm-nav button:hover{background:var(--cyan);color:var(--navy-deep)}
+.tm-x{background:rgba(255,255,255,.1);color:#fff}
+@media(max-width:980px){.team-grid.four,.team-grid.three,.team-grid.two{grid-template-columns:1fr 1fr}.dept-pair{grid-template-columns:1fr;gap:0}}
+@media(max-width:980px){.team-grid>.team-card:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:calc(50% - 9px) 1fr}.team-grid>.team-card:last-child:nth-child(odd)::after{right:auto;left:calc(50% - 51px)}}
+
+/* news on the home page */
+.hn{color:#fff}
+.hn-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.hn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px}
+.hn-card img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--panel)}
+.hn-card h3{font-size:28px;color:#fff;margin-top:16px;letter-spacing:0;text-wrap:balance}
+.hn-card time{display:block;margin-top:6px;font-size:14px;color:var(--soft)}
+.hn-card p{margin-top:8px;font-size:16px;color:var(--body)}
+.hn-card:hover h3{color:var(--cyan)}
+@media(max-width:860px){.hn-grid{grid-template-columns:1fr;gap:36px}}
+
+/* sponsors */
+.sponsors,.connect{text-align:left}
+.sponsors .lead{margin:20px 0 0;font-size:17px;line-height:1.7}
+.sponsors .lead a{color:#8fe6f5;text-decoration:underline;text-underline-offset:3px}
+.partners small{text-transform:none;letter-spacing:0;font-size:15px;font-weight:400}
+.sponsor-row{justify-content:flex-start}
+.tier h3{color:#fff;letter-spacing:0;font-size:34px}
+.tier .price{color:var(--cyan);font-size:17px}
+.tier li,.tier.top li{color:var(--body);font-size:15px}
+.tier li::before{border-color:var(--cyan)}
+.tier.top{background:linear-gradient(170deg,#0f4a68,var(--panel) 75%)!important;border-color:rgba(79,209,232,.5)!important}
+.tier:not(.top) .btn{background:var(--panel-2);color:#fff}
+.tier:not(.top) .btn:hover{background:var(--cyan);color:var(--navy-deep)}
+.tier-note{color:var(--body);font-size:16px}
+.tier-note a{color:#8fe6f5;text-decoration:underline;text-underline-offset:3px}
+
+/* form */
+.connect .cf-topics legend,.cf-f span{color:#dce8f2;font-size:14px}
+.cf-topics span{color:#dce8f2;border-color:#46637b}
+.cf-topics input:checked+span{background:var(--cyan);border-color:var(--cyan);color:var(--navy-deep)}
+.cf-f input,.cf-f textarea{background:#04101b;border-color:#46637b;color:#fff;font-size:16px}
+.cf-f input:focus,.cf-f textarea:focus{background:#04101b;border-color:var(--cyan)}
+.cf-consent{color:var(--body);font-size:14px}.cf-consent a{color:#8fe6f5;text-decoration:underline}
+.cf-consent input{accent-color:var(--cyan)}
+.cf-consent.bad span,.cf-status.err{color:#ff9d92}.cf-status.ok{color:#7be0b0}
+.g-tab.on{color:var(--navy-deep)}
+#game .g-intro{font-size:17px;color:var(--body)}
+.foot-bottom{color:#93a9bc}
+.hero,.iz{padding:0!important}
+.iz-fade.bot{height:110px}.iz-fade.top{height:160px}
+.history{padding-bottom:30px}
+.dept-events .dept,.dept-media .dept{min-height:74px}
+.iz-head{top:clamp(100px,12vh,130px)}.iz-head h2{font-size:clamp(56px,7.4vw,108px)}
+.iz-after{display:flow-root}
+.iz-3d h3{text-wrap:balance}
+.hero-race span{display:inline-block;margin-top:6px}
+@media(max-width:860px){.tl-stats{row-gap:26px}}
+@media(max-width:700px){.iz-vid{width:104%;left:-2%;bottom:20svh}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SportsTeam","name":"HSRW Submarine Team","alternateName":["HSRW Submarine","HSRW Submarine Club","ISURUS"],"url":"https://hsrwsubmarine.de/","logo":"https://hsrwsubmarine.de/img/logo.webp","image":"https://hsrwsubmarine.de/og-image.jpg","description":"Student team at Hochschule Rhein-Waal in Kleve that designs, builds and races human-powered submarines. Current submarine: Isurus, racing at the eISR Ship Tank Trials 2027.","email":"submarine-team@hsrw.org","sport":"Human-powered submarine racing","memberOf":{"@type":"CollegeOrUniversity","name":"Hochschule Rhein-Waal","url":"https://www.hochschule-rhein-waal.de/"},"address":{"@type":"PostalAddress","streetAddress":"Marie-Curie-Straße 1","postalCode":"47533","addressLocality":"Kleve","addressCountry":"DE"},"sameAs":["https://www.instagram.com/hsrw.submarine"]}
 </script>
+<noscript><style>.reveal,.iz-cap{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
 <div id="bgStack" aria-hidden="true"><canvas id="bgLines"></canvas></div>
@@ -1336,25 +1508,25 @@
 <!-- ================= HERO ================= -->
 <main id="main">
 <section class="hero" id="top">
-  <div class="hero-media">
-  </div>
   <div class="hero-content">
-    <div class="hero-eyebrow">HSRW Submarine Team &middot; Human-Powered Engineering</div>
-    <h1>Engineering<br><span class="accent">Beneath the Surface</span></h1>
-    <p class="lead">Students at Hochschule Rhein-Waal designing, building and racing a human-powered submarine.</p>
+    <h1>Engineering<br>beneath the surface</h1>
+    <p class="lead">We are students at Hochschule Rhein-Waal in Kleve. We design, build and race a submarine that runs on nothing but its pilot’s legs.</p>
     <div class="hero-actions">
-      <a href="#team" class="btn btn-solid">Meet the Team</a>
-      <a href="stt-2027/" class="btn btn-ghost">Race 2027</a>
+      <a href="teardown/" class="btn btn-solid">Explore Isurus in 3D</a>
+      <a href="#team" class="btn btn-ghost">Meet the team</a>
     </div>
   </div>
-  <div class="scroll-cue"><span class="line"></span>Scroll</div>
+  <div class="hero-sub">
+    <img class="hero-body" src="img/isurus/hero.webp" srcset="img/isurus/hero-1200.webp 1200w, img/isurus/hero.webp 1990w" sizes="(max-width: 860px) 165vw, 74vw" width="1990" height="700" alt="Isurus from the side: a blue hull with white and light-blue waves, a clear nose with the pilot’s head visible inside, and orange-tipped fins and propeller" fetchpriority="high" decoding="async">
+    <picture><source media="(max-width: 860px), (prefers-reduced-motion: reduce)" srcset="img/isurus/prop-still.webp"><img class="hero-prop" src="img/isurus/prop.webp" width="363" height="511" alt="" decoding="async"></picture>
+  </div>
+  <a class="hero-race" href="#race"><b id="heroDays">July 2027</b><span id="heroDaysTxt">Ship Tank Trials in Haslar, UK</span></a>
 </section>
 
 <!-- ================= ABOUT ================= -->
 <section id="about">
   <div class="wrap">
     <div class="reveal">
-      <span class="eyebrow">About</span>
       <h2 class="section-title">Who We Are</h2>
     </div>
     <div class="about-grid">
@@ -1374,39 +1546,47 @@
   <div class="iz-pin">
     <div class="iz-stage">
       <div class="iz-head">
-        <span class="eyebrow">The submarine</span>
         <h2>Meet Isurus</h2>
         <p>A one-person submarine, named after the shortfin mako, the fastest shark in the sea. No motor, no batteries for propulsion: just the pilot.</p>
         <div class="iz-scroll" aria-hidden="true">Scroll to take it apart</div>
       </div>
       <img class="iz-vid iz-poster" src="videos/isurus-poster.webp" alt="" aria-hidden="true">
-      <video class="iz-vid" src="videos/isurus-scrub.mp4" muted playsinline preload="auto" aria-label="Exploded view of the Isurus submarine: the parts separate and come back together as you scroll"></video>
+      <video class="iz-vid" data-src="/videos/isurus-scrub.mp4" data-src-small="/videos/isurus-scrub-1280.mp4" muted playsinline preload="none" aria-label="Exploded view of the Isurus submarine: the parts separate and come back together as you scroll"></video>
+      <div class="iz-labels" aria-hidden="true">
+        <span class="l" style="left:36.2%;top:12.8%">Safety buoy</span>
+        <span class="r" style="left:65.6%;top:17.4%">Hinged hatch</span>
+        <span class="l" style="left:31.6%;top:35.3%">Steering gearbox</span>
+        <span class="r" style="left:89.4%;top:60%">Clear nose</span>
+        <span class="l" style="left:28%;top:62.6%">Propeller and shaft</span>
+        <span class="r" style="left:55.8%;top:71.4%">Backup air tank</span>
+        <span class="r" style="left:81%;top:69%">Joystick</span>
+        <span class="r" style="left:65%;top:82%">Main air tank</span>
+        <span class="l" style="left:41.4%;top:77%">Steering cables</span>
+      </div>
+      <div class="iz-caps">
+        <div class="iz-cap" data-in=".11" data-out=".25">
+          <h3>A clear nose</h3>
+          <p>The whole nose is transparent polycarbonate. The pilot sees where they are going, and the safety divers can always see the pilot’s face.</p>
+        </div>
+        <div class="iz-cap" data-in=".27" data-out=".40">
+          <h3>Flooded on purpose</h3>
+          <p>The hull fills with water, so the pilot breathes from a scuba tank. A second, separate tank is there as backup.</p>
+        </div>
+        <div class="iz-cap" data-in=".43" data-out=".68">
+          <h3>Pure muscle power</h3>
+          <p>The pilot pedals, and a shaft turns the propeller at the back. Interchangeable propellers are tuned for each race event.</p>
+        </div>
+        <div class="iz-cap" data-in=".85" data-out="1.1">
+          <h3>Built in Kleve</h3>
+          <p>A fibreglass and cork shell, laminated in the university lab from our own mould.</p>
+        </div>
+      </div>
     </div>
   </div>
   <div class="iz-after">
-  <div class="iz-facts">
-    <div class="iz-fact">
-      <h3>A clear nose</h3>
-      <p>The whole nose is transparent polycarbonate. The pilot sees where they are going, and the safety divers can always see the pilot’s face.</p>
-    </div>
-    <div class="iz-fact">
-      <h3>Built in Kleve</h3>
-      <p>A fibreglass and cork shell, laminated in the university lab from our own mould. Inside, the hull floods with water, so the pilot breathes from a scuba tank.</p>
-    </div>
-    <div class="iz-fact">
-      <h3>Pure muscle power</h3>
-      <p>The pilot pedals, and a shaft turns the propeller at the back. Interchangeable propellers are tuned for each race event.</p>
-    </div>
-    <div class="iz-fact">
-      <h3>Next stop: Haslar</h3>
-      <p>In July 2027 Isurus races against university teams from across Europe at the eISR Ship Tank Trials in the UK.</p>
-      <a class="btn btn-solid" href="stt-2027/">See the race</a>
-    </div>
-  </div>
   <a class="iz-3d" href="teardown/">
     <img src="img/teardown-preview.webp" width="1200" height="672" loading="lazy" alt="Exploded 3D view of Isurus: hull, nose, hatch, pilot, air tanks, steering gearbox, fins and propeller pulled apart">
     <div class="iz-3d-txt">
-      <span class="eyebrow">Interactive</span>
       <h3>Take Isurus apart in 3D</h3>
       <p>Explode the real CAD model, see through the hull and watch the drive, steering, safety buoy and hatch at work, with the numbers behind every system.</p>
       <span class="btn btn-solid">Open the 3D view</span>
@@ -1416,13 +1596,30 @@
   <div class="iz-fade bot" aria-hidden="true"></div>
 </section>
 
+<!-- ================= RACE ================= -->
+<section id="race" class="race">
+  <div class="wrap race-grid">
+    <div class="race-main">
+      <h2 class="section-title">Road to Haslar</h2>
+      <p>From 10 to 16 July 2027 Isurus races against university teams from across Europe at the eISR Ship Tank Trials, in a 270-metre indoor test tank in Gosport, UK.</p>
+      <p>Four events test pulling force, acceleration, steering and sustained speed. Before any of them, the submarine has to pass a safety inspection and a wet test.</p>
+      <a class="btn btn-solid" href="stt-2027/">See how the race works</a>
+    </div>
+    <div class="race-prog" id="raceProg" hidden>
+      <h3 id="raceSum"></h3>
+      <div class="race-bar" id="raceBar" aria-hidden="true"></div>
+      <ul id="raceList"></ul>
+      <p class="race-upd" id="raceUpd"></p>
+    </div>
+  </div>
+</section>
+
 <!-- ================= VIDEO SERIES ================= -->
 <!-- hidden for now, restore by removing this comment wrapper
 <section id="videos" class="vt" aria-label="Isurus video series">
   <div class="wrap">
     <div class="vt-head reveal">
       <div>
-        <span class="eyebrow">Isurus series</span>
         <h2 class="section-title">The maths, animated</h2>
         <p>Short animated episodes on the physics behind Isurus: drag, the propeller and the pilot, stability and the tow point, straight from the simulator we design it with.</p>
       </div>
@@ -1442,15 +1639,14 @@
 <section id="history" class="history tl-section">
   <div class="wrap">
     <div class="reveal">
-      <span class="eyebrow">Our Story</span>
       <h2 class="section-title">Thirteen Years Underwater</h2>
       <p class="tl-lead">The boats have changed and so have the teams. The goal hasn’t: build a human-powered submarine and race it. Here is the path so far, and where we stand now.</p>
     </div>
     <div class="tl-stats reveal">
-      <div><b><span class="counter" data-target="13">0</span></b><span>Years since our first race</span></div>
-      <div><b><span class="counter" data-target="5">0</span></b><span>Submarine designs</span></div>
-      <div><b><span class="counter" data-target="14">0</span></b><span>Prizes and podiums</span></div>
-      <div><b><span class="counter" data-target="1">0</span></b><span>Overall title (2022)</span></div>
+      <div><b><span class="counter" data-target="13">13</span></b><span>Years since our first race</span></div>
+      <div><b><span class="counter" data-target="5">5</span></b><span>Submarine designs</span></div>
+      <div><b><span class="counter" data-target="14">14</span></b><span>Prizes and podiums</span></div>
+      <div><b><span class="counter" data-target="1">1</span></b><span>Overall title (2022)</span></div>
     </div>
     <div class="tl-filter reveal" role="group" aria-label="Filter by submarine">
       <button type="button" class="tl-f on" data-f="all">All years</button>
@@ -1558,7 +1754,7 @@
     <figure class="tl-photo crew"><img loading="lazy" decoding="async" src="img/team/crew-selfie.webp" srcset="img/team/crew-selfie-700.webp 700w, img/team/crew-selfie.webp 1200w" sizes="(max-width: 900px) 80vw, 340px" width="1200" height="1600" alt="Team selfie of the 2026 HSRW Submarine crew waving on campus"><figcaption>The 2026 crew</figcaption></figure>
     <div class="tl-body"><div class="tl-year">2026</div><h3>We are rebuilding</h3>
     <p>A new team of thirteen is restarting the project: a new hull in development, a new emblem, and one clear goal. Get back in the water and race again.</p>
-    <div class="tl-chips"><a class="tl-src" href="stt-2027/">Next stop: eISR 2027 →</a><span class="sp">Sponsors welcome</span></div>
+    <div class="tl-chips"><a class="tl-src" href="stt-2027/">Next stop: eISR 2027</a><span class="sp">Sponsors welcome</span></div>
     <a class="btn btn-solid tl-cta" href="mailto:submarine-team@hsrw.org">Join the journey</a></div>
   </div>
 </article>
@@ -1570,12 +1766,11 @@
 <section id="team">
   <div class="wrap">
     <div class="reveal">
-      <span class="eyebrow">The Crew</span>
       <h2 class="section-title">Meet the Team</h2>
     </div>
-    <figure class="crew-banner reveal"><img src="img/team/crew-crane.webp" srcset="img/team/crew-crane-900.webp 900w, img/team/crew-crane.webp 1800w" sizes="(max-width: 1100px) 100vw, 1100px" alt="The HSRW Submarine Team in matching blue hoodies on the harbour boardwalk in Kleve" loading="lazy" decoding="async" width="1800" height="1350"><figcaption>The 2026 crew · Kleve harbour</figcaption></figure>
-    <div class="dept reveal"><h3>Board</h3><span>3 people + advisor</span><p>The elected board running the club, with our faculty advisor</p></div>
-    <div class="team-grid">
+    <figure class="crew-banner reveal"><img src="img/team/crew-crane.webp" srcset="img/team/crew-crane-900.webp 900w, img/team/crew-crane.webp 1800w" sizes="(max-width: 1100px) 100vw, 1100px" alt="The HSRW Submarine Team in matching blue hoodies on the harbour boardwalk in Kleve" loading="lazy" decoding="async" width="1800" height="1350"><figcaption>The 2026 crew at Kleve harbour</figcaption></figure>
+    <div class="dept reveal"><h3>Board</h3><p>The elected board running the club, with our faculty advisor</p></div>
+    <div class="team-grid four">
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
         <div class="team-photo"><img src="img/team/joana.webp" alt="Joana" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Joana</h4><span>Captain</span><div class="team-tags"><i>Organisation</i><i>Management</i></div><p class="team-study" hidden>Bionics, M.Sc.</p><p class="team-bio" hidden>I’m Joana, a Master’s student in Bionics with a background in Bioengineering. I get genuinely excited about science, engineering and turning ideas into reality. As Team Captain, I want to encourage our generation to think beyond passing exams, take initiative and experience the excitement of actually creating something. To me, this project is about connecting ambitions. Everyone has something valuable to bring to the table.</p></div>
@@ -1593,12 +1788,8 @@
         <div class="team-info"><h4>Prof. William Megill</h4><span>Faculty Advisor &amp; Engineering Lead</span><div class="team-tags"><i>Bionics, Sensors &amp; Robotics</i></div><p class="team-study" hidden>Professor for Bionics, HSRW</p><p class="team-bio" hidden>William supervises the team and leads its engineering. He is Professor for Bionics at Hochschule Rhein-Waal and Race Director of the European International Submarine Races.</p></div>
       </div>
     </div>
-    <div class="dept reveal"><h3>Engineering</h3><span>6 people</span><p>Design, analysis and the build of Isurus</p></div>
+    <div class="dept reveal"><h3>Engineering</h3><p>Design, analysis and the build of Isurus, led by Pablo K.</p></div>
     <div class="team-grid">
-      <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/pablo-k.webp" alt="Pablo K." loading="lazy" decoding="async" width="720" height="900"></div>
-        <div class="team-info"><h4>Pablo K.</h4><span>Chief Engineer</span><div class="team-tags"><i>All subsystems</i><i>CAD</i><i>Testing</i><i>Pilot</i></div><p class="team-study" hidden>Mechatronic Systems Engineering, B.Sc.</p><p class="team-bio" hidden>As chief engineer, Pablo coordinates the engineering team and works across every subsystem of Isurus, from CAD to testing. He is one of the club’s founding members and our pilot.</p></div>
-      </div>
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
         <div class="team-photo"><img src="img/team/furkan.webp" alt="Furkan" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Furkan</h4><span>Engineer</span><div class="team-tags"><i>Analysis &amp; Computation</i><i>Hull &amp; Control</i></div><p class="team-study" hidden>Mechanical Engineering, M.Sc.</p><p class="team-bio" hidden>Furkan is our analysis engineer. He checks the hull and the control system with calculations and simulations before anything gets built.</p></div>
@@ -1620,8 +1811,10 @@
         <div class="team-info"><h4>Adriana</h4><span>Engineer</span><div class="team-tags"><i>CAD</i></div><p class="team-study" hidden>Mechanical Engineering, B.Sc.</p><p class="team-bio" hidden>Adriana designs parts and assemblies for Isurus in CAD and helps shape how the submarine fits together.</p></div>
       </div>
     </div>
-    <div class="dept reveal"><h3>Social Media &amp; Marketing</h3><span>3 people</span><p>Telling the story and finding the partners</p></div>
-    <div class="team-grid">
+    <div class="dept-pair">
+      <div class="dept-media">
+        <div class="dept reveal"><h3>Social media &amp; marketing</h3><p>Telling the story and finding the partners</p></div>
+        <div class="team-grid three">
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
         <div class="team-photo"><img src="img/team/louisa.webp" alt="Louisa" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Louisa</h4><span>Social Media</span><p class="team-study" hidden>International Relations, B.Sc.</p><p class="team-bio" hidden>Louisa runs our social media and tells the team’s story online.</p></div>
@@ -1634,9 +1827,11 @@
         <div class="team-photo"><img src="img/team/ben.webp" alt="Ben" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Ben</h4><span>Social Media &amp; Events</span><p class="team-study" hidden>Bioengineering, B.Sc.</p><p class="team-bio" hidden>Ben works across social media, events and operations, and helps wherever the team needs a hand.</p></div>
       </div>
-    </div>
-    <div class="dept reveal"><h3>Events</h3><span>3 people</span><p>Organising everything around the team</p></div>
-    <div class="team-grid">
+        </div>
+      </div>
+      <div class="dept-events">
+        <div class="dept reveal"><h3>Events</h3><p>Organising everything around the team, with Ben</p></div>
+        <div class="team-grid two">
       <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
         <div class="team-photo"><img src="img/team/andres.webp" alt="Andres" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Andres</h4><span>Event Management</span><p class="team-study" hidden>Agribusiness, B.Sc.</p><p class="team-bio" hidden>Andres organises our events and the logistics around the team.</p></div>
@@ -1645,10 +1840,22 @@
         <div class="team-photo"><img src="img/team/carolina.webp" alt="Carolina" loading="lazy" decoding="async" width="720" height="900"></div>
         <div class="team-info"><h4>Carolina</h4><span>Event Management</span><p class="team-study" hidden>International Relations, B.Sc.</p><p class="team-bio" hidden>Carolina plans and runs our events together with Andres.</p></div>
       </div>
-      <div class="team-card reveal" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="team-photo"><img src="img/team/ben.webp" alt="Ben" loading="lazy" decoding="async" width="720" height="900"></div>
-        <div class="team-info"><h4>Ben</h4><span>Events &amp; Social Media</span><p class="team-study" hidden>Bioengineering, B.Sc.</p><p class="team-bio" hidden>Ben works across social media, events and operations, and helps wherever the team needs a hand.</p></div>
+        </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NEWS (filled by tools/build_news.py) ================= -->
+<section id="news" class="hn">
+  <div class="wrap">
+    <div class="hn-head"><h2 class="section-title">Latest news</h2><a class="btn btn-ghost" href="news/">All news</a></div>
+    <div class="hn-grid">
+<!-- NEWS:START -->
+<a class="hn-card" href="news/new-website/"><img loading="lazy" decoding="async" src="/og-image.jpg" alt="Isurus submarine artwork with the words Engineering beneath the surface"><h3>Our new website is live</h3><time datetime="2026-11-30">30 November 2026</time><p>hsrwsubmarine.de is our new home online, with the team, our history since 2013, games, a dive school and everything sponsors need to know.</p></a>
+<a class="hn-card" href="news/isurus-takes-shape/"><img loading="lazy" decoding="async" src="/trim/assets/isurus-render.webp" alt="Side view rendering of Isurus, a blue submarine with white wave stripes and a clear nose"><h3>Isurus takes shape in CAD</h3><time datetime="2026-11-26">26 November 2026</time><p>A clear nose, a hinged hatch and a safety buoy that deploys on its own. Here is what the engineering team designed for Isurus this month.</p></a>
+<a class="hn-card" href="news/team-photo-shoot/"><img loading="lazy" decoding="async" src="/img/news/photoshoot-2026.webp" srcset="/img/news/photoshoot-2026-900.webp 900w, /img/news/photoshoot-2026.webp 1600w" sizes="(max-width: 860px) 92vw, 360px" alt="The 2026 HSRW Submarine Team in matching blue hoodies at Kleve harbour"><h3>New hoodies, new crew</h3><time datetime="2026-10-19">19 October 2026</time><p>Thirteen students, one advisor and a row of light-blue hoodies with our names on them. The 2026 crew got together at Kleve harbour for our first team photo shoot.</p></a>
+<!-- NEWS:END -->
     </div>
   </div>
 </section>
@@ -1656,7 +1863,6 @@
 <!-- ================= SPONSORS ================= -->
 <section class="sponsors" id="sponsors">
   <div class="wrap reveal">
-    <span class="eyebrow">Sponsors &amp; Partners</span>
     <h2 class="section-title">Join the Crew</h2>
     <p class="lead">Isurus races at the <a href="stt-2027/">eISR Ship Tank Trials</a> in Haslar, UK, in July 2027. Every part of her is built by students, and every sponsor gets a place on board, from a logo on the hull to your own miniature Isurus.</p>
 
@@ -1706,7 +1912,6 @@
 <!-- ================= GAMES ================= -->
 <section id="game">
   <div class="wrap">
-    <span class="eyebrow">Play Along</span>
     <h2 class="section-title">Dive Into the Games</h2>
     <p class="g-intro">Five games about submarines, sea life and the physics of diving, including a sub builder where you design and race your own. Pick one and see how deep you can go.</p>
 
@@ -1774,7 +1979,6 @@
 <!-- ================= CONNECT ================= -->
 <section id="connect" class="connect">
   <div class="wrap reveal">
-    <span class="eyebrow">Connect With Us</span>
     <h2 class="section-title">Get in Touch</h2>
     <div class="cf-grid">
       <div class="cf-side">
@@ -2706,12 +2910,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // along the page: [fraction of the section from its top, section, strength 0..1, look]
   var map = [
-    ['top', '#top', 1, 'moon'], [0.7, '#top', 0.9, 'moon'], ['bottom', '#top', 0.55, 'moon'],
+    ['top', '#top', 0.4, 'moon'], [0.7, '#top', 0.4, 'moon'], ['bottom', '#top', 0.35, 'moon'],
     [0.5, '#about', 0.3, 'abyss'],
     ['top', '#isurus', 0.25, 'abyss'], [0.2, '#isurus', 0.1, 'abyss'], [0.75, '#isurus', 0.1, 'abyss'], ['bottom', '#isurus', 0.3, 'abyss'],
+    [0.5, '#race', 0.3, 'moon'],
     [0.5, '#videos', 0.4, 'moon'],
     [0.5, '#history', 0.3, 'ember'],
     [0.5, '#team', 0.35, 'reef'],
+    [0.5, '#news', 0.3, 'reef'],
     [0.5, '#sponsors', 0.3, 'moon'],
     [0.5, '#game', 0.55, 'reef'],
     [0.5, '#connect', 0.3, 'abyss'],
@@ -2768,6 +2974,22 @@ window.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <script>
+// Days to the race, and how far the build is (same stt-2027/progress.json as the race page)
+(()=>{const de=document.documentElement.lang==='de',$=id=>document.getElementById(id),n=Math.ceil((new Date('2027-07-10T09:00:00+01:00')-Date.now())/864e5);
+  if(n>0){$('heroDays').textContent=n+(de?(n===1?' Tag':' Tage'):(n===1?' day':' days'));$('heroDaysTxt').textContent=de?'bis zum Rennen in Haslar, UK':'until we race in Haslar, UK'}
+  const D={'Design in CAD':'Konstruktion im CAD','Emergency buoy and hatch':'Notboje und Luke','Air system':'Luftversorgung','Steering':'Steuerung','Propulsion':'Antrieb','Hull':'Rumpf','Transport trolley':'Transportwagen','Dive certificates':'Tauchscheine','Design report':'Konstruktionsbericht','Funding':'Finanzierung'},
+    L=de?{done:'fertig',progress:'in Arbeit',todo:'offen'}:{done:'done',progress:'in progress',todo:'to do'};
+  fetch('/stt-2027/progress.json',{cache:'no-cache'}).then(r=>r.json()).then(p=>{
+    const rank={done:0,progress:1,todo:2},it=(p.items||[]).filter(i=>i.status in rank).sort((a,b)=>rank[a.status]-rank[b.status]);if(!it.length)return;
+    const c=k=>it.filter(i=>i.status===k).length;
+    $('raceSum').textContent=de?c('done')+' fertig, '+c('progress')+' in Arbeit, '+c('todo')+' offen':c('done')+' done, '+c('progress')+' in progress, '+c('todo')+' to go';
+    it.forEach(i=>{const b=document.createElement('i');b.className=i.status;$('raceBar').appendChild(b);
+      const li=document.createElement('li'),s=document.createElement('span');li.className=i.status;li.textContent=de&&D[i.name]||i.name;s.textContent=L[i.status];li.appendChild(s);$('raceList').appendChild(li)});
+    if(p.updated)$('raceUpd').textContent=(de?'Stand: ':'Updated ')+new Date(p.updated+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'long',year:'numeric'});
+    $('raceProg').hidden=false}).catch(()=>{});
+})();
+</script>
+<script>
 // Contact form: sends to api/contact.php (saved on the server and emailed to the team)
 (()=>{const f=document.getElementById('cf');if(!f)return;const de=document.documentElement.lang==='de',st=document.getElementById('cfStatus'),t0=Date.now();
   const M=de?{ok:'Danke! Ihre Nachricht ist angekommen. Wir melden uns bald.',invalid:'Bitte füllen Sie Name, eine gültige E-Mail-Adresse und eine Nachricht (mindestens 10 Zeichen) aus.',consent:'Bitte stimmen Sie der Datenschutzerklärung zu.',rate:'Zu viele Nachrichten in kurzer Zeit. Bitte versuchen Sie es später noch einmal.',server:'Das hat leider nicht geklappt. Bitte schreiben Sie uns an submarine-team@hsrw.org.',sending:'Wird gesendet…'}
@@ -2822,11 +3044,14 @@ window.addEventListener('DOMContentLoaded',()=>{
   if(!v||!pin)return;
   v.pause();v.removeAttribute('autoplay');
   let target=0,cur=0,raf=0;
+  const caps=[...sec.querySelectorAll('.iz-cap')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out})),labels=sec.querySelector('.iz-labels');
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   function progress(){const r=pin.getBoundingClientRect(),total=pin.offsetHeight-innerHeight;return clamp(-r.top/total,0,1)}
   function paint(){
     const p=cur;
     if(head){const f=clamp(p/0.07,0,1);head.style.opacity=1-f;head.style.transform='translateY('+(-f*60)+'px)'}
+    caps.forEach(c=>{const o=clamp(Math.min((p-c.a)/.025,(c.b-p)/.025),0,1);c.el.style.opacity=o;c.el.style.transform='translateY('+(1-o)*14+'px)'});
+    if(labels)labels.classList.toggle('on',p>.43&&p<.66);
     if(v.duration&&isFinite(v.duration)){const t=p*(v.duration-0.04);if(Math.abs(v.currentTime-t)>0.015&&!v.seeking)v.currentTime=t}
   }
   function tick(){raf=0;cur+=(target-cur)*0.16;if(Math.abs(target-cur)<0.0004)cur=target;paint();if(cur!==target||v.seeking)raf=requestAnimationFrame(tick)}
@@ -2838,11 +3063,14 @@ window.addEventListener('DOMContentLoaded',()=>{
   ['loadeddata','seeked','canplay'].forEach(e=>v.addEventListener(e,show));
   // phones only fetch and decode video after play(): prime it (muted inline play is allowed), then pause and scrub
   let primed=false;
-  const prime=()=>{if(primed)return;primed=true;if(v.readyState===0)v.load();
+  const prime=()=>{if(primed)return;primed=true;
+    // the clip is only fetched when the section is near; phones and tablets get the 3 MB version instead of 12 MB
+    if(!v.src)v.src=matchMedia('(max-width: 1100px)').matches||(navigator.connection&&navigator.connection.saveData)?v.dataset.srcSmall:v.dataset.src;
+    if(v.readyState===0)v.load();
     const q=v.play();if(q&&q.then)q.then(()=>{v.pause();kick()}).catch(()=>{primed=false});else{v.pause();kick()}};
-  if('IntersectionObserver'in window)new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){prime();if(primed)o.disconnect()}},{rootMargin:'150% 0px'}).observe(sec);else prime();
+  if('IntersectionObserver'in window)new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){prime();if(primed)o.disconnect()}},{rootMargin:'60% 0px'}).observe(sec);else prime();
   // iOS Low Power Mode blocks play() without a gesture: retry on the first touch
-  addEventListener('touchstart',prime,{passive:true,once:true});addEventListener('pointerdown',prime,{passive:true,once:true});v.addEventListener('seeked',()=>{if(cur!==target&&!raf)raf=requestAnimationFrame(tick)});
+  ['touchstart','pointerdown'].forEach(e=>sec.addEventListener(e,()=>{if(v.readyState<2){primed=false;prime()}},{passive:true}));v.addEventListener('seeked',()=>{if(cur!==target&&!raf)raf=requestAnimationFrame(tick)});
   kick();
 })();
 </script>

@@ -9,6 +9,9 @@ import json, os, re, sys
 from bs4 import BeautifulSoup
 sys.path.insert(0, os.path.dirname(__file__))
 from i18n_common import leaf_blocks, norm, ATTRS, META
+import build_news
+
+build_news.fill_home(build_news.load())  # newest posts on the home page first, so the German page gets them too
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 T = json.load(open(os.path.join(root, 'tools/de.json'), encoding='utf-8'))
@@ -29,6 +32,11 @@ for el in soup.find_all(True):
 for m in soup.find_all('meta'):
     if (m.get('name') or m.get('property')) in META and m.get('content') and norm(m['content']) in T:
         m['content'] = T[norm(m['content'])]
+
+MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
+for t in soup.find_all('time'):  # news dates
+    y, m, d = t['datetime'].split('-')
+    t.string = (f'{int(d)}. ' if t.get_text()[:1].isdigit() else '') + f'{MONATE[int(m)-1]} {y}'
 
 soup.html['lang'] = 'de'
 # The page lives one folder down: make relative links point back up.

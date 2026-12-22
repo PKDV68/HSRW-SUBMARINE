@@ -185,11 +185,10 @@
   .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
   .nav-toggle { display: none; }
 
-  /* ONE shader backdrop for the whole page: three fixed canvases cross-fade with the scroll position,
-     the dark sections are see-through, the light sections fade into it (see the script at the bottom) */
-  #bgStack { position: fixed; inset: 0; z-index: -2; background: #030f1c; pointer-events: none; }
+  /* ONE dark water shader behind the whole page: full strength in the hero, dimmed where there is text to read
+     or the exploded-view video to watch (see the script at the bottom) */
+  #bgStack { position: fixed; inset: 0; z-index: -2; background: #010307; pointer-events: none; }
   #bgStack canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
-  #bgStack canvas + canvas { mix-blend-mode: screen; }
   #bgStack canvas.bg-fallback, #bgStack canvas.water-fallback { display: none; }
   /* every section is see-through now: the shader backdrop shows behind the whole page, cards stay light panels */
   #about, #videos, #history, #team, #sponsors, #connect, .history, .tl-section, .sponsors, .connect { background: transparent !important; color: #fff; }
@@ -201,7 +200,7 @@
   .about-copy h3 { color: #fff !important; }
   .vt-head .btn-solid { background: var(--cyan); color: var(--navy-deep); }
   /* readability on top of the shaders: a dark veil over the backdrop, a soft shadow behind loose text, light small print */
-  #bgStack::after { content: ''; position: absolute; inset: 0; background: rgba(3,15,28,.32); }
+  #bgStack::after { content: ''; position: absolute; inset: 0; background: rgba(1,3,7,.22); }
   .dept h3 { color: #fff !important; }
   .dept span { color: var(--cyan) !important; }
   .dept p { color: #c4d4e3 !important; }
@@ -1192,6 +1191,12 @@
   .iz-fact h3 { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; text-transform: uppercase; line-height: 1; margin: 0; color: #fff; font-size: clamp(26px, 2.6vw, 34px); text-shadow: 0 1px 14px rgba(3,15,28,.65); }
   .iz-fact p { color: #c4d4e3; font-size: 15.5px; line-height: 1.6; margin-top: 10px; text-shadow: 0 1px 14px rgba(3,15,28,.65); }
   .iz-fact .btn { margin-top: 16px; }
+  /* the poster image stays underneath until the video has a real frame, so phones never show a black stage */
+  video.iz-vid { opacity: 0; transition: opacity .35s; }
+  video.iz-vid.ready { opacity: 1; }
+  .iz-poster { object-fit: contain; max-width: none; max-height: none; }
+  /* phones: blend modes on <video> can render black in mobile WebKit; the video background is pure black anyway */
+  @media (max-width: 900px), (hover: none) { .iz-vid { mix-blend-mode: normal; } .iz-stage { background: #000; } }
   @media (max-width: 700px) { .iz-vid { inset: auto auto 7svh -17.5%; width: 135%; height: auto; aspect-ratio: 16 / 9; transform: none; } }
   @media (max-width: 900px) { .iz-facts { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .iz-facts { grid-template-columns: 1fr; gap: 26px; } .iz-head p { font-size: 16px; } }
@@ -1293,13 +1298,185 @@
   .tl-src, .foot-links a{display:inline-flex;align-items:center;min-height:44px}
   .foot-bottom a{display:inline-block;padding:13px 0}
 }
+
+/* ===================== Dec 2026 refresh ===================== */
+:root{--panel:#081a2a;--panel-2:#0c2437;--line:rgba(150,195,225,.17);--body:#c4d4e3;--soft:#9db6ca;--orange:#ff8a4c}
+section{padding:clamp(80px,10vw,136px) 0}
+.section-title{font-size:clamp(40px,6vw,76px);line-height:.95;text-wrap:balance}
+.eyebrow{display:none}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+body{background:#010307}
+/* hero: the submarine is the picture */
+.hero{display:block;min-height:max(100svh,min(56vw,800px))}
+.hero-content{padding:clamp(120px,17vh,190px) 28px 0}
+.hero h1{font-size:clamp(50px,9.2vw,138px);line-height:.9;letter-spacing:-.015em}
+.hero p.lead{max-width:400px;font-size:18px;margin-top:clamp(20px,3.4vh,36px);text-shadow:0 1px 14px rgba(1,3,7,.8)}
+.hero-actions{margin-top:28px}
+.hero-sub{position:absolute;z-index:1;right:-5vw;bottom:clamp(20px,6vh,70px);width:min(74vw,max(118svh,62vw));max-width:1700px;pointer-events:none;animation:subIn 1.8s cubic-bezier(.16,.8,.24,1) both}
+.hero-sub::before{content:"";position:absolute;inset:-30% -5% -25% 0;background:radial-gradient(50% 50% at 52% 50%,rgba(20,96,150,.42),rgba(10,50,90,.16) 55%,transparent 100%)}
+.hero-body,.hero-prop{position:relative;display:block;height:auto}
+.hero-body{width:100%}
+.hero-prop{position:absolute;left:79.347%;top:9.143%;width:18.241%}
+@keyframes subIn{from{opacity:0;transform:translateX(9%)}to{opacity:1;transform:none}}
+.hero-race{position:absolute;z-index:2;left:max(28px,calc((100vw - 1180px)/2 + 28px));bottom:clamp(24px,5vh,48px);color:#fff;line-height:1.2}
+.hero-race b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.hero-race span{font-size:15px;color:var(--body);text-decoration:underline;text-decoration-color:rgba(79,209,232,.5);text-underline-offset:4px}
+.hero-race:hover span{text-decoration-color:var(--cyan)}
+@media(max-width:860px){
+  .hero{min-height:0;padding-bottom:36px}
+  .hero-content{padding:112px 20px 0}
+  .hero h1{font-size:clamp(46px,15vw,104px)}
+  .hero p.lead{max-width:34em;font-size:17px}
+  .hero-sub{position:relative;right:auto;bottom:auto;width:165vw;margin:6px 0 18px -3vw}
+  .hero-actions{gap:10px}.hero-actions .btn{padding:14px 15px;font-size:12px!important;letter-spacing:.05em}
+  .hero-race{position:relative;left:auto;bottom:auto;display:block;padding:0 20px}
+}
+@media(prefers-reduced-motion:reduce){.hero-sub,.hero h1,.hero p.lead,.hero-actions{animation:none;opacity:1}.reveal{opacity:1;transform:none;transition:none}}
+
+/* about */
+.about-grid{margin-top:clamp(28px,4vw,48px)}
+.about-copy p{font-size:17px;line-height:1.7}
+.about-grid img{box-shadow:none}
+
+/* Isurus stage: what you are looking at, while it comes apart */
+.iz-head h2{font-size:clamp(56px,9vw,128px);margin-top:0;line-height:.9}
+.iz-caps{position:absolute;z-index:3;top:clamp(104px,14vh,150px);left:clamp(20px,5vw,90px);width:min(330px,20.5vw);pointer-events:none}
+.iz-cap{position:absolute;inset:0 0 auto;opacity:0;will-change:opacity,transform}
+.iz-cap h3{font-size:clamp(30px,3vw,44px);line-height:.95;text-transform:uppercase;color:#fff}
+.iz-cap p{margin-top:12px;font-size:16px;line-height:1.6;color:var(--body)}
+.iz-labels{position:absolute;z-index:2;left:50%;top:50%;width:min(100vw,177.78svh);aspect-ratio:16/9;transform:translate(-50%,calc(-50% + 4vh));pointer-events:none;opacity:0;transition:opacity .35s}
+.iz-labels.on{opacity:1}
+.iz-labels span{position:absolute;white-space:nowrap;font-size:clamp(12px,1vw,15px);font-weight:600;line-height:1;color:#e6f1f9;text-shadow:0 0 8px #020810,0 0 8px #020810}
+.iz-labels span::before{content:"";position:absolute;top:50%;width:22px;height:1px;background:var(--cyan)}
+.iz-labels .r{transform:translate(28px,-50%)}.iz-labels .r::before{right:calc(100% + 6px)}
+.iz-labels .l{transform:translate(calc(-100% - 28px),-50%)}.iz-labels .l::before{left:calc(100% + 6px)}
+@media(max-width:1150px){.iz-labels{display:none}.iz-caps{width:300px}}
+@media(max-width:900px){.iz-caps{top:96px;left:20px;right:20px;width:auto}.iz-cap h3{font-size:38px}}
+.iz-after{padding-top:20px}
+.iz-3d{max-width:1124px;border-radius:0;border-color:var(--line);background:var(--panel)}
+@media(max-width:1180px){.iz-3d{margin-left:28px;margin-right:28px}}
+@media(max-width:860px){.iz-3d{margin-left:20px;margin-right:20px}}
+.iz-3d h3{margin-top:0}
+
+/* race */
+.race{color:#fff}
+.race-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,88px);align-items:start}
+.race .section-title,.hn .section-title{color:#fff}
+.race-main p{margin-top:20px;font-size:17px;line-height:1.7;color:var(--body);max-width:34em}
+.race-main .btn{margin-top:30px}
+.race-prog h3{font-size:28px;color:#fff;letter-spacing:0}
+.race-bar{display:flex;gap:4px;margin-top:16px}
+.race-bar i{flex:1;height:10px;background:transparent;border:1px solid #46637b}
+.race-bar i.done{background:var(--cyan);border-color:var(--cyan)}
+.race-bar i.progress{background:linear-gradient(90deg,var(--cyan) 50%,transparent 50%);border-color:var(--cyan)}
+.race-prog ul{list-style:none;margin-top:14px}
+.race-prog li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px;color:#fff}
+.race-prog li span{color:var(--soft);font-size:15px}
+.race-prog li.done span{color:var(--cyan)}
+.race-prog li.todo{color:var(--soft)}
+.race-upd{margin-top:14px;font-size:14px;color:var(--soft)}
+@media(max-width:860px){.race-grid{grid-template-columns:1fr}}
+
+/* dark panels everywhere, so cards belong to the page */
+.tl-card,.team-card,.tier,.cf,.tm-card{background:var(--panel)!important;border:1px solid var(--line)!important;color:#fff!important;box-shadow:none!important}
+.tl-card,.team-card,.cf,.crew-banner{border-top:1px solid var(--line)!important}
+.crew-banner{border:0!important}
+.team-card:hover{transform:none;border-color:rgba(79,209,232,.6)!important}
+.tl-lead{font-size:17px;max-width:38em}
+.tl-stats{gap:0 28px;margin-top:44px}
+.tl-stats>div{background:none;border:0;border-top:1px solid var(--line);padding:16px 0 0}
+.tl-stats b{color:#fff;font-size:clamp(48px,6vw,76px)}
+.tl-stats>div>span{color:var(--soft);font-size:15px;font-weight:400}
+.tl-f{background:var(--panel-2);border-color:transparent;color:#dce8f2}
+.tl-f.on{background:var(--cyan);color:var(--navy-deep);border-color:transparent}
+.tl-year{color:var(--cyan)}
+.tl-body h3{color:#fff}
+.tl-body p,.tl.packed .tl-body p{color:var(--body);font-size:14.5px}
+.tl-chips span{background:rgba(150,195,225,.13);color:#d3e2ee}
+.tl-chips .aw{background:#f2c230;color:#2d2100}
+.tl-chips .boat{background:rgba(150,195,225,.13);color:#d3e2ee}
+.tl-item.star .tl-card{border-color:#f2c230!important}
+.tl-src{background:rgba(79,209,232,.16);color:#8fe6f5}
+.tl-src:hover{background:var(--cyan);color:var(--navy-deep)}
+.tl.packed .tl-line,.tl-item::before{background:#35526a}
+.tl-course .crs{stroke:#46637b}
+.tl-era span{background:var(--panel-2);letter-spacing:.03em}
+
+/* team */
+.team-grid.four{grid-template-columns:repeat(4,1fr)}
+.dept{border-bottom:0!important;padding-bottom:0;margin-top:64px}
+.dept h3{font-size:32px;letter-spacing:0}
+.dept p{font-size:16px}
+.dept-pair{display:grid;grid-template-columns:calc(60% - 7.2px) minmax(0,1fr);gap:18px}
+.team-grid.three{grid-template-columns:repeat(3,1fr)}.team-grid.two{grid-template-columns:repeat(2,1fr)}
+.dept-events .dept,.dept-media .dept{min-height:66px;align-content:start}
+.team-info h4{color:#fff;font-size:24px}
+.team-info span,.tm-role{color:var(--cyan);font-size:14px}
+.team-tags i{background:rgba(150,195,225,.13);color:#d3e2ee;font-weight:500;font-size:12px}
+.tm-body h3{color:#fff}.tm-study{color:var(--soft)}.tm-bio{color:var(--body)}
+.tm-nav button{background:var(--panel-2);color:#fff}.tm-nav button:hover{background:var(--cyan);color:var(--navy-deep)}
+.tm-x{background:rgba(255,255,255,.1);color:#fff}
+@media(max-width:980px){.team-grid.four,.team-grid.three,.team-grid.two{grid-template-columns:1fr 1fr}.dept-pair{grid-template-columns:1fr;gap:0}}
+@media(max-width:980px){.team-grid>.team-card:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:calc(50% - 9px) 1fr}.team-grid>.team-card:last-child:nth-child(odd)::after{right:auto;left:calc(50% - 51px)}}
+
+/* news on the home page */
+.hn{color:#fff}
+.hn-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.hn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px}
+.hn-card img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--panel)}
+.hn-card h3{font-size:28px;color:#fff;margin-top:16px;letter-spacing:0;text-wrap:balance}
+.hn-card time{display:block;margin-top:6px;font-size:14px;color:var(--soft)}
+.hn-card p{margin-top:8px;font-size:16px;color:var(--body)}
+.hn-card:hover h3{color:var(--cyan)}
+@media(max-width:860px){.hn-grid{grid-template-columns:1fr;gap:36px}}
+
+/* sponsors */
+.sponsors,.connect{text-align:left}
+.sponsors .lead{margin:20px 0 0;font-size:17px;line-height:1.7}
+.sponsors .lead a{color:#8fe6f5;text-decoration:underline;text-underline-offset:3px}
+.partners small{text-transform:none;letter-spacing:0;font-size:15px;font-weight:400}
+.sponsor-row{justify-content:flex-start}
+.tier h3{color:#fff;letter-spacing:0;font-size:34px}
+.tier .price{color:var(--cyan);font-size:17px}
+.tier li,.tier.top li{color:var(--body);font-size:15px}
+.tier li::before{border-color:var(--cyan)}
+.tier.top{background:linear-gradient(170deg,#0f4a68,var(--panel) 75%)!important;border-color:rgba(79,209,232,.5)!important}
+.tier:not(.top) .btn{background:var(--panel-2);color:#fff}
+.tier:not(.top) .btn:hover{background:var(--cyan);color:var(--navy-deep)}
+.tier-note{color:var(--body);font-size:16px}
+.tier-note a{color:#8fe6f5;text-decoration:underline;text-underline-offset:3px}
+
+/* form */
+.connect .cf-topics legend,.cf-f span{color:#dce8f2;font-size:14px}
+.cf-topics span{color:#dce8f2;border-color:#46637b}
+.cf-topics input:checked+span{background:var(--cyan);border-color:var(--cyan);color:var(--navy-deep)}
+.cf-f input,.cf-f textarea{background:#04101b;border-color:#46637b;color:#fff;font-size:16px}
+.cf-f input:focus,.cf-f textarea:focus{background:#04101b;border-color:var(--cyan)}
+.cf-consent{color:var(--body);font-size:14px}.cf-consent a{color:#8fe6f5;text-decoration:underline}
+.cf-consent input{accent-color:var(--cyan)}
+.cf-consent.bad span,.cf-status.err{color:#ff9d92}.cf-status.ok{color:#7be0b0}
+.g-tab.on{color:var(--navy-deep)}
+#game .g-intro{font-size:17px;color:var(--body)}
+.foot-bottom{color:#93a9bc}
+.hero,.iz{padding:0!important}
+.iz-fade.bot{height:110px}.iz-fade.top{height:160px}
+.history{padding-bottom:30px}
+.dept-events .dept,.dept-media .dept{min-height:74px}
+.iz-head{top:clamp(100px,12vh,130px)}.iz-head h2{font-size:clamp(56px,7.4vw,108px)}
+.iz-after{display:flow-root}
+.iz-3d h3{text-wrap:balance}
+.hero-race span{display:inline-block;margin-top:6px}
+@media(max-width:860px){.tl-stats{row-gap:26px}}
+@media(max-width:700px){.iz-vid{width:104%;left:-2%;bottom:20svh}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SportsTeam","name":"HSRW Submarine Team","alternateName":["HSRW Submarine","HSRW Submarine Club","ISURUS"],"url":"https://hsrwsubmarine.de/","logo":"https://hsrwsubmarine.de/img/logo.webp","image":"https://hsrwsubmarine.de/og-image.jpg","description":"Student team at Hochschule Rhein-Waal in Kleve that designs, builds and races human-powered submarines. Current submarine: Isurus, racing at the eISR Ship Tank Trials 2027.","email":"submarine-team@hsrw.org","sport":"Human-powered submarine racing","memberOf":{"@type":"CollegeOrUniversity","name":"Hochschule Rhein-Waal","url":"https://www.hochschule-rhein-waal.de/"},"address":{"@type":"PostalAddress","streetAddress":"Marie-Curie-Straße 1","postalCode":"47533","addressLocality":"Kleve","addressCountry":"DE"},"sameAs":["https://www.instagram.com/hsrw.submarine"]}
 </script>
+<noscript><style>.reveal,.iz-cap{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
-<div aria-hidden="true" id="bgStack"><canvas id="bgLines"></canvas><canvas id="bgPools"></canvas><canvas id="bgFlute"></canvas><canvas id="bgGrain"></canvas><canvas id="bgDither"></canvas></div>
+<div aria-hidden="true" id="bgStack"><canvas id="bgLines"></canvas></div>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <!-- ================= NAV ================= -->
 <header class="nav" id="siteNav">
@@ -1330,21 +1507,21 @@
 <!-- ================= HERO ================= -->
 <main id="main">
 <section class="hero" id="top">
-<div class="hero-media">
-</div>
 <div class="hero-content">
-<div class="hero-eyebrow">HSRW Submarine Team · Technik mit Muskelkraft</div>
-<h1>Technik<br/><span class="accent">unter Wasser</span></h1>
-<p class="lead">Studierende der Hochschule Rhein-Waal, die ein muskelbetriebenes U-Boot entwerfen, bauen und damit Rennen fahren.</p>
-<div class="hero-actions"><a class="btn btn-solid" href="#team">Das Team</a> <a class="btn btn-ghost" href="../stt-2027/">Rennen 2027</a></div>
+<h1>Technik<br/>unter Wasser</h1>
+<p class="lead">Wir studieren an der Hochschule Rhein-Waal in Kleve. Wir entwerfen, bauen und fahren ein U-Boot, das allein von den Beinen seines Piloten angetrieben wird.</p>
+<div class="hero-actions"><a class="btn btn-solid" href="../teardown/">Isurus in 3D ansehen</a> <a class="btn btn-ghost" href="#team">Zum Team</a></div>
 </div>
-<div class="scroll-cue"><span class="line"></span>Scrollen</div>
+<div class="hero-sub">
+<img alt="Isurus von der Seite: blauer Rumpf mit weißen und hellblauen Wellen, klare Nase, in der der Kopf des Piloten zu sehen ist, Flossen und Propeller mit orangefarbenen Spitzen" class="hero-body" decoding="async" fetchpriority="high" height="700" sizes="(max-width: 860px) 165vw, 74vw" src="../img/isurus/hero.webp" srcset="../img/isurus/hero-1200.webp 1200w, ../img/isurus/hero.webp 1990w" width="1990"/>
+<picture><source media="(max-width: 860px), (prefers-reduced-motion: reduce)" srcset="../img/isurus/prop-still.webp"/><img alt="" class="hero-prop" decoding="async" height="511" src="../img/isurus/prop.webp" width="363"/></picture>
+</div>
+<a class="hero-race" href="#race"><b id="heroDays">Juli 2027</b><span id="heroDaysTxt">Ship Tank Trials in Haslar, UK</span></a>
 </section>
 <!-- ================= ABOUT ================= -->
 <section id="about">
 <div class="wrap">
 <div class="reveal">
-<span class="eyebrow">Über uns</span>
 <h2 class="section-title">Wer wir sind</h2>
 </div>
 <div class="about-grid">
@@ -1363,38 +1540,37 @@
 <div class="iz-pin">
 <div class="iz-stage">
 <div class="iz-head">
-<span class="eyebrow">Das U-Boot</span>
 <h2>Das ist Isurus</h2>
 <p>Ein Ein-Personen-U-Boot, benannt nach dem Kurzflossen-Mako, dem schnellsten Hai der Meere. Kein Motor, keine Akkus für den Antrieb: nur der Pilot.</p>
 <div aria-hidden="true" class="iz-scroll">Scrollen zum Zerlegen</div>
 </div>
-<video aria-label="Explosionsansicht des U-Boots Isurus: Die Teile trennen sich und setzen sich beim Scrollen wieder zusammen" class="iz-vid" muted="" playsinline="" poster="../videos/isurus-poster.webp" preload="auto" src="../videos/isurus-scrub.mp4"></video>
-</div>
-</div>
-<div class="iz-after">
-<div class="iz-facts">
-<div class="iz-fact">
+<img alt="" aria-hidden="true" class="iz-vid iz-poster" src="../videos/isurus-poster.webp"/>
+<video aria-label="Explosionsansicht des U-Boots Isurus: Die Teile trennen sich und setzen sich beim Scrollen wieder zusammen" class="iz-vid" data-src="/videos/isurus-scrub.mp4" data-src-small="/videos/isurus-scrub-1280.mp4" muted="" playsinline="" preload="none"></video>
+<div aria-hidden="true" class="iz-labels"><span class="l" style="left:36.2%;top:12.8%">Sicherheitsboje</span> <span class="r" style="left:65.6%;top:17.4%">Klappluke</span> <span class="l" style="left:31.6%;top:35.3%">Steuergetriebe</span> <span class="r" style="left:89.4%;top:60%">Klare Nase</span> <span class="l" style="left:28%;top:62.6%">Propeller und Welle</span> <span class="r" style="left:55.8%;top:71.4%">Reserveflasche</span> <span class="r" style="left:81%;top:69%">Joystick</span> <span class="r" style="left:65%;top:82%">Hauptflasche</span> <span class="l" style="left:41.4%;top:77%">Steuerseile</span></div>
+<div class="iz-caps">
+<div class="iz-cap" data-in=".11" data-out=".25">
 <h3>Eine durchsichtige Nase</h3>
 <p>Die ganze Nase besteht aus transparentem Polycarbonat. Der Pilot sieht, wohin er fährt, und die Sicherheitstaucher können jederzeit sein Gesicht sehen.</p>
 </div>
-<div class="iz-fact">
-<h3>Gebaut in Kleve</h3>
-<p>Eine Schale aus Glasfaser und Kork, im Labor der Hochschule in unserer eigenen Form laminiert. Innen ist der Rumpf mit Wasser geflutet, deshalb atmet der Pilot aus einer Tauchflasche.</p>
+<div class="iz-cap" data-in=".27" data-out=".40">
+<h3>Absichtlich geflutet</h3>
+<p>Der Rumpf füllt sich mit Wasser, deshalb atmet der Pilot aus einer Tauchflasche. Eine zweite, getrennte Flasche dient als Reserve.</p>
 </div>
-<div class="iz-fact">
+<div class="iz-cap" data-in=".43" data-out=".68">
 <h3>Reine Muskelkraft</h3>
 <p>Der Pilot tritt in die Pedale, und eine Welle treibt den Propeller am Heck an. Austauschbare Propeller sind auf jede Disziplin abgestimmt.</p>
 </div>
-<div class="iz-fact">
-<h3>Nächster Halt: Haslar</h3>
-<p>Im Juli 2027 tritt Isurus bei den eISR Ship Tank Trials in Großbritannien gegen Hochschulteams aus ganz Europa an.</p>
-<a class="btn btn-solid" href="../stt-2027/">Zum Rennen</a>
+<div class="iz-cap" data-in=".85" data-out="1.1">
+<h3>Gebaut in Kleve</h3>
+<p>Eine Hülle aus Glasfaser und Kork, im Labor der Hochschule in unserer eigenen Form laminiert.</p>
 </div>
 </div>
+</div>
+</div>
+<div class="iz-after">
 <a class="iz-3d" href="../teardown/">
 <img alt="Explosionsansicht von Isurus in 3D: Rumpf, Nase, Luke, Pilot, Luftflaschen, Lenkgetriebe, Flossen und Propeller auseinandergezogen" height="672" loading="lazy" src="../img/teardown-preview.webp" width="1200"/>
 <div class="iz-3d-txt">
-<span class="eyebrow">Interaktiv</span>
 <h3>Isurus in 3D zerlegen</h3>
 <p>Das echte CAD-Modell auseinanderziehen, durch den Rumpf schauen und Antrieb, Steuerung, Notboje und Luke in Aktion sehen, mit den Zahlen hinter jedem System.</p>
 <span class="btn btn-solid">3D-Ansicht öffnen</span>
@@ -1403,13 +1579,29 @@
 </div>
 <div aria-hidden="true" class="iz-fade bot"></div>
 </section>
+<!-- ================= RACE ================= -->
+<section class="race" id="race">
+<div class="wrap race-grid">
+<div class="race-main">
+<h2 class="section-title">Der Weg nach Haslar</h2>
+<p>Vom 10. bis 16. Juli 2027 tritt Isurus bei den eISR Ship Tank Trials gegen Hochschulteams aus ganz Europa an, in einem 270 Meter langen Schlepptank in Gosport, Großbritannien.</p>
+<p>Vier Disziplinen prüfen Zugkraft, Beschleunigung, Steuerung und Dauergeschwindigkeit. Vorher muss das U-Boot eine Sicherheitsprüfung und einen Test im Wasser bestehen.</p>
+<a class="btn btn-solid" href="../stt-2027/">So läuft das Rennen ab</a>
+</div>
+<div class="race-prog" hidden="" id="raceProg">
+<h3 id="raceSum"></h3>
+<div aria-hidden="true" class="race-bar" id="raceBar"></div>
+<ul id="raceList"></ul>
+<p class="race-upd" id="raceUpd"></p>
+</div>
+</div>
+</section>
 <!-- ================= VIDEO SERIES ================= -->
 <!-- hidden for now, restore by removing this comment wrapper
 <section id="videos" class="vt" aria-label="Isurus video series">
   <div class="wrap">
     <div class="vt-head reveal">
       <div>
-        <span class="eyebrow">Isurus series</span>
         <h2 class="section-title">The maths, animated</h2>
         <p>Short animated episodes on the physics behind Isurus: drag, the propeller and the pilot, stability and the tow point, straight from the simulator we design it with.</p>
       </div>
@@ -1428,15 +1620,14 @@
 <section class="history tl-section" id="history">
 <div class="wrap">
 <div class="reveal">
-<span class="eyebrow">Unsere Geschichte</span>
 <h2 class="section-title">Dreizehn Jahre unter Wasser</h2>
 <p class="tl-lead">Die Boote haben sich verändert, die Teams auch. Das Ziel ist geblieben: ein muskelbetriebenes U-Boot bauen und damit Rennen fahren. Hier ist unser bisheriger Weg und wo wir heute stehen.</p>
 </div>
 <div class="tl-stats reveal">
-<div><b><span class="counter" data-target="13">0</span></b><span>Jahre seit unserem ersten Rennen</span></div>
-<div><b><span class="counter" data-target="5">0</span></b><span>U-Boot-Designs</span></div>
-<div><b><span class="counter" data-target="14">0</span></b><span>Preise und Podestplätze</span></div>
-<div><b><span class="counter" data-target="1">0</span></b><span>Gesamtsieg (2022)</span></div>
+<div><b><span class="counter" data-target="13">13</span></b><span>Jahre seit unserem ersten Rennen</span></div>
+<div><b><span class="counter" data-target="5">5</span></b><span>U-Boot-Designs</span></div>
+<div><b><span class="counter" data-target="14">14</span></b><span>Preise und Podestplätze</span></div>
+<div><b><span class="counter" data-target="1">1</span></b><span>Gesamtsieg (2022)</span></div>
 </div>
 <div aria-label="Nach U-Boot filtern" class="tl-filter reveal" role="group">
 <button class="tl-f on" data-f="all" type="button">Alle Jahre</button>
@@ -1544,7 +1735,7 @@
 <figure class="tl-photo crew"><img alt="Team-Selfie der HSRW-Submarine-Crew 2026, winkend auf dem Campus" decoding="async" height="1600" loading="lazy" sizes="(max-width: 900px) 80vw, 340px" src="../img/team/crew-selfie.webp" srcset="../img/team/crew-selfie-700.webp 700w, ../img/team/crew-selfie.webp 1200w" width="1200"/><figcaption>Die Crew 2026</figcaption></figure>
 <div class="tl-body"><div class="tl-year">2026</div><h3>Wir bauen neu auf</h3>
 <p>Ein neues Team aus dreizehn Leuten startet das Projekt neu: ein neuer Rumpf in Entwicklung, ein neues Emblem und ein klares Ziel. Zurück ins Wasser und wieder Rennen fahren.</p>
-<div class="tl-chips"><a class="tl-src" href="../stt-2027/">Nächster Halt: eISR 2027 →</a><span class="sp">Sponsoren willkommen</span></div>
+<div class="tl-chips"><a class="tl-src" href="../stt-2027/">Nächster Halt: eISR 2027</a><span class="sp">Sponsoren willkommen</span></div>
 <a class="btn btn-solid tl-cta" href="mailto:submarine-team@hsrw.org">Begleiten Sie uns</a></div>
 </div>
 </article>
@@ -1555,12 +1746,11 @@
 <section id="team">
 <div class="wrap">
 <div class="reveal">
-<span class="eyebrow">Die Crew</span>
 <h2 class="section-title">Das Team</h2>
 </div>
-<figure class="crew-banner reveal"><img alt="Das HSRW Submarine Team in blauen Team-Hoodies auf dem Hafensteg in Kleve" decoding="async" height="1350" loading="lazy" sizes="(max-width: 1100px) 100vw, 1100px" src="../img/team/crew-crane.webp" srcset="../img/team/crew-crane-900.webp 900w, ../img/team/crew-crane.webp 1800w" width="1800"/><figcaption>Die Crew 2026 · Klever Hafen</figcaption></figure>
-<div class="dept reveal"><h3>Vorstand</h3><span>3 Personen + Betreuer</span><p>Der gewählte Vorstand des Clubs, mit unserem betreuenden Professor</p></div>
-<div class="team-grid">
+<figure class="crew-banner reveal"><img alt="Das HSRW Submarine Team in blauen Team-Hoodies auf dem Hafensteg in Kleve" decoding="async" height="1350" loading="lazy" sizes="(max-width: 1100px) 100vw, 1100px" src="../img/team/crew-crane.webp" srcset="../img/team/crew-crane-900.webp 900w, ../img/team/crew-crane.webp 1800w" width="1800"/><figcaption>Die Crew 2026 am Klever Hafen</figcaption></figure>
+<div class="dept reveal"><h3>Vorstand</h3><p>Der gewählte Vorstand des Clubs, mit unserem betreuenden Professor</p></div>
+<div class="team-grid four">
 <div aria-haspopup="dialog" class="team-card reveal" role="button" tabindex="0">
 <div class="team-photo"><img alt="Joana" decoding="async" height="900" loading="lazy" src="../img/team/joana.webp" width="720"/></div>
 <div class="team-info"><h4>Joana</h4><span>Kapitänin</span><div class="team-tags"><i>Organisation</i><i>Management</i></div><p class="team-study" hidden="">Bionik, M.Sc.</p><p class="team-bio" hidden="">Ich bin Joana, Masterstudentin in Bionik mit einem Hintergrund in Bioengineering. Wissenschaft, Technik und das Umsetzen von Ideen begeistern mich wirklich. Als Team-Kapitänin möchte ich unsere Generation ermutigen, über das Bestehen von Prüfungen hinauszudenken, Initiative zu ergreifen und die Begeisterung zu erleben, wirklich etwas zu erschaffen. Für mich geht es in diesem Projekt darum, Ambitionen zu verbinden. Jeder hat etwas Wertvolles beizutragen.</p></div>
@@ -1578,12 +1768,8 @@
 <div class="team-info"><h4>Prof. William Megill</h4><span>Betreuender Professor &amp; technische Leitung</span><div class="team-tags"><i>Bionik, Sensorik &amp; Robotik</i></div><p class="team-study" hidden="">Professor für Bionik, HSRW</p><p class="team-bio" hidden="">William betreut das Team und leitet die Technik. Er ist Professor für Bionik an der Hochschule Rhein-Waal und Race Director der European International Submarine Races.</p></div>
 </div>
 </div>
-<div class="dept reveal"><h3>Technik</h3><span>6 Personen</span><p>Konstruktion, Berechnung und Bau von Isurus</p></div>
+<div class="dept reveal"><h3>Technik</h3><p>Konstruktion, Berechnung und Bau von Isurus, geleitet von Pablo K.</p></div>
 <div class="team-grid">
-<div aria-haspopup="dialog" class="team-card reveal" role="button" tabindex="0">
-<div class="team-photo"><img alt="Pablo K." decoding="async" height="900" loading="lazy" src="../img/team/pablo-k.webp" width="720"/></div>
-<div class="team-info"><h4>Pablo K.</h4><span>Chefingenieur</span><div class="team-tags"><i>Alle Teilsysteme</i><i>CAD</i><i>Tests</i><i>Pilot</i></div><p class="team-study" hidden="">Mechatronic Systems Engineering, B.Sc.</p><p class="team-bio" hidden="">Als Chefingenieur koordiniert Pablo das Technikteam und arbeitet an allen Teilsystemen von Isurus mit, vom CAD bis zum Test. Er ist eines der Gründungsmitglieder des Clubs und unser Pilot.</p></div>
-</div>
 <div aria-haspopup="dialog" class="team-card reveal" role="button" tabindex="0">
 <div class="team-photo"><img alt="Furkan" decoding="async" height="900" loading="lazy" src="../img/team/furkan.webp" width="720"/></div>
 <div class="team-info"><h4>Furkan</h4><span>Ingenieur</span><div class="team-tags"><i>Berechnung &amp; Simulation</i><i>Rumpf &amp; Steuerung</i></div><p class="team-study" hidden="">Maschinenbau, M.Sc.</p><p class="team-bio" hidden="">Furkan ist unser Berechnungsingenieur. Er prüft Rumpf und Steuerung mit Berechnungen und Simulationen, bevor etwas gebaut wird.</p></div>
@@ -1605,8 +1791,10 @@
 <div class="team-info"><h4>Adriana</h4><span>Ingenieur</span><div class="team-tags"><i>CAD</i></div><p class="team-study" hidden="">Maschinenbau, B.Sc.</p><p class="team-bio" hidden="">Adriana konstruiert Bauteile und Baugruppen für Isurus im CAD und gestaltet mit, wie das U-Boot zusammenpasst.</p></div>
 </div>
 </div>
-<div class="dept reveal"><h3>Social Media &amp; Marketing</h3><span>3 Personen</span><p>Unsere Geschichte erzählen und Partner finden</p></div>
-<div class="team-grid">
+<div class="dept-pair">
+<div class="dept-media">
+<div class="dept reveal"><h3>Social Media &amp; Marketing</h3><p>Unsere Geschichte erzählen und Partner finden</p></div>
+<div class="team-grid three">
 <div aria-haspopup="dialog" class="team-card reveal" role="button" tabindex="0">
 <div class="team-photo"><img alt="Louisa" decoding="async" height="900" loading="lazy" src="../img/team/louisa.webp" width="720"/></div>
 <div class="team-info"><h4>Louisa</h4><span>Social Media</span><p class="team-study" hidden="">International Relations, B.Sc.</p><p class="team-bio" hidden="">Louisa betreut unsere Social-Media-Kanäle und erzählt die Geschichte des Teams online.</p></div>
@@ -1620,8 +1808,10 @@
 <div class="team-info"><h4>Ben</h4><span>Social Media &amp; Events</span><p class="team-study" hidden="">Bioengineering, B.Sc.</p><p class="team-bio" hidden="">Ben arbeitet in Social Media, Events und Organisation mit und hilft überall, wo das Team Unterstützung braucht.</p></div>
 </div>
 </div>
-<div class="dept reveal"><h3>Events</h3><span>3 Personen</span><p>Alles rund ums Team organisieren</p></div>
-<div class="team-grid">
+</div>
+<div class="dept-events">
+<div class="dept reveal"><h3>Events</h3><p>Organisation rund um das Team, zusammen mit Ben</p></div>
+<div class="team-grid two">
 <div aria-haspopup="dialog" class="team-card reveal" role="button" tabindex="0">
 <div class="team-photo"><img alt="Andres" decoding="async" height="900" loading="lazy" src="../img/team/andres.webp" width="720"/></div>
 <div class="team-info"><h4>Andres</h4><span>Eventmanagement</span><p class="team-study" hidden="">Agribusiness, B.Sc.</p><p class="team-bio" hidden="">Andres organisiert unsere Events und die Logistik rund ums Team.</p></div>
@@ -1630,17 +1820,27 @@
 <div class="team-photo"><img alt="Carolina" decoding="async" height="900" loading="lazy" src="../img/team/carolina.webp" width="720"/></div>
 <div class="team-info"><h4>Carolina</h4><span>Eventmanagement</span><p class="team-study" hidden="">International Relations, B.Sc.</p><p class="team-bio" hidden="">Carolina plant und betreut unsere Events gemeinsam mit Andres.</p></div>
 </div>
-<div aria-haspopup="dialog" class="team-card reveal" role="button" tabindex="0">
-<div class="team-photo"><img alt="Ben" decoding="async" height="900" loading="lazy" src="../img/team/ben.webp" width="720"/></div>
-<div class="team-info"><h4>Ben</h4><span>Events &amp; Social Media</span><p class="team-study" hidden="">Bioengineering, B.Sc.</p><p class="team-bio" hidden="">Ben arbeitet in Social Media, Events und Organisation mit und hilft überall, wo das Team Unterstützung braucht.</p></div>
 </div>
+</div>
+</div>
+</div>
+</section>
+<!-- ================= NEWS (filled by tools/build_news.py) ================= -->
+<section class="hn" id="news">
+<div class="wrap">
+<div class="hn-head"><h2 class="section-title">Neuigkeiten</h2><a class="btn btn-ghost" href="../news/">Alle Beiträge</a></div>
+<div class="hn-grid">
+<!-- NEWS:START -->
+<a class="hn-card" href="../news/new-website/"><img alt="Isurus-Grafik mit dem Schriftzug Engineering beneath the surface" decoding="async" loading="lazy" src="/og-image.jpg"/><h3>Unsere neue Website ist online</h3><time datetime="2026-11-30">30. November 2026</time><p>hsrwsubmarine.de ist unser neues Zuhause im Netz: mit dem Team, unserer Geschichte seit 2013, Spielen, einer Tauchschule und allem, was Sponsoren wissen müssen.</p></a>
+<a class="hn-card" href="../news/isurus-takes-shape/"><img alt="Seitenansicht von Isurus, einem blauen U-Boot mit weißen Wellenstreifen und klarer Nase" decoding="async" loading="lazy" src="/trim/assets/isurus-render.webp"/><h3>Isurus nimmt im CAD Form an</h3><time datetime="2026-11-26">26. November 2026</time><p>Eine klare Nase, eine Klappluke und eine Sicherheitsboje, die von selbst auslöst: Das hat unser Technikteam diesen Monat für Isurus konstruiert.</p></a>
+<a class="hn-card" href="../news/team-photo-shoot/"><img alt="Das HSRW Submarine Team 2026 in blauen Hoodies am Klever Hafen" decoding="async" loading="lazy" sizes="(max-width: 860px) 92vw, 360px" src="/img/news/photoshoot-2026.webp" srcset="/img/news/photoshoot-2026-900.webp 900w, /img/news/photoshoot-2026.webp 1600w"/><h3>Neue Hoodies, neue Crew</h3><time datetime="2026-10-19">19. Oktober 2026</time><p>Dreizehn Studierende, ein Betreuer und eine Reihe hellblauer Hoodies mit unseren Namen. Die Crew 2026 traf sich am Klever Hafen zum ersten Fotoshooting.</p></a>
+<!-- NEWS:END -->
 </div>
 </div>
 </section>
 <!-- ================= SPONSORS ================= -->
 <section class="sponsors" id="sponsors">
 <div class="wrap reveal">
-<span class="eyebrow">Sponsoren &amp; Partner</span>
 <h2 class="section-title">Kommen Sie an Bord</h2>
 <p class="lead">Isurus startet im Juli 2027 bei den <a href="../stt-2027/">eISR Ship Tank Trials</a> in Haslar, Großbritannien. Jedes Teil wird von Studierenden gebaut, und jeder Sponsor bekommt einen Platz an Bord – vom Logo auf dem Rumpf bis zu Ihrer eigenen Isurus im Miniaturformat.</p>
 <div class="partners">
@@ -1687,7 +1887,6 @@
 <!-- ================= GAMES ================= -->
 <section id="game">
 <div class="wrap">
-<span class="eyebrow">Mitspielen</span>
 <h2 class="section-title">Ab in die Spiele</h2>
 <p class="g-intro">Fünf Spiele rund um U-Boote, Meeresleben und die Physik des Tauchens, darunter ein U-Boot-Baukasten, in dem Sie Ihr eigenes Boot entwerfen und ins Rennen schicken. Wählen Sie eins aus und finden Sie heraus, wie tief Sie kommen.</p>
 <div aria-label="Spiel auswählen" class="g-tabs" role="tablist">
@@ -1745,7 +1944,6 @@
 <!-- ================= CONNECT ================= -->
 <section class="connect" id="connect">
 <div class="wrap reveal">
-<span class="eyebrow">Bleiben Sie in Kontakt</span>
 <h2 class="section-title">Schreiben Sie uns</h2>
 <div class="cf-grid">
 <div class="cf-side">
@@ -2646,66 +2844,70 @@
 })();
 </script>
 <script defer="" src="../js/lenis.min.js"></script>
-<script defer="" src="../js/water-shader.js?v=1210"></script>
-<script defer="" src="../js/bg-shader.js?v=1210"></script>
+<script defer="" src="../js/water-shader.js?v=1216"></script>
 <script>
-// One shader backdrop for the whole page. Three shaders (moving lines, glowing pools, ribbed glass) sit on top of each
-// other and cross-fade as you scroll, so the look keeps changing without any hard edge. Light sections hide it.
+// One dark water shader behind the whole page. As you scroll it blends between four looks (Moon Water, Abyss, Reef,
+// Ember) and fades down wherever there is text to read or the exploded-view video to watch.
 document.addEventListener('DOMContentLoaded', function () {
-  var stack = document.getElementById('bgStack');
-  if (!stack || !window.WaterShader || !window.BgShader) return;
-  var small = matchMedia('(max-width: 700px)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var q = small ? 0.5 : 1, fps = small ? 30 : 0;
-  var cv = ['bgLines', 'bgPools', 'bgFlute', 'bgGrain', 'bgDither'].map(function (id) { return document.getElementById(id); });
-  var pal = ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'];
-  try { WaterShader.mount(cv[0], { palette: ['#04070c', '#9cc8ff', '#3f6a9a', '#e8f4ff'], scale: 0.8, warp: 1.1, lines: 4, speed: 0.6, sharp: 30, haze: 0.6, glow: 1.2, fade: 0, grain: 0.15, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
-  try { BgShader.mount(cv[1], { mode: 'pools', palette: pal, size: 5.5, bright: 0.34, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
-  try { BgShader.mount(cv[2], { mode: 'fluted', palette: pal, size: 4, bright: 0.34, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
-  try { BgShader.mount(cv[3], { mode: 'grain', palette: ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'], size: 3.2, bright: 0.36, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
-  try { BgShader.mount(cv[4], { mode: 'dither', palette: ['#030f1c', '#1a6fb5', '#4fd1e8', '#0c3b52'], size: 4.5, bright: 0.34, px: small ? 4 : 3, quality: q, fps: fps }); } catch (e) { console.warn('shader', e); }
+  var cv = document.getElementById('bgLines');
+  if (!cv || !window.WaterShader) return;
+  var small = matchMedia('(max-width: 700px)').matches;
+  // darker takes on the demo presets: near-black grounds, dimmer haze, softer glow
+  var LOOKS = {
+    moon:  { palette: ['#010307', '#6f9fe0', '#1e3a60', '#cfe0f7'], scale: 0.8, warp: 1.1, lines: 4, speed: 0.6,  sharp: 30, haze: 0.35, glow: 0.9 },
+    abyss: { palette: ['#010405', '#22a89d', '#0a3f4d', '#bff5ef'], scale: 1.0, warp: 1.3, lines: 5, speed: 0.45, sharp: 30, haze: 0.35, glow: 0.9 },
+    reef:  { palette: ['#010806', '#46b585', '#125a4e', '#dbf7ea'], scale: 0.7, warp: 0.9, lines: 3, speed: 0.6,  sharp: 22, haze: 0.45, glow: 0.9 },
+    ember: { palette: ['#050201', '#d9904f', '#6e3416', '#f7e3c9'], scale: 0.9, warp: 1.2, lines: 4, speed: 0.6,  sharp: 30, haze: 0.35, glow: 0.75 }
+  };
+  var KEYS = ['scale', 'warp', 'lines', 'speed', 'sharp', 'haze', 'glow'];
+  var water;
+  try {
+    water = WaterShader.mount(cv, Object.assign({ fade: 0, grain: 0.15, quality: 1, maxDpr: 2, fps: small ? 30 : 0 }, LOOKS.moon));
+  } catch (e) { console.warn('shader', e); return; }
 
-  // where each shader is strong along the page: [fraction of the section from its top, section, [lines, pools, glass]]
+  // along the page: [fraction of the section from its top, section, strength 0..1, look]
   var map = [
-    ['top', '#top', [1, 0, 0, 0, 0]], ['bottom', '#top', [0.6, 0.4, 0, 0, 0]],
-    [0.5, '#about', [0, 0.3, 0, 0, 0.7]],
-    ['top', '#isurus', [0, 0.7, 0.3, 0, 0]], [0.3, '#isurus', [0, 1, 0, 0, 0]], [0.65, '#isurus', [0, 0.4, 0.6, 0, 0]], ['bottom', '#isurus', [0, 0, 1, 0, 0]],
-    [0.5, '#videos', [0, 0, 0.3, 0.7, 0]],
-    [0.5, '#history', [0.2, 0, 0, 0, 0.8]],
-    [0.5, '#team', [0, 0.6, 0, 0.4, 0]],
-    [0.5, '#sponsors', [0.7, 0, 0.3, 0, 0]],
-    ['top', '#game', [0, 0.2, 0.8, 0, 0]], ['bottom', '#game', [0.3, 0.2, 0.2, 0.3, 0]],
-    [0.5, '#connect', [0, 0, 0, 0.5, 0.5]],
-    ['top', 'footer', [0.5, 0.5, 0, 0, 0]], ['bottom', 'footer', [0.5, 0.5, 0, 0, 0]]
+    ['top', '#top', 0.4, 'moon'], [0.7, '#top', 0.4, 'moon'], ['bottom', '#top', 0.35, 'moon'],
+    [0.5, '#about', 0.3, 'abyss'],
+    ['top', '#isurus', 0.25, 'abyss'], [0.2, '#isurus', 0.1, 'abyss'], [0.75, '#isurus', 0.1, 'abyss'], ['bottom', '#isurus', 0.3, 'abyss'],
+    [0.5, '#race', 0.3, 'moon'],
+    [0.5, '#videos', 0.4, 'moon'],
+    [0.5, '#history', 0.3, 'ember'],
+    [0.5, '#team', 0.35, 'reef'],
+    [0.5, '#news', 0.3, 'reef'],
+    [0.5, '#sponsors', 0.3, 'moon'],
+    [0.5, '#game', 0.55, 'reef'],
+    [0.5, '#connect', 0.3, 'abyss'],
+    ['top', 'footer', 0.5, 'moon'], ['bottom', 'footer', 0.6, 'moon']
   ];
+  var rgb = function (h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  var hex = function (c) { return '#' + c.map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join(''); };
+  function blend(a, b, t) {
+    var o = { palette: a.palette.map(function (c, i) { var x = rgb(c), y = rgb(b.palette[i]); return hex(x.map(function (v, k) { return v + (y[k] - v) * t; })); }) };
+    KEYS.forEach(function (k) { o[k] = a[k] + (b[k] - a[k]) * t; });
+    return o;
+  }
   var pts = [];
   function measure() {
     pts = map.map(function (m) {
       var el = document.querySelector(m[1]); if (!el) return null;
       var r = el.getBoundingClientRect(), top = r.top + scrollY;
       var f = m[0] === 'top' ? 0 : m[0] === 'bottom' ? 1 : m[0];
-      return { y: top + r.height * f, w: m[2] };
+      return { y: top + r.height * f, k: m[2], look: LOOKS[m[3]] };
     }).filter(Boolean).sort(function (a, b) { return a.y - b.y; });
   }
-  var pending = false;
+  var pending = false, lastKey = '';
   function update() {
     pending = false;
-    var y = scrollY + innerHeight / 2, w = [0, 0, 0, 0, 0], i;
-    if (pts.length) {
-      if (y <= pts[0].y) w = pts[0].w.slice();
-      else if (y >= pts[pts.length - 1].y) w = pts[pts.length - 1].w.slice();
-      else for (i = 1; i < pts.length; i++) if (y <= pts[i].y) {
-        var a = pts[i - 1], b = pts[i], t = (y - a.y) / Math.max(1, b.y - a.y);
-        t = t * t * (3 - 2 * t);
-        w = [0, 1, 2, 3, 4].map(function (k) { return a.w[k] + (b.w[k] - a.w[k]) * t; });
-        break;
-      }
+    if (!pts.length) return;
+    var y = scrollY + innerHeight / 2, a = pts[0], b = pts[0], t = 0, i;
+    if (y >= pts[pts.length - 1].y) a = b = pts[pts.length - 1];
+    else if (y > pts[0].y) for (i = 1; i < pts.length; i++) if (y <= pts[i].y) {
+      a = pts[i - 1]; b = pts[i]; t = (y - a.y) / Math.max(1, b.y - a.y); t = t * t * (3 - 2 * t); break;
     }
-    var peak = Math.max.apply(null, w.concat(0.001));
-    cv.forEach(function (c, k) {
-      var o = w[k] / peak;                       // the strongest shader is always fully on, so the backdrop never dims
-      c.style.opacity = o.toFixed(3);
-      c.style.display = o < 0.02 ? 'none' : '';  // hidden canvas = paused shader
-    });
+    cv.style.opacity = (a.k + (b.k - a.k) * t).toFixed(3);
+    var look = a.look === b.look ? a.look : blend(a.look, b.look, t), key = JSON.stringify(look);
+    if (key !== lastKey) { lastKey = key; water.set(look); }
   }
   function req() { if (!pending) { pending = true; requestAnimationFrame(update); } }
   addEventListener('scroll', req, { passive: true });
@@ -2727,6 +2929,22 @@ window.addEventListener('DOMContentLoaded',()=>{
   const sync=()=>boxes.some(b=>!b.hidden)?lenis.stop():lenis.start();
   boxes.forEach(b=>new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['hidden']}));
 });
+</script>
+<script>
+// Days to the race, and how far the build is (same stt-2027/progress.json as the race page)
+(()=>{const de=document.documentElement.lang==='de',$=id=>document.getElementById(id),n=Math.ceil((new Date('2027-07-10T09:00:00+01:00')-Date.now())/864e5);
+  if(n>0){$('heroDays').textContent=n+(de?(n===1?' Tag':' Tage'):(n===1?' day':' days'));$('heroDaysTxt').textContent=de?'bis zum Rennen in Haslar, UK':'until we race in Haslar, UK'}
+  const D={'Design in CAD':'Konstruktion im CAD','Emergency buoy and hatch':'Notboje und Luke','Air system':'Luftversorgung','Steering':'Steuerung','Propulsion':'Antrieb','Hull':'Rumpf','Transport trolley':'Transportwagen','Dive certificates':'Tauchscheine','Design report':'Konstruktionsbericht','Funding':'Finanzierung'},
+    L=de?{done:'fertig',progress:'in Arbeit',todo:'offen'}:{done:'done',progress:'in progress',todo:'to do'};
+  fetch('/stt-2027/progress.json',{cache:'no-cache'}).then(r=>r.json()).then(p=>{
+    const rank={done:0,progress:1,todo:2},it=(p.items||[]).filter(i=>i.status in rank).sort((a,b)=>rank[a.status]-rank[b.status]);if(!it.length)return;
+    const c=k=>it.filter(i=>i.status===k).length;
+    $('raceSum').textContent=de?c('done')+' fertig, '+c('progress')+' in Arbeit, '+c('todo')+' offen':c('done')+' done, '+c('progress')+' in progress, '+c('todo')+' to go';
+    it.forEach(i=>{const b=document.createElement('i');b.className=i.status;$('raceBar').appendChild(b);
+      const li=document.createElement('li'),s=document.createElement('span');li.className=i.status;li.textContent=de&&D[i.name]||i.name;s.textContent=L[i.status];li.appendChild(s);$('raceList').appendChild(li)});
+    if(p.updated)$('raceUpd').textContent=(de?'Stand: ':'Updated ')+new Date(p.updated+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'long',year:'numeric'});
+    $('raceProg').hidden=false}).catch(()=>{});
+})();
 </script>
 <script>
 // Contact form: sends to api/contact.php (saved on the server and emailed to the team)
@@ -2779,21 +2997,37 @@ window.addEventListener('DOMContentLoaded',()=>{
 </script>
 <script>
 // Meet Isurus: scrolling scrubs the exploded-view video forwards and backwards
-(()=>{const sec=document.getElementById('isurus'),v=sec&&sec.querySelector('.iz-vid'),pin=sec&&sec.querySelector('.iz-pin'),head=sec&&sec.querySelector('.iz-head');
+(()=>{const sec=document.getElementById('isurus'),v=sec&&sec.querySelector('video.iz-vid'),pin=sec&&sec.querySelector('.iz-pin'),head=sec&&sec.querySelector('.iz-head');
   if(!v||!pin)return;
   v.pause();v.removeAttribute('autoplay');
   let target=0,cur=0,raf=0;
+  const caps=[...sec.querySelectorAll('.iz-cap')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out})),labels=sec.querySelector('.iz-labels');
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   function progress(){const r=pin.getBoundingClientRect(),total=pin.offsetHeight-innerHeight;return clamp(-r.top/total,0,1)}
   function paint(){
     const p=cur;
     if(head){const f=clamp(p/0.07,0,1);head.style.opacity=1-f;head.style.transform='translateY('+(-f*60)+'px)'}
+    caps.forEach(c=>{const o=clamp(Math.min((p-c.a)/.025,(c.b-p)/.025),0,1);c.el.style.opacity=o;c.el.style.transform='translateY('+(1-o)*14+'px)'});
+    if(labels)labels.classList.toggle('on',p>.43&&p<.66);
     if(v.duration&&isFinite(v.duration)){const t=p*(v.duration-0.04);if(Math.abs(v.currentTime-t)>0.015&&!v.seeking)v.currentTime=t}
   }
   function tick(){raf=0;cur+=(target-cur)*0.16;if(Math.abs(target-cur)<0.0004)cur=target;paint();if(cur!==target||v.seeking)raf=requestAnimationFrame(tick)}
   function kick(){target=progress();if(!raf)raf=requestAnimationFrame(tick)}
   addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);
-  v.addEventListener('loadedmetadata',kick);v.addEventListener('seeked',()=>{if(cur!==target&&!raf)raf=requestAnimationFrame(tick)});
+  v.addEventListener('loadedmetadata',kick);
+  // show the video only once a frame is decoded; until then the poster image underneath stays visible
+  const poster=sec.querySelector('.iz-poster'),show=()=>{if(v.readyState>=2){v.classList.add('ready');if(poster)poster.style.visibility='hidden'}};
+  ['loadeddata','seeked','canplay'].forEach(e=>v.addEventListener(e,show));
+  // phones only fetch and decode video after play(): prime it (muted inline play is allowed), then pause and scrub
+  let primed=false;
+  const prime=()=>{if(primed)return;primed=true;
+    // the clip is only fetched when the section is near; phones and tablets get the 3 MB version instead of 12 MB
+    if(!v.src)v.src=matchMedia('(max-width: 1100px)').matches||(navigator.connection&&navigator.connection.saveData)?v.dataset.srcSmall:v.dataset.src;
+    if(v.readyState===0)v.load();
+    const q=v.play();if(q&&q.then)q.then(()=>{v.pause();kick()}).catch(()=>{primed=false});else{v.pause();kick()}};
+  if('IntersectionObserver'in window)new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){prime();if(primed)o.disconnect()}},{rootMargin:'60% 0px'}).observe(sec);else prime();
+  // iOS Low Power Mode blocks play() without a gesture: retry on the first touch
+  ['touchstart','pointerdown'].forEach(e=>sec.addEventListener(e,()=>{if(v.readyState<2){primed=false;prime()}},{passive:true}));v.addEventListener('seeked',()=>{if(cur!==target&&!raf)raf=requestAnimationFrame(tick)});
   kick();
 })();
 </script>

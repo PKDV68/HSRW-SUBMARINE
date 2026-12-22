@@ -125,8 +125,18 @@ def top(eyebrow, h1, lead=''):
 <p class="eyebrow">{eyebrow}</p><h1>{h1}</h1>{f'<p class="lead">{lead}</p>' if lead else ''}
 </div></header>"""
 
+def fill_home(posts):
+    """Puts the three newest posts into the home page, between the NEWS markers in index.html."""
+    f = os.path.join(root, 'index.html')
+    s = open(f, encoding='utf-8').read()
+    cards = ''.join(f'<a class="hn-card" href="news/{p["slug"]}/">{pic(p["image"], p.get("image_alt", ""), sizes="(max-width: 860px) 92vw, 360px") if p.get("image") else ""}<h3>{e(p["title"])}</h3><time datetime="{p["sort"].isoformat()}">{p["shown"]}</time><p>{e(p.get("summary", ""))}</p></a>\n' for p in posts[:3])
+    new = re.sub(r'(<!-- NEWS:START -->).*?(<!-- NEWS:END -->)', lambda m: m.group(1) + '\n' + cards + m.group(2), s, flags=re.S)
+    if new != s: open(f, 'w', encoding='utf-8').write(new)
+
+
 def build():
     posts = load()
+    fill_home(posts)
     os.makedirs(os.path.join(root, 'news'), exist_ok=True)
     cards = []
     for p in posts:
