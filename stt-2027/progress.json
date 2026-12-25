@@ -1,13 +1,13 @@
 {
   "updated": "2026-12-25",
-  "note": "Edit this file to update the tracker on the home page and on hsrwsubmarine.de/stt-2027/. status: done, progress or todo. level: rough estimate 0-100 for the bar, leave it out for no bar. short and short_de: the few words on the home page. detail: the sentence on the race page.",
+  "note": "Edit this file to update the tracker on the home page and on hsrwsubmarine.de/stt-2027/. status: done, progress or todo. level: rough estimate 0-100 for the bar and the percentage, leave it out for neither. short and short_de: the few words on the home page. detail: the sentence on the race page.",
   "items": [
-    {"name": "Design in CAD", "status": "progress", "level": 50, "short": "about halfway", "short_de": "etwa zur Hälfte", "detail": "About halfway. The full assembly is modelled in Autodesk Fusion, with the clear nose, hinged hatch, buoy and air system in place"},
+    {"name": "Design in CAD", "status": "progress", "level": 50, "short": "in Autodesk Fusion", "short_de": "in Autodesk Fusion", "detail": "About halfway. The full assembly is modelled in Autodesk Fusion, with the clear nose, hinged hatch, buoy and air system in place"},
     {"name": "Emergency buoy and hatch", "status": "done", "level": 100, "short": "design done", "short_de": "fertig konstruiert", "detail": "Designed to the safety rules, ready to build"},
     {"name": "Air system", "status": "done", "level": 100, "short": "design done", "short_de": "fertig konstruiert", "detail": "Main tank plus 3-litre backup, gauge visible through the nose"},
     {"name": "Steering", "status": "progress", "short": "in progress", "short_de": "in Arbeit", "detail": "Comparing a central joystick with a twin-lever system"},
-    {"name": "Propulsion", "status": "progress", "level": 50, "short": "about halfway", "short_de": "etwa zur Hälfte", "detail": "About halfway. Pedal drive with an extended propeller shaft"},
-    {"name": "Hull", "status": "progress", "level": 50, "short": "halfway, first half built", "short_de": "zur Hälfte, erste Seite gebaut", "detail": "Halfway. The first half is laminated and out of the mould, the second half is still to come"},
+    {"name": "Propulsion", "status": "progress", "level": 50, "short": "making a longer driveshaft", "short_de": "längere Welle in Arbeit", "detail": "About halfway. Pedal drive with an extended propeller shaft"},
+    {"name": "Hull", "status": "progress", "level": 50, "short": "first half built", "short_de": "erste Hälfte gebaut", "detail": "Halfway. The first half is laminated and out of the mould, the second half is still to come"},
     {"name": "Transport trolley", "status": "progress", "level": 60, "short": "we have one, needs improving", "short_de": "vorhanden, wird verbessert", "detail": "We have a trolley to move the submarine in and out of the tank, and it may need some improvements"},
     {"name": "Dive certificates", "status": "progress", "level": 50, "short": "theory done, practical next", "short_de": "Theorie fertig, Praxis folgt", "detail": "The theory part of the Open Water Diver licence is done, the practical dives come next"},
     {"name": "Design report", "status": "progress", "level": 10, "short": "just started", "short_de": "gerade begonnen", "detail": "We are just starting the written report the judges score before the race"},

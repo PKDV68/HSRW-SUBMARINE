@@ -59,6 +59,9 @@ h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(32p
 .st.todo{background:transparent;color:#9db2c6;border:1px solid #3a5670}
 .it h3{margin:0;font-size:17px}
 .it>div{flex:1;min-width:0}.lv{height:4px;margin-top:12px;background:rgba(150,195,225,.2)}.lv i{display:block;height:100%;background:var(--cyan)}
+.ih{display:flex;justify-content:space-between;align-items:baseline;gap:14px}.rn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1;color:#fff}
+.fx-wait{opacity:0}.fx-w,.fx-c{display:inline-block;white-space:nowrap}.fx-c{text-align:center;height:1lh;vertical-align:bottom;overflow:visible}.fx-c.on{color:var(--cyan);opacity:.75}
+.fx-bar{transform-origin:0 50%;transition:transform 1.15s cubic-bezier(.22,.8,.25,1)}.fx-bar.fx-empty{transform:scaleX(0)}
 .it p{margin:3px 0 0;font-size:14px;color:#a9bfd2;line-height:1.5}
 .sum{display:flex;gap:22px;margin-top:22px;color:#c4d6e6;font-size:14px;flex-wrap:wrap}
 .sum b{color:#fff}
@@ -127,6 +130,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 
 </main>
 <footer><div class="wrap"><a href="/">Home</a><a href="/news/">News</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz / Privacy</a></div></footer>
+<script src="/js/tracker-fx.js?v=1225"></script>
 <script>
 (()=>{const start=new Date('2027-07-10T09:00:00+01:00').getTime(),$=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
   function tick(){let d=Math.max(0,start-Date.now());const D=Math.floor(d/864e5);d-=D*864e5;const H=Math.floor(d/36e5);d-=H*36e5;const M=Math.floor(d/6e4);const S=Math.floor((d-M*6e4)/1e3);
@@ -136,8 +140,9 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
   fetch('progress.json',{cache:'no-store'}).then(r=>r.json()).then(p=>{
     const it=p.items||[],c=k=>it.filter(i=>i.status===k).length;
     $('sum').innerHTML=`<span><b>${c('done')}</b> done</span><span><b>${c('progress')}</b> in progress</span>${c('todo')?`<span><b>${c('todo')}</b> still to do</span>`:''}`;
-    $('tracker').innerHTML=it.map(i=>`<div class="it"><span class="st ${esc(i.status)}">${L[i.status]||esc(i.status)}</span><div><h3>${esc(i.name)}</h3><p>${esc(i.detail||'')}</p>${i.level>0?`<div class="lv" aria-hidden="true"><i style="width:${Math.min(100,+i.level||0)}%"></i></div>`:''}</div></div>`).join('');
-    if(p.updated){const d=new Date(p.updated+'T12:00:00');$('upd').textContent='Last updated '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
+    $('tracker').innerHTML=it.map(i=>`<div class="it"><span class="st ${esc(i.status)}">${L[i.status]||esc(i.status)}</span><div><div class="ih"><h3>${esc(i.name)}</h3>${i.level>0?`<strong class="rn" data-fx="num">${Math.min(100,+i.level||0)}%</strong>`:''}</div><p>${esc(i.detail||'')}</p>${i.level>0?`<div class="lv" aria-hidden="true"><i class="fx-bar" style="width:${Math.min(100,+i.level||0)}%"></i></div>`:''}</div></div>`).join('');
+    if(p.updated){const d=new Date(p.updated+'T12:00:00');$('upd').textContent='Rough estimates, last updated '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
+    window.trackerFx&&trackerFx(document.querySelectorAll('#tracker .it'));
   }).catch(()=>{$('tracker').innerHTML='<p class="intro">The tracker could not be loaded right now.</p>'});
 })();
 </script>

@@ -1367,9 +1367,13 @@ body{background:#010307}
 .race-main .btn{margin-top:30px}
 .race-prog h3{font-size:28px;color:#fff;letter-spacing:0}
 .race-prog ul{list-style:none;margin-top:10px}
-.race-prog li{position:relative;padding:12px 0 13px;border-bottom:1px solid var(--line);font-size:17px;color:#fff;display:flex;justify-content:space-between;align-items:baseline;gap:4px 18px;flex-wrap:wrap}
-.race-prog li span{color:var(--body);font-size:15px}
-.race-prog li.done span{color:var(--cyan)}
+.race-prog li{position:relative;padding:12px 0 13px;border-bottom:1px solid var(--line);font-size:17px;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto 66px;align-items:baseline;gap:2px 14px}
+.race-prog .rs{color:var(--body);font-size:15px;text-align:right}
+.race-prog .rn{font-family:var(--fd,'Barlow Condensed'),sans-serif;font-weight:700;font-size:28px;line-height:1;text-align:right;color:#fff;white-space:nowrap}
+.race-prog li.done .rs,.race-prog li.done .rn{color:var(--cyan)}
+@media(max-width:560px){.race-prog li{grid-template-columns:minmax(0,1fr) auto}.race-prog .rs{grid-column:1;grid-row:2;text-align:left}.race-prog .rn{grid-column:2;grid-row:1/3;align-self:center}}
+.fx-wait{opacity:0}.fx-w,.fx-c{display:inline-block;white-space:nowrap}.fx-c{text-align:center;height:1lh;vertical-align:bottom;overflow:visible}.fx-c.on{color:var(--cyan);opacity:.75}
+.fx-bar{transform-origin:0 50%;transition:transform 1.15s cubic-bezier(.22,.8,.25,1)}.fx-bar.fx-empty{transform:scaleX(0)}
 .race-prog li.bar{border-bottom:4px solid rgba(150,195,225,.2)}
 .race-prog li i{position:absolute;left:0;bottom:-4px;height:4px;background:var(--cyan)}
 .race-upd{margin-top:14px;font-size:14px;color:var(--soft)}
@@ -2964,6 +2968,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   boxes.forEach(b=>new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['hidden']}));
 });
 </script>
+<script src="/js/tracker-fx.js?v=1225"></script>
 <script>
 // Days to the race, and how far the build is (same stt-2027/progress.json as the race page)
 (()=>{const de=document.documentElement.lang==='de',$=id=>document.getElementById(id),n=Math.ceil((new Date('2027-07-10T09:00:00+01:00')-Date.now())/864e5);
@@ -2974,10 +2979,10 @@ window.addEventListener('DOMContentLoaded',()=>{
     const rank={done:0,progress:1,todo:2},it=(p.items||[]).filter(i=>i.status in rank).sort((a,b)=>rank[a.status]-rank[b.status]||(b.level||0)-(a.level||0));if(!it.length)return;
     const c=k=>it.filter(i=>i.status===k).length;
     $('raceSum').textContent=de?[[c('done'),'fertig'],[c('progress'),'in Arbeit'],[c('todo'),'offen']].filter(x=>x[0]).map(x=>x.join(' ')).join(', '):[[c('done'),'done'],[c('progress'),'in progress'],[c('todo'),'to go']].filter(x=>x[0]).map(x=>x.join(' ')).join(', ');
-    it.forEach(i=>{const li=document.createElement('li'),s=document.createElement('span');li.className=i.status;li.textContent=de&&D[i.name]||i.name;s.textContent=(de?i.short_de:i.short)||L[i.status];li.appendChild(s);
-      if(i.level>0){const b=document.createElement('i');b.style.width=Math.min(100,i.level)+'%';b.setAttribute('aria-hidden','true');li.classList.add('bar');li.appendChild(b)}$('raceList').appendChild(li)});
-    if(p.updated)$('raceUpd').textContent=(de?'Stand: ':'Updated ')+new Date(p.updated+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'long',year:'numeric'});
-    $('raceProg').hidden=false}).catch(()=>{});
+    it.forEach(i=>{const li=document.createElement('li'),s=document.createElement('span');li.className=i.status;li.textContent=de&&D[i.name]||i.name;s.className='rs';s.dataset.fx='';s.textContent=(de?i.short_de:i.short)||L[i.status];li.appendChild(s);
+      if(i.level>0){const b=document.createElement('i'),n=document.createElement('strong');n.className='rn';n.dataset.fx='num';n.textContent=Math.min(100,i.level)+'%';li.appendChild(n);b.className='fx-bar';b.style.width=Math.min(100,i.level)+'%';b.setAttribute('aria-hidden','true');li.classList.add('bar');li.appendChild(b)}$('raceList').appendChild(li)});
+    if(p.updated)$('raceUpd').textContent=(de?'Grobe Schätzung, Stand: ':'Rough estimates, updated ')+new Date(p.updated+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'long',year:'numeric'});
+    $('raceProg').hidden=false;window.trackerFx&&trackerFx($('raceList').children)}).catch(()=>{});
 })();
 </script>
 <script>
