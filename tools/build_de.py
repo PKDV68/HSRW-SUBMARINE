@@ -38,6 +38,9 @@ for t in soup.find_all('time'):  # news dates
     y, m, d = t['datetime'].split('-')
     t.string = (f'{int(d)}. ' if t.get_text()[:1].isdigit() else '') + f'{MONATE[int(m)-1]} {y}'
 
+for h in soup.select('.tier h3'):  # the sponsor level, not our (female) captain
+    if h.get_text() == 'Kapitänin': h.string = 'Kapitän'
+
 soup.html['lang'] = 'de'
 # The page lives one folder down: make relative links point back up.
 skip = re.compile(r'^(https?:|//|/|#|mailto:|tel:|data:|javascript:)')

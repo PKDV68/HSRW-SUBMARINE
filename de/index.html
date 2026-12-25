@@ -1469,6 +1469,23 @@ body{background:#010307}
 .hero-race span{display:inline-block;margin-top:6px}
 @media(max-width:860px){.tl-stats{row-gap:26px}}
 @media(max-width:700px){.iz-vid{width:104%;left:-2%;bottom:20svh}}
+
+/* hull build */
+.hb{color:#fff}
+.hb .section-title{color:#fff}
+.hb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:clamp(32px,5vw,72px);align-items:center}
+.hb-lead{margin-top:20px;font-size:17px;line-height:1.7;color:var(--body);max-width:34em}
+.hb-steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:34px 0 32px}
+.hb-steps img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:var(--panel)}
+.hb-steps b{display:block;margin-top:12px;font-size:14px;font-weight:600;color:var(--cyan)}
+.hb-steps p{margin-top:4px;font-size:14.5px;line-height:1.5;color:var(--body)}
+.hb-film{position:relative;aspect-ratio:9/16;background:var(--panel)}
+.hb-film video{width:100%;height:100%;object-fit:cover;display:block}
+.hb-film button{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border:0;cursor:pointer;background:rgba(3,15,28,.72);border-radius:50%}
+.hb-film button::before{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:9px solid transparent;border-left:14px solid #fff;border-right:0;transform:translateX(2px)}
+.hb-film button[aria-pressed=true]::before{width:14px;height:16px;border:solid #fff;border-width:0 5px;transform:none}
+.hb-film button:hover{background:rgba(3,15,28,.95)}
+@media(max-width:980px){.hb-grid{grid-template-columns:1fr}.hb-steps{grid-template-columns:1fr 1fr;gap:24px 16px}.hb-film{max-width:460px;width:100%;margin:0 auto}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SportsTeam","name":"HSRW Submarine Team","alternateName":["HSRW Submarine","HSRW Submarine Club","ISURUS"],"url":"https://hsrwsubmarine.de/","logo":"https://hsrwsubmarine.de/img/logo.webp","image":"https://hsrwsubmarine.de/og-image.jpg","description":"Student team at Hochschule Rhein-Waal in Kleve that designs, builds and races human-powered submarines. Current submarine: Isurus, racing at the eISR Ship Tank Trials 2027.","email":"submarine-team@hsrw.org","sport":"Human-powered submarine racing","memberOf":{"@type":"CollegeOrUniversity","name":"Hochschule Rhein-Waal","url":"https://www.hochschule-rhein-waal.de/"},"address":{"@type":"PostalAddress","streetAddress":"Marie-Curie-Straße 1","postalCode":"47533","addressLocality":"Kleve","addressCountry":"DE"},"sameAs":["https://www.instagram.com/hsrw.submarine"]}
@@ -1562,7 +1579,7 @@ body{background:#010307}
 </div>
 <div class="iz-cap" data-in=".85" data-out="1.1">
 <h3>Gebaut in Kleve</h3>
-<p>Eine Hülle aus Glasfaser und Kork, im Labor der Hochschule in unserer eigenen Form laminiert.</p>
+<p>Eine Glasfaserhülle mit versteifenden Rippen, im Labor der Hochschule laminiert. Die erste Hälfte ist schon aus der Form.</p>
 </div>
 </div>
 </div>
@@ -1593,6 +1610,26 @@ body{background:#010307}
 <div aria-hidden="true" class="race-bar" id="raceBar"></div>
 <ul id="raceList"></ul>
 <p class="race-upd" id="raceUpd"></p>
+</div>
+</div>
+</section>
+<!-- ================= HULL BUILD ================= -->
+<section class="hb" id="build">
+<div class="wrap hb-grid">
+<div class="hb-text">
+<h2 class="section-title">Ein halber Rumpf, ganz echt</h2>
+<p class="hb-lead">Am 22. Dezember kam die erste Hälfte von Isurus in unserem Labor in Kleve aus der Form. Als Nächstes folgt die zweite Hälfte.</p>
+<ol class="hb-steps">
+<li><img alt="Glänzend weißes Glasgewebe in der bootsförmigen Rumpfform" decoding="async" height="1100" loading="lazy" sizes="(max-width: 980px) 45vw, 170px" src="../img/build/glass.webp" srcset="../img/build/glass-440.webp 440w, ../img/build/glass.webp 880w" width="880"/><b>17. Dezember</b><p>Das Glasgewebe kommt Lage für Lage in die gewachste Form.</p></li>
+<li><img alt="Vier gebogene Rippen und zwei lange Seitenstreifen in der mit Glasgewebe ausgelegten Form" decoding="async" height="1100" loading="lazy" sizes="(max-width: 980px) 45vw, 170px" src="../img/build/ribs.webp" srcset="../img/build/ribs-440.webp 440w, ../img/build/ribs.webp 880w" width="880"/><b>18. Dezember</b><p>Gebogene Rippen und Seitenstreifen machen die Hülle steif.</p></li>
+<li><img alt="Pappbecher mit bernsteinfarbenem Epoxidharz neben durchsichtigen Messbechern" decoding="async" height="1100" loading="lazy" sizes="(max-width: 980px) 45vw, 170px" src="../img/build/resin.webp" srcset="../img/build/resin-440.webp 440w, ../img/build/resin.webp 880w" width="880"/><b>18. Dezember</b><p>Epoxidharz wird abgewogen, gemischt und eingearbeitet.</p></li>
+<li><img alt="Blauer Vakuumsack, dicht über der Rumpfform verklebt, mit einem Schlauch nach außen" decoding="async" height="800" loading="lazy" sizes="(max-width: 980px) 45vw, 170px" src="../img/build/vacuum.webp" srcset="../img/build/vacuum-440.webp 440w, ../img/build/vacuum.webp 640w" width="640"/><b>18. Dezember</b><p>Ein Vakuumsack presst die Lagen zusammen, während das Harz aushärtet.</p></li>
+</ol>
+<a class="btn btn-solid" href="../news/half-the-hull/">So haben wir ihn gebaut</a>
+</div>
+<div class="hb-film">
+<video aria-label="Das Team löst die ausgehärtete Rumpfhälfte, hebt sie aus der Form und legt sie mit der schwarzen Außenseite nach oben auf den Boden" data-src="/videos/isurus-hull-half.mp4" height="1280" id="hbVid" loop="" muted="" playsinline="" poster="../img/build/lift-poster.webp" preload="none" width="720"></video>
+<button aria-label="Video abspielen oder anhalten" aria-pressed="false" id="hbBtn" type="button"></button>
 </div>
 </div>
 </section>
@@ -1831,9 +1868,9 @@ body{background:#010307}
 <div class="hn-head"><h2 class="section-title">Neuigkeiten</h2><a class="btn btn-ghost" href="../news/">Alle Beiträge</a></div>
 <div class="hn-grid">
 <!-- NEWS:START -->
+<a class="hn-card" href="../news/half-the-hull/"><img alt="Die erste Hälfte des Isurus-Rumpfs, schwarz und glänzend, auf einer Werkbank im Hochschullabor" decoding="async" loading="lazy" sizes="(max-width: 860px) 92vw, 360px" src="/img/news/hull-half.webp" srcset="/img/news/hull-half-900.webp 900w, /img/news/hull-half.webp 1600w"/><h3>Der halbe Rumpf ist aus der Form</h3><time datetime="2026-12-22">22. Dezember 2026</time><p>Isurus ist nicht mehr nur ein CAD-Modell. Die erste Rumpfhälfte ist laminiert, ausgehärtet und in unserem Labor aus der Form gehoben.</p></a>
 <a class="hn-card" href="../news/new-website/"><img alt="Isurus-Grafik mit dem Schriftzug Engineering beneath the surface" decoding="async" loading="lazy" src="/og-image.jpg"/><h3>Unsere neue Website ist online</h3><time datetime="2026-11-30">30. November 2026</time><p>hsrwsubmarine.de ist unser neues Zuhause im Netz: mit dem Team, unserer Geschichte seit 2013, Spielen, einer Tauchschule und allem, was Sponsoren wissen müssen.</p></a>
 <a class="hn-card" href="../news/isurus-takes-shape/"><img alt="Seitenansicht von Isurus, einem blauen U-Boot mit weißen Wellenstreifen und klarer Nase" decoding="async" loading="lazy" src="/trim/assets/isurus-render.webp"/><h3>Isurus nimmt im CAD Form an</h3><time datetime="2026-11-26">26. November 2026</time><p>Eine klare Nase, eine Klappluke und eine Sicherheitsboje, die von selbst auslöst: Das hat unser Technikteam diesen Monat für Isurus konstruiert.</p></a>
-<a class="hn-card" href="../news/team-photo-shoot/"><img alt="Das HSRW Submarine Team 2026 in blauen Hoodies am Klever Hafen" decoding="async" loading="lazy" sizes="(max-width: 860px) 92vw, 360px" src="/img/news/photoshoot-2026.webp" srcset="/img/news/photoshoot-2026-900.webp 900w, /img/news/photoshoot-2026.webp 1600w"/><h3>Neue Hoodies, neue Crew</h3><time datetime="2026-10-19">19. Oktober 2026</time><p>Dreizehn Studierende, ein Betreuer und eine Reihe hellblauer Hoodies mit unseren Namen. Die Crew 2026 traf sich am Klever Hafen zum ersten Fotoshooting.</p></a>
 <!-- NEWS:END -->
 </div>
 </div>
@@ -1860,7 +1897,7 @@ body{background:#010307}
 </div>
 <div class="tier">
 <div aria-hidden="true" class="stripes"><i></i><i></i><i></i></div>
-<h3>Kapitänin</h3>
+<h3>Kapitän</h3>
 <div class="price">€500 – 999</div>
 <ul><li>Mittleres Logo auf dem U-Boot</li><li>Mittleres Logo auf der Teamkleidung</li><li>Eigener Instagram-Post</li><li>Ihr Banner bei unseren Events</li></ul>
 <a class="btn btn-solid" href="mailto:submarine-team@hsrw.org?subject=Sponsoring%20the%20HSRW%20Submarine%20Team%20%E2%80%93%20Captain">Kapitän werden</a>
@@ -2871,6 +2908,7 @@ document.addEventListener('DOMContentLoaded', function () {
     [0.5, '#about', 0.3, 'abyss'],
     ['top', '#isurus', 0.25, 'abyss'], [0.2, '#isurus', 0.1, 'abyss'], [0.75, '#isurus', 0.1, 'abyss'], ['bottom', '#isurus', 0.3, 'abyss'],
     [0.5, '#race', 0.3, 'moon'],
+    [0.5, '#build', 0.25, 'moon'],
     [0.5, '#videos', 0.4, 'moon'],
     [0.5, '#history', 0.3, 'ember'],
     [0.5, '#team', 0.35, 'reef'],
@@ -2945,6 +2983,14 @@ window.addEventListener('DOMContentLoaded',()=>{
     if(p.updated)$('raceUpd').textContent=(de?'Stand: ':'Updated ')+new Date(p.updated+'T12:00:00').toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'long',year:'numeric'});
     $('raceProg').hidden=false}).catch(()=>{});
 })();
+</script>
+<script>
+// Hull clip: loads and plays only while on screen; the button always wins, and reduced motion means it never starts by itself
+(()=>{const v=document.getElementById('hbVid'),b=document.getElementById('hbBtn'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let stopped=calm;
+  const go=()=>{if(!v.src)v.src=v.dataset.src;const p=v.play();if(p)p.catch(()=>{})};
+  v.addEventListener('play',()=>b.setAttribute('aria-pressed','true'));v.addEventListener('pause',()=>b.setAttribute('aria-pressed','false'));
+  b.addEventListener('click',()=>{if(v.paused){stopped=false;go()}else{stopped=true;v.pause()}});
+  new IntersectionObserver(e=>{if(e[0].isIntersecting){if(!stopped)go()}else v.pause()},{threshold:.35}).observe(v)})();
 </script>
 <script>
 // Contact form: sends to api/contact.php (saved on the server and emailed to the team)
