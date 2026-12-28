@@ -9,7 +9,7 @@ function summarize(r) {
   return {
     p: r.p,
     c: { rho: c.rho, nu: c.nu, Deq: c.Deq, Sw: c.Sw, Venv: c.Venv, Af: c.Af, ffHull: c.ffHull, mInt: c.mInt, mA1: c.mA1, mA2: c.mA2,
-      mLong: c.mLong, mLat: c.mLat, k1: c.k1, k2: c.k2, Rmin: c.Rmin, CLr: c.CLr, ARe: c.ARe },
+      mLong: c.mLong, mLat: c.mLat, mTurn: c.mTurn, k1: c.k1, k2: c.k2, Rmin: c.Rmin, CLr: c.CLr, ARe: c.ARe },
     vSus: r.vSus, vPeak: r.vPeak, opSus: r.opSus, dSus: r.dSus, effPE: r.effPE,
     bollard: r.bollard,
     acc: { time: r.acc.time, vEnd: r.acc.vEnd, avg: r.acc.avg, trace: r.acc.trace },

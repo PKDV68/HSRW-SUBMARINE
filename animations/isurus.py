@@ -19,7 +19,7 @@ config.background_color = "#000000"
 
 
 def chapter(scene, num, title):
-    n = Tex(rf"Chapter {num}", font_size=32, color=GREY_)
+    n = Tex(rf"Chapter {num}", font_size=50, color=GREY_)
     t = Tex(title, font_size=58)
     g = VGroup(n, t).arrange(DOWN, buff=0.3)
     scene.play(FadeIn(n, shift=UP * 0.2), Write(t), run_time=1.2)
@@ -98,7 +98,7 @@ class S1Resistance(Scene):
                   axis_config={"color": GREY_, "include_tip": False, "font_size": 22},
                   y_axis_config={"decimal_number_config": {"num_decimal_places": 3}}).to_corner(DR, buff=0.5).shift(UP * 0.45 + LEFT * 0.2)
         ax.add_coordinates()
-        xl = MathTex(r"\log_{10} Re", font_size=28, color=GREY_).next_to(ax.x_axis, DOWN, buff=0.35).align_to(ax, RIGHT)
+        xl = MathTex(r"\log_{10} Re", font_size=28, color=GREY_).next_to(ax.x_axis, UP, buff=0.12).align_to(ax, RIGHT)
         yl = MathTex(r"C_f", font_size=28, color=GREY_).next_to(ax.y_axis, UP, buff=0.1)
         curve = ax.plot_line_graph([q[0] for q in D["cf"]], [q[1] for q in D["cf"]], add_vertex_dots=False, line_color=ORANGE_, stroke_width=3)
         self.play(Create(ax), FadeIn(xl, yl))
@@ -191,7 +191,7 @@ class S2Mass(Scene):
 class S3Propeller(Scene):
     def construct(self):
         chapter(self, "3", r"The propeller")
-        eqs = MathTex(r"T = K_T\,\rho n^2 D^4", r"\quad Q = K_Q\,\rho n^2 D^5", r"\quad J = \frac{v(1-w)}{nD}", font_size=40).to_edge(UP, buff=1.2)
+        eqs = MathTex(r"T = (1-t_d)\,K_T\,\rho n^2 D^4", r"\quad Q = K_Q\,\rho n^2 D^5", r"\quad J = \frac{v(1-w)}{nD}", font_size=40).to_edge(UP, buff=1.2)
         eqs[0].set_color(BLUE_)
         self.play(Write(eqs), run_time=2)
         lin = MathTex(r"K_T = K_{T0}\left(1-\tfrac{J}{J_0}\right)", r"\qquad K_Q = K_{Q0}\left(1-\tfrac{J}{1.12J_0}\right)", font_size=36).next_to(eqs, DOWN, buff=0.35)
@@ -207,8 +207,11 @@ class S3Propeller(Scene):
         pe = [(q[0], q[3]) for q in D["prop"] if q[3] is not None and 0 <= q[3] <= 1]
         et = ax.plot_line_graph([a for a, _ in pe], [b for _, b in pe], add_vertex_dots=False, line_color=AQUA_, stroke_width=3)
         leg = VGroup(MathTex("K_T", color=BLUE_, font_size=30), MathTex("10K_Q", color=ORANGE_, font_size=30), MathTex(r"\eta_0 = \frac{J K_T}{2\pi K_Q}", color=AQUA_, font_size=30)).arrange(DOWN, aligned_edge=LEFT, buff=0.25).next_to(ax, RIGHT, buff=0.5)
+        td = Tex(rf"$t_d = {P['thrDed']:.2f}$: thrust lost\\to suction on the tail", font_size=27, color=GREY_).next_to(leg, DOWN, buff=0.3).align_to(leg, LEFT)
+        if td.get_right()[0] > config.frame_x_radius - 0.3:
+            td.shift(LEFT * (td.get_right()[0] - config.frame_x_radius + 0.3))
         self.play(Create(ax), FadeIn(xl))
-        self.play(Create(kt), FadeIn(leg[0]), run_time=1)
+        self.play(Create(kt), FadeIn(leg[0]), FadeIn(td), run_time=1)
         self.play(Create(kq), FadeIn(leg[1]), run_time=1)
         self.play(Create(et), FadeIn(leg[2]), run_time=1.2)
         Jop, eop = R["op"]["J"], R["op"]["eta0"]
@@ -335,15 +338,24 @@ class S6Slalom(Scene):
         eq = MathTex(r"y = A\cos\frac{\pi x}{s}", r"\qquad A = c + \tfrac{W}{2}", r"\qquad \kappa_\text{max} = A\left(\frac{\pi}{s}\right)^2", font_size=38).shift(UP * 0.1)
         self.play(Write(eq), run_time=2)
         rreq = MathTex(rf"R_\text{{needed}} = \frac{{1}}{{\kappa_\text{{max}}}} = {R['Rreq']:.1f}\ \text{{m}}", font_size=38).next_to(eq, DOWN, buff=0.45).shift(LEFT * 3)
-        rmin = MathTex(r"R_\text{min} = \frac{2\,m_\text{lat}}{\rho\, g_t\, n_r\, S\, C_L}", rf"= {C['Rmin']:.1f}\ \text{{m}}", font_size=38).next_to(rreq, RIGHT, buff=0.8)
+        rmin = MathTex(r"R_\text{min} = \frac{2\,m_\text{eff}}{\rho\, g_t\, n_r\, S\, C_L}", rf"= {C['Rmin']:.1f}\ \text{{m}}", font_size=38).next_to(rreq, RIGHT, buff=0.8)
+        G1 = D["g1"]   # the same slalom if the hull adds nothing to the rudders
         self.play(Write(rreq))
         self.play(Write(rmin))
-        verdict = Tex(rf"{C['Rmin']:.1f} m $>$ {R['Rreq']:.1f} m: the path flattens, clearance {R['clear']:.2f} m instead of {P['poleClear']:.2f} m", font_size=30, color=YELLOW).next_to(VGroup(rreq, rmin), DOWN, buff=0.45).set_x(0)
-        flat = ParametricFunction(lambda x: np.array([x0 + sx * x, 1.7 + ex * sx * R["Ause"] * np.cos(np.pi * x / s), 0]), t_range=[-s / 2, (n - 1) * s + s / 2], color=YELLOW, stroke_width=3)
-        self.play(Transform(path, flat), FadeIn(verdict), run_time=1.5)
+        gt = note(r"$g_t$: how much the hull helps its rudders (2 is a guess, 1 is no help)", 28).next_to(VGroup(rreq, rmin), DOWN, buff=0.3).set_x(0)
+        self.play(FadeIn(gt))
+        v1 = Tex(rf"$g_t = 2$: {C['Rmin']:.1f} m $<$ {R['Rreq']:.1f} m, full {R['clear']:.2f} m clearance", font_size=30, color=BLUE_).next_to(gt, DOWN, buff=0.25)
+        self.play(FadeIn(v1))
         self.wait(1.5)
-        di = MathTex(r"D_i = \frac{F^2}{q\,\pi b^2},\quad F = m_\text{lat} v^2 \kappa", font_size=34).to_edge(DOWN, buff=0.35).shift(RIGHT * 1.2)
+        v2 = Tex(rf"$g_t = 1$: {G1['Rmin']:.1f} m $>$ {R['Rreq']:.1f} m, the path flattens to {G1['clear']:.2f} m clearance", font_size=30, color=YELLOW).next_to(v1, DOWN, buff=0.18)
+        flat = ParametricFunction(lambda x: np.array([x0 + sx * x, 1.7 + ex * sx * G1["Ause"] * np.cos(np.pi * x / s), 0]), t_range=[-s / 2, (n - 1) * s + s / 2], color=YELLOW, stroke_width=3)
+        self.play(Transform(path, flat), FadeIn(v2), run_time=1.5)
+        self.wait(2)
+        di = MathTex(r"D_i = \frac{F^2}{q\,\pi b^2},\quad F = m_\text{eff} v^2 \kappa", font_size=34).to_edge(DOWN, buff=0.35).shift(RIGHT * 1.2)
         din = note(r"turning costs induced drag:", 29).next_to(di, LEFT, buff=0.3)
+        self.play(FadeOut(gt, v1, v2), run_time=0.6)
+        fit = Tex(r"so the slalom hangs on one guess: measure a turning circle", font_size=32, color=YELLOW).move_to([0, -2.0, 0])
+        self.play(FadeIn(fit))
         self.play(FadeIn(di), FadeIn(din))
         self.wait(3)
         self.play(*[FadeOut(m) for m in self.mobjects])

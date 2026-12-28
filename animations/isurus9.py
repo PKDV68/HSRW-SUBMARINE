@@ -34,7 +34,7 @@ class E9S0Title(Scene):
 class E9S1Disk(Scene):
     def construct(self):
         chapter(self, "Part 1", r"A propeller is a water pump")
-        eq = MathTex(r"\eta_\text{ideal}", r"=", r"\frac{2}{1+\sqrt{1+C_T}}", font_size=46).to_edge(UP, buff=1.0)
+        eq = MathTex(r"\eta_\text{ideal}", r"=", r"\frac{2}{1+\sqrt{1+C_T}}", font_size=46).to_edge(UP, buff=0.9).shift(RIGHT * 1.6)
         eq[0].set_color(ORANGE_)
         self.play(Write(eq))
         n1 = note(r"a bigger disk moves more water slower: less wasted in the wake", 26).next_to(eq, DOWN, buff=0.15)
@@ -43,8 +43,8 @@ class E9S1Disk(Scene):
                   axis_config={"color": GREY_, "include_tip": False, "include_numbers": True, "font_size": 22,
                                "decimal_number_config": {"num_decimal_places": 2}},
                   ).shift(LEFT * 2.6 + DOWN * 1.1)
-        xl = Tex(r"propeller diameter $D$ (m)", font_size=26, color=GREY_).next_to(ax, DOWN, buff=0.12).align_to(ax, RIGHT)
-        yl = Tex(r"$\eta_\text{ideal}$", font_size=26, color=GREY_).next_to(ax.get_corner(UL), UP, buff=0.12)
+        xl = Tex(r"propeller diameter $D$ (m)", font_size=27, color=GREY_).next_to(ax, DOWN, buff=0.12).align_to(ax, RIGHT)
+        yl = Tex(r"$\eta_\text{ideal}$", font_size=27, color=GREY_).next_to(ax.get_corner(UL), UP, buff=0.12)
         self.play(Create(ax), FadeIn(xl, yl))
         cur = VMobject(color=ORANGE_, stroke_width=5)
         cur.set_points_as_corners([ax.c2p(r[0], r[1]) for r in ID])
@@ -56,7 +56,7 @@ class E9S1Disk(Scene):
         g = VGroup(Tex(rf"Isurus: $D = {A['Dp'] * 100:.0f}$ cm, cruise thrust {C['Tgross']:.0f} N", font_size=29, color=YELLOW),
                    Tex(rf"load $C_T = {C['CT']:.2f}$, so $\eta_\text{{ideal}} = {C['etaIdeal']:.2f}$", font_size=29),
                    Tex(rf"the real propeller reaches $\eta_0 = {C['eta0']:.2f}$", font_size=29, color=ORANGE_),
-                   Tex(r"the gap is blade friction and swirl", font_size=26, color=GREY_)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
+                   Tex(r"the gap is blade friction and swirl", font_size=27, color=GREY_)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
         g.move_to([3.3, -0.3, 0]).align_to([0.8, 0, 0], LEFT)
         for t in g:
             self.play(FadeIn(t, shift=LEFT * 0.15), run_time=0.9); self.wait(0.6)
@@ -67,7 +67,7 @@ class E9S1Disk(Scene):
 class E9S2Static(Scene):
     def construct(self):
         chapter(self, "Part 2", r"Standing still is the hardest case")
-        eq = MathTex(r"P_\text{ideal}", r"=", r"\frac{T^{3/2}}{\sqrt{2\rho A}}", font_size=46).to_edge(UP, buff=1.0)
+        eq = MathTex(r"P_\text{ideal}", r"=", r"\frac{T^{3/2}}{\sqrt{2\rho A}}", font_size=46).to_edge(UP, buff=0.9).shift(RIGHT * 1.6)
         eq[0].set_color(BLUE_)
         self.play(Write(eq))
         n1 = note(r"with no incoming flow the propeller has to make all the water speed itself", 27).next_to(eq, DOWN, buff=0.15)
@@ -95,8 +95,8 @@ class E9S3Cadence(Scene):
         ax = Axes(x_range=[0, 120, 20], y_range=[0, 400, 100], x_length=6.8, y_length=3.4,
                   axis_config={"color": GREY_, "include_tip": False, "include_numbers": True, "font_size": 22,
                                "decimal_number_config": {"num_decimal_places": 0}}).shift(LEFT * 2.6 + DOWN * 1.2)
-        xl = Tex(r"cadence (rpm)", font_size=26, color=GREY_).next_to(ax, DOWN, buff=0.12).align_to(ax, RIGHT)
-        yl = Tex(r"W", font_size=26, color=GREY_).next_to(ax.get_corner(UL), UP, buff=0.12)
+        xl = Tex(r"cadence (rpm)", font_size=27, color=GREY_).next_to(ax, DOWN, buff=0.12).align_to(ax, RIGHT)
+        yl = Tex(r"W", font_size=27, color=GREY_).next_to(ax.get_corner(UL), UP, buff=0.12)
         self.play(Create(ax), FadeIn(xl, yl))
         def pl(M, col, w, pil):
             m = VMobject(color=col, stroke_width=w)
@@ -114,17 +114,20 @@ class E9S3Cadence(Scene):
         db = Dot(ax.c2p(xb, yb), color=WHITE, radius=0.09)
         t2 = Tex(rf"bollard: {xb:.0f} rpm, {yb:.0f} W", font_size=27).move_to(ax.c2p(27, 368))
         self.play(FadeIn(db), FadeIn(t2)); self.wait(1.5)
-        k1 = Tex(r"pilot (through the drivetrain)", font_size=24, color=YELLOW).move_to([4.0, 1.2, 0])
-        k2 = Tex(r"propeller absorbs", font_size=24, color=ORANGE_).next_to(k1, DOWN, aligned_edge=LEFT, buff=0.15)
+        k1 = Tex(r"pilot (through the drivetrain)", font_size=28, color=YELLOW).move_to([4.2, 1.2, 0])
+        k2 = Tex(r"propeller absorbs", font_size=28, color=ORANGE_).next_to(k1, DOWN, aligned_edge=LEFT, buff=0.15)
         self.play(FadeIn(k1, k2))
         # gear table
-        hdr = Tex(r"gear ratio: cadence, cruise speed, 200 m", font_size=26, color=GREY_).move_to([4.2, -0.2, 0])
+        hdr = Tex(r"gear ratio: cadence, cruise speed, 200 m", font_size=27, color=GREY_).move_to([4.2, -0.2, 0])
         self.play(FadeIn(hdr))
         rows = VGroup()
         for i, g in enumerate(A["gears"]):
             col = YELLOW if g["gear"] == A["gear"] else WHITE
-            rows.add(Tex(rf"{g['gear']}: {g['cad']:.0f} rpm, {g['v']:.2f} m/s, {g['spr']:.0f} s", font_size=26, color=col).move_to([4.2, -0.75 - 0.42 * i, 0]))
+            rows.add(Tex(rf"{g['gear']}: {g['cad']:.0f} rpm, {g['v']:.2f} m/s, {g['spr']:.0f} s", font_size=27, color=col).move_to([4.2, -0.75 - 0.42 * i, 0]))
         self.play(LaggedStart(*[FadeIn(r) for r in rows], lag_ratio=0.4), run_time=2.4)
+        best = min(A["gears"], key=lambda g: g["spr"])
+        bt = Tex(rf"{best['gear']}:1, our estimate, is the best of these", font_size=27, color=YELLOW).next_to(rows, DOWN, buff=0.25)
+        self.play(FadeIn(bt))
         self.wait(3)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
@@ -135,5 +138,5 @@ class E9S4Summary(Scene):
         items = [(ORANGE_, rf"Cruise: {C['Tgross']:.0f} N from a {A['Dp'] * 100:.0f} cm propeller, $\eta_0 = {C['eta0']:.2f}$"),
                  (BLUE_, rf"Bollard: {B['Tnet']:.0f} N net, but the propeller works at only {B['FM']:.2f} of ideal"),
                  (YELLOW, rf"Pilot and propeller meet near {cross(MC)[0]:.0f} rpm at cruise, {cross(MB)[0]:.0f} rpm standing"),
-                 (AQUA_, r"The gear ratio only shifts that meeting point: measure it with the real pilot")]
+                 (AQUA_, r"The gear ratio shifts that meeting point: 8:1 suits this pilot")]
         takeaways(self, items)

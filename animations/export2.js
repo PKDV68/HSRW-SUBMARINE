@@ -23,7 +23,8 @@ out.rud = [];
 for (let sp = 0.10; sp <= 0.3001; sp += 0.01) {
   const p = Object.assign({}, base, { finSpan: +sp.toFixed(2) });
   const c = S.prepare(p), r = S.evaluate(p, { fast: true });
-  out.rud.push({ span: p.finSpan, area: p.finSpan * p.finChord, Rmin: c.Rmin, clear: r.slalom.clear, Ause: r.slalom.Ause, A: r.slalom.A, sl: r.slalom.run.time, spr: r.sprint.time, Rreq: r.slalom.Rreq });
+  const p1 = Object.assign({}, p, { turnGain: 1 }), c1 = S.prepare(p1), s1 = S.slalomPath(c1);   // hull adds nothing
+  out.rud.push({ Rmin1: c1.Rmin, clear1: s1.clear, Ause1: s1.Ause, span: p.finSpan, area: p.finSpan * p.finChord, Rmin: c.Rmin, clear: r.slalom.clear, Ause: r.slalom.Ause, A: r.slalom.A, sl: r.slalom.run.time, spr: r.sprint.time, Rreq: r.slalom.Rreq });
 }
 
 // 4. roll: prop torque reacted by the hull

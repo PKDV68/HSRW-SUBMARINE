@@ -26,8 +26,16 @@ def chapter(scene, num, title):
     return g
 
 
+def one(text, size=30, color=WHITE, maxw=12.9):
+    """A caption that stays on one line: LaTeX would wrap it at its own page width. Very long ones shrink to fit the frame."""
+    if "\\\\" not in text:
+        text = r"\mbox{" + text + "}"
+    t = Tex(text, font_size=size, color=color)
+    return t.scale(maxw / t.width) if t.width > maxw else t
+
+
 def note(text, size=31, color=GREY_):
-    return Tex(text, font_size=size, color=color)
+    return one(text, size, color)
 
 
 def takeaways(scene, items, end_text=r"Simple, right?"):
@@ -36,7 +44,7 @@ def takeaways(scene, items, end_text=r"Simple, right?"):
     for i, (c, t) in enumerate(items, 1):
         sq = RoundedRectangle(width=0.62, height=0.62, corner_radius=0.12, stroke_width=0, fill_color=c, fill_opacity=1)
         num = Tex(str(i), font_size=34, color=BLACK).move_to(sq)
-        row = VGroup(VGroup(sq, num), Tex(t, font_size=32)).arrange(RIGHT, buff=0.35)
+        row = VGroup(VGroup(sq, num), one(t, 32)).arrange(RIGHT, buff=0.35)
         if row.width > 12.6:   # long lines shrink a little instead of running off the frame
             row.scale(12.6 / row.width)
         rows.add(row)
@@ -213,7 +221,7 @@ class E2S1Pitch(Scene):
         self.play(FadeIn(mk, scale=2))
         v = VGroup(Tex(rf"Best bollard prop $P/D\approx0.9$, best race prop $\approx1.15$: only 1--2\,\% apart.", font_size=32),
                    Tex(r"The pilot's cadence absorbs it: 77 rpm at 0.6, 40 rpm at 1.6.", font_size=28, color=GREY_),
-                   Tex(r"Bigger lever: the gear ratio, so cadence sits near 55--60 rpm.", font_size=28, color=YELLOW)).arrange(DOWN, buff=0.15).to_edge(DOWN, buff=0.3)
+                   Tex(r"Pitch and gearing do the same job: keep the legs near 60 rpm. We are at 56.", font_size=28, color=YELLOW)).arrange(DOWN, buff=0.15).to_edge(DOWN, buff=0.3)
         self.play(FadeOut(panel), FadeIn(v, shift=UP * 0.2))
         self.wait(3.5)
         self.play(*[FadeOut(m) for m in self.mobjects])
@@ -295,58 +303,62 @@ class E2S3Rudders(Scene):
         self.play(LaggedStart(*[FadeIn(p, scale=2) for p in poles], lag_ratio=0.05))
         span = ValueTracker(0.10)
         get = lambda key: lerp_list([(q["span"], q[key]) for q in rud], key, span.get_value())
+        at = lambda sp, key: lerp_list([(q["span"], q[key]) for q in rud], key, sp)
         A_req = rud[0]["A"]
         req = DashedVMobject(ParametricFunction(lambda x: np.array([x0 + sx * x, y0 + ex * sx * A_req * np.cos(np.pi * x / s), 0]), t_range=[-s / 2, (n - 1) * s + s / 2], color=GREY_, stroke_width=2), num_dashes=120)
-        path = always_redraw(lambda: ParametricFunction(lambda x: np.array([x0 + sx * x, y0 + ex * sx * get("Ause") * np.cos(np.pi * x / s), 0]), t_range=[-s / 2, (n - 1) * s + s / 2],
-                                                         color=BLUE_ if get("clear") >= P["poleClear"] - 1e-3 else YELLOW, stroke_width=3))
+        # the path drawn is the cautious case: the hull adds nothing to the rudders (g_t = 1)
+        path = always_redraw(lambda: ParametricFunction(lambda x: np.array([x0 + sx * x, y0 + ex * sx * get("Ause1") * np.cos(np.pi * x / s), 0]), t_range=[-s / 2, (n - 1) * s + s / 2],
+                                                         color=BLUE_ if get("clear1") >= P["poleClear"] - 1e-3 else YELLOW, stroke_width=3))
         self.play(Create(req), run_time=1.2)
         self.play(FadeIn(path))
         rl = Tex(r"needed path (0.5 m clearance)", font_size=27, color=GREY_).next_to(poles, UP, buff=0.55).align_to(poles, LEFT)
         self.play(FadeIn(rl))
 
-        eq = MathTex(r"R_\text{min} = \frac{2\,m_\text{lat}}{\rho\, g_t\, n_r\, S\, C_L}", r"\qquad S = \text{span}\times\text{chord}", font_size=40).shift(UP * 0.15)
+        eq = MathTex(r"R_\text{min} = \frac{2\,m_\text{eff}}{\rho\, g_t\, n_r\, S\, C_L}", r"\qquad S = \text{span}\times\text{chord}", font_size=40).shift(UP * 0.15)
         self.play(Write(eq))
+        cap = lambda t, c=GREY_, fs=28: Tex(t, font_size=fs, color=c).next_to(eq, DOWN, buff=0.22).set_x(0)
+        ok = cap(r"$g_t$ is a guess: how much the hull helps its rudders. So check both ends.")
+        self.play(FadeIn(ok))
+        self.wait(1.2)
         # rudder drawing that grows
         chord = 0.20
-        rudder = always_redraw(lambda: Rectangle(width=chord * 5, height=span.get_value() * 5, fill_color=ORANGE_, fill_opacity=1, stroke_color=WHITE, stroke_width=2).move_to([-4.2, -2.6, 0], aligned_edge=DOWN))
-        base = Line([-4.9, -2.6, 0], [-3.5, -2.6, 0], color=GREY_)  # low enough that the 24 cm rudder doesn't reach the caption
+        rudder = always_redraw(lambda: Rectangle(width=chord * 5, height=span.get_value() * 5, fill_color=ORANGE_, fill_opacity=1, stroke_color=WHITE, stroke_width=2).move_to([-5.2, -2.75, 0], aligned_edge=DOWN))
+        base = Line([-5.9, -2.75, 0], [-4.5, -2.75, 0], color=GREY_)  # low enough that the 24 cm rudder doesn't reach the caption
         rlab = always_redraw(lambda: Tex(rf"{span.get_value()*100:.0f} $\times$ 20 cm", font_size=28).next_to(base, DOWN, buff=0.15))
         self.play(Create(base), FadeIn(rudder), FadeIn(rlab))
 
         def ro(label, fn, d, unit, col=WHITE):
-            lab = Tex(label, font_size=30, color=GREY_)
-            num = DecimalNumber(fn(), num_decimal_places=d, font_size=40, color=col)
+            lab = Tex(label, font_size=29, color=GREY_)
+            num = DecimalNumber(fn(), num_decimal_places=d, font_size=38, color=col)
             num.add_updater(lambda m: m.set_value(fn()))
             u = Tex(unit, font_size=28, color=GREY_)
-            g = VGroup(lab, num, u)
-            return g
-        rows = VGroup(ro(r"rudder area", lambda: span.get_value() * chord * 1e4, 0, r"cm$^2$ each"),
-                      ro(r"turn radius possible", lambda: get("Rmin"), 1, r"m"),
-                      ro(r"turn radius needed", lambda: rud[0]["Rreq"], 1, r"m"),
-                      ro(r"pole clearance", lambda: max(0, get("clear")), 2, r"m", YELLOW),
+            return VGroup(lab, num, u)
+        rows = VGroup(ro(r"turn radius needed", lambda: rud[0]["Rreq"], 1, r"m"),
+                      ro(r"possible if the hull helps ($g_t = 2$)", lambda: get("Rmin"), 1, r"m", BLUE_),
+                      ro(r"possible if it adds nothing ($g_t = 1$)", lambda: get("Rmin1"), 1, r"m", YELLOW),
+                      ro(r"pole clearance in that cautious case", lambda: max(0, get("clear1")), 2, r"m", YELLOW),
                       ro(r"200 m time", lambda: get("spr"), 1, r"s"))
         for rw in rows:
             rw[1].next_to(rw[0], RIGHT, buff=0.3); glue(rw[2], rw[1])
             rw[2].add_updater(lambda m, rw=rw: glue(m, rw[1]))
-        rows.arrange(DOWN, aligned_edge=LEFT, buff=0.22).move_to([2.2, -2.15, 0])
+        rows.arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to([1.2, -2.2, 0])
         col = max(rw[0].get_right()[0] for rw in rows) + 0.3  # numbers in one column, left-aligned
         for rw in rows:
             rw[1].align_to([col, 0, 0], LEFT)
             glue(rw[2], rw[1])
         self.play(FadeIn(rows))
         self.wait(0.6)
-        self.play(span.animate.set_value(0.16), run_time=4, rate_func=smooth)
-        mark = SurroundingRectangle(rows[3], color=BLUE_, buff=0.08)
-        ok = Tex(r"full clearance from 16\,cm span (320\,cm$^2$)", font_size=28, color=BLUE_).next_to(eq, DOWN, buff=0.25)
-        self.play(Create(mark), FadeIn(ok))
-        self.wait(1)
-        self.play(span.animate.set_value(0.24), FadeOut(mark), run_time=2.5)
-        cost = Tex(r"bigger still: no gain in the slalom, only extra drag on the 200 m", font_size=28, color=GREY_).move_to(ok)
-        self.play(Transform(ok, cost))
-        self.wait(1.2)
-        self.play(span.animate.set_value(0.17), run_time=1.5)
-        fin = Tex(r"Pick $\approx$17\,cm $\times$ 20\,cm, then confirm with a turning-circle test.", font_size=32, color=YELLOW).move_to(ok)
-        self.play(Transform(ok, fin))
+        self.play(span.animate.set_value(0.15), run_time=2.5, rate_func=smooth)
+        self.play(Transform(ok, cap(rf"today, 15 cm: fine if the hull helps, only {at(0.15, 'clear1'):.2f} m of clearance if it does not", YELLOW)))
+        self.wait(2.5)
+        new = cap(r"17 cm: the full 0.5 m, even if the hull adds nothing", BLUE_)
+        self.play(FadeOut(ok), span.animate.set_value(0.17), run_time=1.5, rate_func=smooth); self.play(FadeIn(new)); ok = new
+        self.wait(2)
+        new = cap(r"bigger still: no gain in the slalom, only extra drag on the 200 m")
+        self.play(FadeOut(ok), span.animate.set_value(0.24), run_time=2); self.play(FadeIn(new)); ok = new
+        self.wait(1.8)
+        self.play(FadeOut(ok), span.animate.set_value(0.17), run_time=1.5)
+        self.play(FadeIn(cap(rf"Pick $\approx$17\,cm $\times$ 20\,cm: {at(0.17, 'spr') - at(0.15, 'spr'):.1f} s slower on the 200 m, safe either way.", YELLOW, 32)))
         self.wait(3)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
@@ -357,8 +369,8 @@ class E2S4Summary(Scene):
         th, co = E["hub"]["tophat"], E["hub"]["cone"]
         rows = VGroup(
             Tex(rf"\textbf{{Tail cone for racing}} \quad ${co['spr']-th['spr']:.1f}$ s on the 200 m", font_size=36, color=AQUA_),
-            Tex(r"\textbf{Rudders} $\approx$ 17 $\times$ 20 cm \quad full 0.5 m pole clearance", font_size=36, color=BLUE_),
-            Tex(r"\textbf{Gear ratio} so cadence sits near 55--60 rpm \quad pitch is secondary", font_size=36),
+            Tex(r"\textbf{Rudders} $\approx$ 17 $\times$ 20 cm \quad clear the poles even if the hull adds nothing", font_size=36, color=BLUE_),
+            Tex(r"\textbf{Keep} the pitch and the 8:1 gear \quad 56 rpm is close to the best cadence", font_size=36),
             Tex(r"\textbf{Calibrate}: one timed run, one bollard test, one turning circle", font_size=36, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.7).next_to(h, DOWN, buff=0.9)
         self.play(Write(h))
         for r in rows:
@@ -377,7 +389,10 @@ MG = RL["m"] * RL["g"]
 BGM = 0.0202  # metres: BG from the trim ledger v4 (about 20 mm)
 
 
-def section(bg_px=0.28):
+BG_X = 4   # B-G gap on screen: this many times larger than the hull scale (6 units per metre)
+
+
+def section(bg_px=6 * BGM * BG_X):
     """front view of the hull: ellipse W x H, with G and B marks (BG exaggerated on screen)"""
     hull = Ellipse(width=RL["W"] * 6, height=RL["H"] * 6, color=WHITE, stroke_width=3, fill_color="#0d2a52", fill_opacity=1)
     keel = Line(hull.get_bottom() + UP * 0.15, hull.get_bottom() + DOWN * 0.25, color=GREY_, stroke_width=4)
@@ -405,7 +420,7 @@ class E3S1Righting(Scene):
                      Tex(r"$B$: centre of buoyancy (where the lift acts)", font_size=30, color=BLUE_),
                      Tex(r"$\overline{BG} \approx 20$ mm on Isurus (trim ledger, Dec 2026)", font_size=30)).arrange(DOWN, aligned_edge=LEFT, buff=0.25).to_edge(RIGHT, buff=0.6).shift(UP * 1.5)
         self.play(LaggedStart(*[FadeIn(t) for t in txt], lag_ratio=0.4))
-        ex = note(r"(gap drawn 50$\times$ larger)", 28).to_corner(DL, buff=0.4)
+        ex = note(rf"(gap drawn {BG_X}$\times$ larger)", 28).to_corner(DL, buff=0.4)
         self.play(FadeIn(ex))
         self.wait(1)
         self.play(FadeOut(gl, bl))
@@ -426,17 +441,24 @@ class E3S1Righting(Scene):
         blb = always_redraw(lambda: MathTex("mg", color=BLUE_, font_size=32).next_to(Bv, RIGHT, buff=0.1))
         self.play(GrowArrow(Wv), GrowArrow(Bv), FadeIn(wl, blb))
         self.play(phi.animate.set_value(30), run_time=2)
-        arm = always_redraw(lambda: BraceBetweenPoints([piv[0], piv[1] - 1.75, 0], [rolled()[4].get_x(), piv[1] - 1.75, 0], DOWN, color=WHITE) if abs(phi.get_value()) > 3 else VectorizedPoint(piv))
-        armlab = always_redraw(lambda: MathTex(r"\overline{GZ}", font_size=30).next_to(arm, DOWN, buff=0.05) if abs(phi.get_value()) > 3 else VectorizedPoint(piv))
+        def gz():   # the lever arm between the two force lines: extend both lines below the hull and mark the gap
+            if abs(phi.get_value()) <= 3:
+                return VectorizedPoint(piv)
+            xb, yb = rolled()[4].get_x(), piv[1] - 1.85
+            return VGroup(DashedLine([piv[0], piv[1] - 1.0, 0], [piv[0], yb - 0.1, 0], color=ORANGE_, stroke_width=2, dash_length=0.06),
+                          DashedLine([xb, rolled()[4].get_y(), 0], [xb, yb - 0.1, 0], color=BLUE_, stroke_width=2, dash_length=0.06),
+                          Line([piv[0], yb, 0], [xb, yb, 0], color=YELLOW, stroke_width=6))
+        arm = always_redraw(gz)
+        armlab = always_redraw(lambda: MathTex(r"\overline{GZ} = \overline{BG}\,\sin\varphi", font_size=30, color=YELLOW).move_to([piv[0], piv[1] - 2.25, 0]) if abs(phi.get_value()) > 3 else VectorizedPoint(piv))
         self.play(FadeIn(arm), FadeIn(armlab))
         eq = MathTex(r"M_\text{right}", r"=", r"mg\,\overline{BG}\,\sin\varphi", font_size=46).next_to(txt, DOWN, buff=0.7)
         eq[0].set_color(BLUE_)
         self.play(Write(eq))
-        mx = MathTex(rf"M_\text{{right,max}} = {RL['m']}\cdot 9.81\cdot 0.020 = {MG*BGM:.1f}\ \text{{N\,m}}", font_size=36).next_to(eq, DOWN, buff=0.4)
+        mx = MathTex(rf"M_\text{{right,max}} = {RL['m']}\cdot 9.81\cdot {BGM:.4f} = {MG*BGM:.1f}\ \text{{N\,m}}", font_size=36).next_to(eq, DOWN, buff=0.4)
         self.play(Write(mx))
         self.play(phi.animate.set_value(-20), run_time=2, rate_func=there_and_back_with_pause)
         self.play(phi.animate.set_value(0), run_time=1.5)
-        small = Tex(r"6 N\,m is about the torque of opening a tight jar.", font_size=30, color=YELLOW).to_edge(DOWN, buff=0.5)
+        small = Tex(rf"{MG*BGM:.0f} N\,m is like {MG*BGM/9.81:.1f} kg hanging on a 1 m arm", font_size=30, color=YELLOW).to_edge(DOWN, buff=0.45).shift(RIGHT * 2.6)
         self.play(FadeIn(small))
         self.wait(2.5)
         self.play(*[FadeOut(m) for m in self.mobjects])
@@ -528,11 +550,11 @@ class E3S3Fix(Scene):
         vl = always_redraw(lambda: DashedLine(ax.c2p(bg.get_value(), 0), ax.c2p(bg.get_value(), 68), color=WHITE, stroke_width=1.5))  # stops below the curve labels
         self.play(FadeIn(dc, db, vl))
         # section on the right showing the bollard heel live
-        sec = section(0.28).scale(0.75).move_to([4.2, 0.6, 0])
+        sec = section().scale(0.75).move_to([4.2, 0.6, 0])
         piv = sec[3].get_center()
 
         def live_sec():
-            s = section(min(0.9, 0.28 * bg.get_value() / 5)).scale(0.75).move_to([4.2, 0.6, 0])
+            s = section(6 * bg.get_value() / 1000 * BG_X).scale(0.75).move_to([4.2, 0.6, 0])
             p = s[3].get_center()
             return s.rotate(heel(RL["Qboll"], bg.get_value()) * DEGREES * (1 if heel(RL["Qboll"], bg.get_value()) < 90 else 1.6), about_point=p)
         ls = always_redraw(live_sec)

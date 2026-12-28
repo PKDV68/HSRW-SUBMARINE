@@ -29,19 +29,21 @@ const vMin1 = Math.sqrt(2 * 9.81 / (c.rho * nPlane * c.Sfin * p.finClMax)); // s
 const kDiff = c.mA2 / (c.rho * c.Venv) - c.mA1 / (c.rho * c.Venv);   // k2 - k1
 const munk = q * 2 * c.Venv * kDiff;                              // N m per rad (small angles)
 const finM = q * nPlane * c.Sfin * a * xr;                        // N m per rad
-// 4. coupling: heeled sub, rudder force partly vertical
+// 4. coupling: heeled sub, rudder force partly vertical. Only the rudders tilt their force with the hull, so use the rudder lift
+// at full deflection (Lr), not the side force on the whole sub in a turn (Fturn).
 const sl = r.slalom;
-const Fturn = c.mLat * u * u / sl.Rreq;
+const Fturn = c.mTurn * u * u / sl.Rreq;
 const Qc = r.opSus.Pshaft / (2 * Math.PI * r.opSus.n);
 const heel = bg => { const s = Qc / (p.mDry * 9.81 * bg); return s >= 1 ? 90 : Math.asin(s) / d2r; };
-const phi = heel(0.005), phiFix = heel(0.033);
+const BG = require('./ledger6.json').ledger.bg_full / 1000;      // trim ledger, m
+const phiOld = heel(0.005), phi = heel(BG), phiFix = heel(0.033);
 
 const out = {
   rho: c.rho, u, q, Sfin: c.Sfin, span: p.finSpan, chord: p.finChord, ARe, a, dStall, ClMax: p.finClMax, delta: p.finDelta,
-  L: p.L, xr, CLr, Lr, Nr: Lr * xr, mLat: c.mLat, Rmin: c.Rmin, Rreq: sl.Rreq,
+  L: p.L, xr, CLr, Lr, Nr: Lr * xr, mLat: c.mLat, mTurn: c.mTurn, gain: p.turnGain, Rmin1: 2 * c.mTurn / (c.rho * p.nRud * c.Sfin * CLr), Rmin: c.Rmin, Rreq: sl.Rreq,
   planes, kg1, vMin1,
   k1: c.mA1 / (c.rho * c.Venv), k2: c.mA2 / (c.rho * c.Venv), kDiff, Venv: c.Venv, munk, finM,
-  Fturn, phi, phiFix, Fdown: Fturn * Math.sin(phi * d2r), FdownFix: Fturn * Math.sin(phiFix * d2r)
+  Fturn, BG, phiOld, phi, phiFix, FvOld: Lr * Math.sin(phiOld * d2r), Fv: Lr * Math.sin(phi * d2r), FvFix: Lr * Math.sin(phiFix * d2r)
 };
 console.log(JSON.stringify(Object.fromEntries(Object.entries(out).filter(([k]) => k !== 'planes').map(([k, v]) => [k, typeof v === 'number' ? +v.toPrecision(4) : v]))));
 require('fs').writeFileSync(require('path').join(__dirname, 'data5.json'), JSON.stringify(out));

@@ -2,13 +2,15 @@
 const S = require(require('path').join(__dirname, '..', 'sim', 'engine.js'));
 const p = Object.assign({}, S.DEFAULTS), c = S.prepare(p), r = S.evaluate(p);
 const out = { p, c: {}, r: {} };
-for (const k of ['rho', 'nu', 'Deq', 'Sw', 'Venv', 'Af', 'ffHull', 'mInt', 'mA1', 'mA2', 'mLong', 'mLat', 'k1', 'k2', 'Rmin', 'CLr', 'J0T', 'J0Q', 'KT0', 'KQ0']) out.c[k] = c[k];
+for (const k of ['rho', 'nu', 'Deq', 'Sw', 'Venv', 'Af', 'ffHull', 'mInt', 'mA1', 'mA2', 'mLong', 'mLat', 'mTurn', 'k1', 'k2', 'Rmin', 'CLr', 'J0T', 'J0Q', 'KT0', 'KQ0']) out.c[k] = c[k];
 out.r = {
   vSus: r.vSus, vPeak: r.vPeak, op: r.opSus, drag: r.dSus, boll: r.bollard.peak.T, bollSus: r.bollard.sus.T,
   acc: r.acc.time, accV: r.acc.vEnd, spr: r.sprint.time, sprAvg: r.sprint.avg,
   sl: r.slalom.run.time, slLen: r.slalom.len, Rreq: r.slalom.Rreq, A: r.slalom.A, Ause: r.slalom.Ause, clear: r.slalom.clear,
   air: r.air, effPE: r.effPE
 };
+// slalom if the hull adds nothing to the rudders (turning gain 1 instead of the guessed 2)
+{ const p1 = Object.assign({}, p, { turnGain: 1 }), c1 = S.prepare(p1), s1 = S.slalomPath(c1); out.g1 = { Rmin: c1.Rmin, Ause: s1.Ause, clear: s1.clear }; }
 out.curves = S.curves(p, 60);
 out.accTrace = r.acc.trace.map(q => [q[0], q[1], q[2], q[3]]);
 out.sprTrace = r.sprint.trace.map(q => [q[0], q[1], q[2], q[3]]);

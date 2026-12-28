@@ -7,12 +7,12 @@ import texpatch  # noqa: F401
 
 HERE = Path(__file__).resolve().parent
 from manim import *
-from isurus2 import chapter, note, episode_title, BLUE_, ORANGE_, AQUA_, GREY_, RED_
+from isurus2 import chapter, note, one, episode_title, BLUE_, ORANGE_, AQUA_, GREY_, RED_
 from isurus2 import takeaways
 
 config.background_color = "#000000"
 A = json.load(open(f"{HERE}/data7.json"))
-R_REQ = json.load(open(f"{HERE}/data.json"))["r"]["Rreq"]       # turning radius the slalom asks for, m
+G11 = json.load(open(f"{HERE}/data11.json"))["guess"]          # how far each guessed number moves each event
 RV = A["rho"] * A["Venv"]                                         # kg, the mass of water the hull displaces
 
 
@@ -24,7 +24,7 @@ class E7S0Title(Scene):
 class E7S1Water(Scene):
     def construct(self):
         chapter(self, "Part 1", r"Pushing the hull pushes the water")
-        eq = MathTex(r"E_\text{water} = \tfrac12\, m_a\, v^2", r"\qquad m_a = k\,\rho V", font_size=42).to_edge(UP, buff=1.0)
+        eq = MathTex(r"E_\text{water} = \tfrac12\, m_a\, v^2", r"\qquad m_a = k\,\rho V", font_size=42).to_edge(UP, buff=1.0).shift(RIGHT * 1.6)
         eq[0].set_color(BLUE_)
         self.play(Write(eq))
         n1 = note(r"the water around the hull must speed up too, so it acts like extra mass", 27).next_to(eq, DOWN, buff=0.15)
@@ -48,7 +48,7 @@ class E7S1Water(Scene):
             g.move_to([4.3, pn[4], 0]); g.align_to([1.6, 0, 0], LEFT)
             self.play(FadeIn(g, shift=LEFT * 0.2))
             self.wait(1.2)
-        nn = note(rf"dashed: the water that moves along, drawn as the same volume, scaled equally ($\rho V = {RV:.0f}$ kg is the hull's own displacement)", 26).to_edge(DOWN, buff=0.35)
+        nn = note(rf"dashed: the water that moves along, drawn as extra volume all round\\($\rho V = {RV:.0f}$ kg is the water the hull displaces)", 27).to_edge(DOWN, buff=0.35)
         self.play(FadeIn(nn))
         self.wait(2.5)
         self.play(*[FadeOut(m) for m in self.mobjects])
@@ -86,7 +86,13 @@ class E7S2Lamb(Scene):
         n = VGroup(Tex(r"slender body: sideways moves almost as much water as the hull is", font_size=27, color=GREY_),
                    Tex(r"forward moves almost none; a sphere ($b/a = 1$) is $0.5$ both ways", font_size=27, color=GREY_)).arrange(DOWN, buff=0.12).to_edge(DOWN, buff=0.3)
         self.play(FadeIn(n))
-        self.wait(3)
+        self.wait(2.5)
+        # honest limit of the model: the real cross-section is an ellipse, not a circle
+        el = A["ell"]
+        n2 = VGroup(Tex(rf"this assumes a round hull; ours is {A['W'] * 100:.0f} $\times$ {A['H'] * 100:.0f} cm. Lamb's formula for an ellipsoid:", font_size=28, color=WHITE),
+                    Tex(rf"{el['m'][1]:.0f} kg moving edge-on, {el['m'][2]:.0f} kg moving flat-on", font_size=30, color=YELLOW)).arrange(DOWN, buff=0.14).to_edge(DOWN, buff=0.3)
+        self.play(FadeOut(n), FadeIn(n2))
+        self.wait(4)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
 
@@ -122,50 +128,109 @@ class E7S3Cost(Scene):
             Tex(rf"50 m start: \textbf{{{t['full']:.1f} s}}", font_size=32),
             Tex(rf"without the added mass {t['noAdded']:.1f} s ($-{t['full'] - t['noAdded']:.2f}$ s)", font_size=30, color=BLUE_),
             Tex(rf"without the flood water {t['noFlood']:.1f} s ($-{t['full'] - t['noFlood']:.1f}$ s)", font_size=30, color=AQUA_),
-            Tex(rf"tightest turn: $R_\text{{min}} = {A['Rmin']:.1f}$ m, and without the added mass {A['RminNoAdded']:.1f} m", font_size=30, color=ORANGE_)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
+            Tex(rf"sideways: {A['mLat'] / A['mLong']:.1f} times the mass to get moving", font_size=30, color=ORANGE_)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
         res.move_to([0, -1.75, 0]); res.align_to([-6.0, 0, 0], LEFT)
         for r in res:
             self.play(FadeIn(r, shift=UP * 0.1), run_time=0.9); self.wait(0.9)
-        n = VGroup(note(r"forward: the flood water costs about 10 times the added mass", 26), note(r"sideways: the added mass doubles the turning radius", 26)).arrange(DOWN, buff=0.1).to_edge(DOWN, buff=0.3)
+        n = note(rf"on the 50 m, the flood water costs about {(t['full'] - t['noFlood']) / (t['full'] - t['noAdded']):.0f} times as much as the added mass", 28).to_edge(DOWN, buff=0.4)
         self.play(FadeIn(n))
         self.wait(2.5)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
 
-class E7S4Unknown(Scene):
+class E7S4Turn(Scene):
+    """Which added mass counts in a turn? The momentum lies along the hull, and turning only changes its direction."""
     def construct(self):
-        chapter(self, "Part 4", r"The real unknown")
-        q = Tex(r"how much of the flood water really moves with the sub? ($f$)", font_size=34).move_to([0, 2.3, 0])
+        chapter(self, "Part 4", r"A trap: which mass counts in a turn?")
+        q = VGroup(Tex(rf"forward: {A['mLong']:.0f} kg", font_size=34, color=BLUE_), Tex(r"or", font_size=30, color=GREY_), Tex(rf"sideways: {A['mLat']:.0f} kg?", font_size=34, color=ORANGE_)).arrange(RIGHT, buff=0.4).move_to([2.9, 2.5, 0])
         self.play(FadeIn(q))
-        cols = [-3.6, -0.6, 2.6]
-        hdr = VGroup(MathTex(r"f", font_size=34, color=GREY_).move_to([cols[0], 1.4, 0]),
-                     Tex(r"50 m start", font_size=30, color=GREY_).move_to([cols[1], 1.4, 0]),
-                     MathTex(r"R_\text{min}", font_size=34, color=GREY_).move_to([cols[2], 1.4, 0]))
-        self.play(FadeIn(hdr))
-        rows = VGroup()
-        for i, d in enumerate(A["f"]):
-            y = 0.7 - 0.6 * i
-            ok = d["Rmin"] <= R_REQ
-            model = abs(d["f"] - A["entrain"]) < 1e-6
-            r = VGroup(Tex(rf"{d['f']:.1f}" + (r"\ (model)" if model else ""), font_size=32).move_to([cols[0], y, 0]),
-                       Tex(rf"{d['t50']:.1f} s", font_size=32).move_to([cols[1], y, 0]),
-                       Tex(rf"{d['Rmin']:.1f} m", font_size=32, color=(AQUA_ if ok else RED_)).move_to([cols[2], y, 0]),
-                       Tex(r"fits" if ok else r"too big", font_size=27, color=(AQUA_ if ok else RED_)).move_to([cols[2] + 1.6, y, 0]))
-            rows.add(r)
-        self.play(LaggedStart(*[FadeIn(r) for r in rows], lag_ratio=0.5), run_time=3)
-        nn = Tex(rf"the slalom asks for $R \leq {R_REQ:.1f}$ m (Episode 5): green fits, red does not", font_size=30, color=YELLOW).move_to([0, -2.0, 0])
-        self.play(FadeIn(nn)); self.wait(1.5)
-        n2 = Tex(r"a number we guessed decides the slalom, so measure it:", font_size=30).move_to([0, -2.8, 0])
-        n3 = note(r"one timed 50 m run and one turning circle in the pool, then fit $f$", 27).move_to([0, -3.4, 0])
-        self.play(FadeIn(n2)); self.play(FadeIn(n3)); self.wait(3)
+        # the sub on a circle, seen from above, nose along the path
+        ctr, rad = np.array([-3.4, -2.6, 0]), 3.6
+        arc = Arc(radius=rad, start_angle=25 * DEGREES, angle=130 * DEGREES, arc_center=ctr, color=GREY_, stroke_width=2)
+        self.play(Create(DashedVMobject(arc, num_dashes=40)))
+        ang = ValueTracker(132)
+
+        def pos(a):
+            return ctr + rad * np.array([np.cos(a), np.sin(a), 0])
+
+        def tang(a):   # moving clockwise
+            return np.array([np.sin(a), -np.cos(a), 0])
+
+        def subm():
+            a = ang.get_value() * DEGREES
+            h = Ellipse(width=1.9, height=1.9 * A["ba"], color=WHITE, stroke_width=3, fill_color="#0d2a52", fill_opacity=1)
+            return h.rotate(np.arctan2(tang(a)[1], tang(a)[0])).move_to(pos(a))
+        body = always_redraw(subm)
+        pv = always_redraw(lambda: Arrow(pos(ang.get_value() * DEGREES), pos(ang.get_value() * DEGREES) + 1.9 * tang(ang.get_value() * DEGREES), buff=0, color=BLUE_, stroke_width=6))
+        self.play(FadeIn(body), FadeIn(pv))
+        eq1 = MathTex(r"p = m_\text{forward}\, u", font_size=42, color=BLUE_).move_to([3.4, 1.6, 0])
+        e1n = note(r"the sub moves nose-first, so its momentum lies along the hull", 27).next_to(eq1, DOWN, buff=0.15)
+        e1n.shift(LEFT * max(0, e1n.get_right()[0] - 6.8))
+        self.play(Write(eq1), FadeIn(e1n))
+        a1 = 132 * DEGREES
+        ghost = Arrow(pos(a1), pos(a1) + 1.9 * tang(a1), buff=0, color=BLUE_, stroke_width=3).set_opacity(0.45)
+        self.add(ghost)
+        self.play(ang.animate.set_value(80), run_time=3, rate_func=smooth)
+        # momentum triangle: before, after, and the change between them
+        o = np.array([2.4, -1.75, 0]); a2 = 80 * DEGREES
+        pb = Arrow(o, o + 1.9 * tang(a1), buff=0, color=BLUE_, stroke_width=4).set_opacity(0.55)
+        pa = Arrow(o, o + 1.9 * tang(a2), buff=0, color=BLUE_, stroke_width=6)
+        dp = Arrow(o + 1.9 * tang(a1), o + 1.9 * tang(a2), buff=0, color=YELLOW, stroke_width=5)
+        lb = Tex(r"before", font_size=27, color=GREY_).next_to(pb.get_end(), UP, buff=0.08)
+        la = Tex(r"after", font_size=27, color=BLUE_).next_to(pa.get_center(), DOWN, buff=0.12)
+        ld = MathTex(r"\Delta p", font_size=34, color=YELLOW).next_to(dp.get_center(), RIGHT, buff=0.15).shift(UP * 0.1)
+        self.play(TransformFromCopy(ghost, pb), TransformFromCopy(pv, pa), FadeIn(lb, la))
+        self.play(GrowArrow(dp), FadeIn(ld))
+        n1 = Tex(r"same length, new direction: the force is sideways,\\but what it turns is the forward momentum", font_size=28).move_to([3.4, -2.95, 0])
+        self.play(FadeIn(n1))
+        self.wait(3)
+        self.play(FadeOut(pb, pa, dp, lb, la, ld, n1))
+        eq2 = MathTex(r"F = m_\text{forward}\,\frac{u^2}{R}", font_size=42, color=YELLOW).move_to([3.4, 0.05, 0])
+        self.play(Write(eq2))
+        res = VGroup(Tex(rf"with {A['mLong']:.0f} kg: tightest turn {A['Rmin']:.1f} m", font_size=30, color=BLUE_),
+                     Tex(rf"with {A['mLat']:.0f} kg it would come out at {A['RminWrong']:.1f} m: wrong", font_size=30, color=RED_)).arrange(DOWN, aligned_edge=LEFT, buff=0.14).move_to([3.0, -3.0, 0])
+        self.play(q[2].animate.set_opacity(0.3), q[1].animate.set_opacity(0.3))
+        res.move_to([3.4, -1.5, 0])
+        for r in res:
+            self.play(FadeIn(r, shift=UP * 0.1)); self.wait(0.8)
+        self.play(ang.animate.set_value(62), run_time=2)
+        self.wait(2)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
 
-class E7S5Summary(Scene):
+class E7S5Unknown(Scene):
+    def construct(self):
+        chapter(self, "Part 5", r"The real unknown")
+        q = Tex(r"how much of the flood water really moves with the sub? ($f$)", font_size=34).move_to([0, 2.3, 0])
+        self.play(FadeIn(q))
+        cols = [-3.6, 0, 3.4]
+        hdr = VGroup(MathTex(r"f", font_size=34, color=GREY_).move_to([cols[0], 1.5, 0]),
+                     Tex(r"mass to accelerate", font_size=30, color=GREY_).move_to([cols[1], 1.5, 0]),
+                     Tex(r"50 m start", font_size=30, color=GREY_).move_to([cols[2], 1.5, 0]))
+        self.play(FadeIn(hdr))
+        rows = VGroup()
+        for i, d in enumerate(A["f"]):
+            y = 0.85 - 0.55 * i
+            model = abs(d["f"] - A["entrain"]) < 1e-6
+            col = YELLOW if model else WHITE
+            rows.add(VGroup(Tex(rf"{d['f']:.1f}" + (r"\ (model)" if model else ""), font_size=32, color=col).move_to([cols[0], y, 0]),
+                            Tex(rf"{d['mLong']:.0f} kg", font_size=32, color=col).move_to([cols[1], y, 0]),
+                            Tex(rf"{d['t50']:.1f} s", font_size=32, color=col).move_to([cols[2], y, 0])))
+        self.play(LaggedStart(*[FadeIn(r) for r in rows], lag_ratio=0.5), run_time=3)
+        self.wait(1)
+        a, z = G11["dCd"]["a"]["t50"], G11["dCd"]["z"]["t50"]
+        nn = Tex(rf"$f$ moves the 50 m by {A['f'][-1]['t50'] - A['f'][0]['t50']:.1f} s, but the drag guess moves it by {z - a:.0f} s (Episode 8)", font_size=30, color=YELLOW).move_to([0, -1.75, 0])
+        self.play(FadeIn(nn)); self.wait(2)
+        n2 = Tex(r"so measure the drag first, then fit $f$ to a timed 50 m start", font_size=30).move_to([0, -2.5, 0])
+        self.play(FadeIn(n2)); self.wait(3.5)
+        self.play(*[FadeOut(m) for m in self.mobjects])
+
+
+class E7S6Summary(Scene):
     def construct(self):
         chapter(self, "Summary", r"What to do with it")
         items = [(BLUE_, r"Pushing the hull pushes water: extra mass $k\rho V$"),
                  (ORANGE_, rf"Sideways $k_2 = {A['k2']:.2f}$ is about {A['k2'] / A['k1']:.0f} times forward $k_1 = {A['k1']:.2f}$"),
                  (AQUA_, r"Going forward, the flood water costs far more"),
-                 (YELLOW, r"Measure $f$: it decides the 50 m and the slalom")]
+                 (YELLOW, r"In a turn the forward mass counts, not the sideways one")]
         takeaways(self, items)

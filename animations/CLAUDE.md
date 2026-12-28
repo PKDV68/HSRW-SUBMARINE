@@ -9,16 +9,19 @@ Manim CE 0.19 explainer videos about the Isurus human-powered submarine (HSRW Su
 - Website: the episodes are self-hosted at hsrwsubmarine.de/videos (`../videos/`, no YouTube, so no cookies). After a final build, `python build.py --publish` copies them there as `ep1.mp4`… with fast start, plus `ep1.webp` posters. If a length or chapter time changed, update the `EPS` list (durations and chapter seconds) in `../videos/index.html`, then commit and push `main`.
 
 ## Facts and numbers
-- Every number on screen must come from `data.json` / `data2.json` / `data5.json` (exported from `../sim/engine.js`) or from a team document (e.g. D47 tow-point calcs, the 26 Nov trim estimate). Never invent values. If something is an estimate, say so on screen.
+- Every number on screen must come from `data*.json` (exported from `../sim/engine.js`) or from a team document (e.g. D47 tow-point calcs, the 26 Nov trim estimate). Never invent values. If something is an estimate, say so on screen.
 - The model is uncalibrated (flooded-hull drag allowance, rudder turning gain, pilot power are guesses). Results are framed as predictions to confirm in the pool.
 - Ep 5 Munk moment is ideal-flow theory (an upper bound; real flow weakens it). It says so on screen; keep that caveat.
-- Known honest corrections already in the videos: propeller pitch changes events by only 1–2 % (cadence absorbs it); BG ≈ 5 mm comes from the 26 Nov trim estimate.
+- Known honest corrections already in the videos: propeller pitch changes events by only 1–2 % (cadence absorbs it); BG is 20.2 mm from the trim ledger v4 (`ledger6.json`), 5 mm was the first estimate of 26 Nov.
+- In a turn the forward mass (`mTurn` = `mLong`) counts, never `mLat`. The turning gain `g_t` is a guess: always show both 2 (guess) and 1 (hull adds nothing).
+- `python verify.py` recalculates the key numbers without the engine. Add a check there whenever a new number goes on screen.
 
 ## Style
 - Black background, LaTeX (Computer Modern) for all text and maths. No `Text()`/Pango.
 - Series colours (validated for colour-blind separation on black, all pairs): thrust/peak `#338ced` (blue), resistance `#e76624` (orange), mass/water/sustained `#00a888` (aqua), muted text `#8a8a8a`, warnings `YELLOW`, danger `#ff5a3c`. Never use colour alone: label lines directly.
 - Minimum on-screen text size: `font_size=27` for notes, 30+ for anything important.
 - Live readouts: numbers in one left-aligned column, units on the baseline with `glue(unit, number)` from `isurus2.py` (a degree sign sits tight and top-aligned).
+- One-line captions: use `one(text, size, color)` or `note(...)` from `isurus2.py`; plain `Tex` wraps at LaTeX's page width.
 - Label lines directly at their ends, not with a legend block.
 - Branding: `build.py` adds the corner mark (team logo + hsrwsubmarine.de), the moving "Animation by Pablo De Villota" credit and file metadata in the music pass, and every end card carries "Created by Pablo De Villota for the HSRW Submarine Team". Keep the bottom-right corner and the top-right edge free of content.
 - Audio: `build.py` normalises every episode to -18 LUFS (loudnorm), so levels match across the series.

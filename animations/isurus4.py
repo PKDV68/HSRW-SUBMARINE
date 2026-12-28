@@ -12,6 +12,7 @@ from isurus2 import glue, chapter, note, episode_title, sub_side, sub_img, BLUE_
 config.background_color = "#000000"
 BOLL = json.load(open(f"{HERE}/data.json"))["r"]["boll"]
 M_RIGHT = 0.032          # N m, max righting moment of the hat (air pocket on top, ~100 g lead at the bottom)
+Q_PROP = E["roll"]["Qboll"]  # N m, propeller torque at full bollard pull, from the simulator (the drive pin stress scales with it)
 R_FRIC = 0.0085          # m, 51100 thrust bearing friction radius
 
 
@@ -67,8 +68,33 @@ class E4S1Axis(Scene):
         self.play(FadeIn(n1))
         self.wait(1.2)
         self.play(off.animate.set_value(0.0), run_time=2.5)
-        n2 = Tex(r"on the axis: rope pull and thrust on one line, $M = 0$ for any rope angle", font_size=28, color=AQUA_).move_to(n1)
+        n2 = Tex(r"on the axis: rope pull and thrust on one line, $M = 0$", font_size=28, color=AQUA_).move_to(n1)
         self.play(Transform(n1, n2))
+        self.wait(2)
+        # a rope at an angle: it does turn the sub, but back into line (the tail trails behind the rope like a flag)
+        for m in (eye, link, rope, Mv, e_line, e_lab, pitch_arc):
+            m.clear_updaters()
+        self.play(FadeOut(eq, Mv, T, Tl, cl), FadeOut(e_line, e_lab, pitch_arc), run_time=0.6)
+        ep = eye.get_center()
+        ctop = cell.get_center() + UP * 0.8
+        rope2 = always_redraw(lambda: Line(ep, cell.get_left(), color=WHITE, stroke_width=3))
+        self.remove(rope); self.add(rope2)
+        n3 = Tex(r"and if the rope pulls at an angle $\theta$?", font_size=28, color=YELLOW).move_to(n1)
+        self.play(cell.animate.move_to(ctop), Transform(n1, n3), run_time=1.5)
+        th = float(np.arctan2(cell.get_left()[1] - ep[1], cell.get_left()[0] - ep[0]))
+        axl = DashedLine(ep, ep + RIGHT * 2.6, color=GREY_, stroke_width=2)
+        ta = Arc(radius=2.0, start_angle=0, angle=th, arc_center=ep, color=YELLOW, stroke_width=3)
+        tl_ = MathTex(r"\theta", font_size=32, color=YELLOW).next_to(ta, RIGHT, buff=0.1)
+        cgp = sub[0].get_center() + LEFT * 0.2
+        cgd = VGroup(Circle(radius=0.12, color=WHITE, stroke_width=2, fill_color=BLACK, fill_opacity=1), Dot(radius=0.04, color=WHITE)).move_to(cgp)
+        lev = DoubleArrow([cgp[0], cgp[1] - 1.05, 0], [ep[0], cgp[1] - 1.05, 0], buff=0, color=GREY_, stroke_width=2, tip_length=0.15)
+        levl = MathTex(r"\ell", font_size=34, color=GREY_).next_to(lev, DOWN, buff=0.08)
+        eqr = MathTex(r"M = F\,\ell\,\sin\theta", font_size=48, color=AQUA_).to_edge(DOWN, buff=1.3).shift(LEFT * 2)
+        self.play(Create(axl), Create(ta), FadeIn(tl_), FadeIn(cgd), FadeIn(lev, levl))
+        self.play(Write(eqr))
+        n4 = Tex(r"it pulls the tail back into line with the rope: the sub straightens itself", font_size=28, color=AQUA_).move_to(n1)
+        self.play(Transform(n1, n4), FadeOut(lev, levl), run_time=0.8)
+        self.play(Rotate(Group(sub, hat, cgd), th, about_point=ep), FadeOut(axl, ta, tl_), run_time=2.5)
         self.wait(2.5)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
@@ -146,7 +172,8 @@ class E4S3Strength(Scene):
         self.play(Write(f))
         # stresses from the D47 table at 1 kN, with A4-70 (yield ~450 MPa, shear ~260 MPa) / 6082-T6 / pin material
         items = [("Ball-lock pin \\O6, double shear", 17.7, 260), ("Hat shaft \\O10, tension", 12.7, 450), ("Eye ring bending", 82, 450),
-                 ("3$\\times$ M5 cup-to-prop", 23, None), ("Drive pin \\O5 (at 40 N\\,m)", 110, 275)]
+                 ("3$\\times$ M5 cup-to-prop", 23, None), ("Drive pin \\O5, 40 N\\,m assumed", 110, 275),
+                 (rf"Drive pin \O5, {Q_PROP:.1f} N\,m (simulator)", round(110 * Q_PROP / 40, 1), 275)]
         X0, BW, VX = -1.2, 3.4, 2.5   # bar start, full-bar width (SF 12), value column: names right-aligned, values in one column
         rows = VGroup()
         for name, s, lim in items:
@@ -159,7 +186,7 @@ class E4S3Strength(Scene):
             bar = Rectangle(width=BW * min(sf, 12) / 12, height=0.3, fill_color=AQUA_ if sf >= 3 else YELLOW, fill_opacity=1, stroke_width=0)
             v = Tex(rf"{s:g} MPa \;$\to$\; SF {sf:.1f}" if sf < 12 else rf"{s:g} MPa \;$\to$\; SF $>$12", font_size=28)
             rows.add(VGroup(t, bar, v))
-        rows.arrange(DOWN, buff=0.3, aligned_edge=LEFT).next_to(f, DOWN, buff=0.55).to_edge(LEFT, buff=0.5)
+        rows.arrange(DOWN, buff=0.24, aligned_edge=LEFT).next_to(f, DOWN, buff=0.45).to_edge(LEFT, buff=0.5)
         for r in rows:
             y = r[0].get_y()
             r[0].next_to([X0 - 0.2, y, 0], LEFT, buff=0)
@@ -167,10 +194,10 @@ class E4S3Strength(Scene):
             r[2].move_to([VX, y, 0], aligned_edge=LEFT)   # fixed column: the SF 3 line never crosses a value
         for r in rows:
             self.play(FadeIn(r[0]), GrowFromEdge(r[1], LEFT), FadeIn(r[2]), run_time=0.7)
-        ln = DashedLine([X0 + BW * 3 / 12, rows.get_top()[1] + 0.2, 0], [X0 + BW * 3 / 12, rows.get_bottom()[1] - 0.2, 0], color=GREY_)
-        lt = Tex(r"SF 3", font_size=28, color=GREY_).next_to(ln, DOWN, buff=0.08)
+        ln = DashedLine([X0 + BW * 3 / 12, rows.get_top()[1] + 0.06, 0], [X0 + BW * 3 / 12, rows.get_bottom()[1] - 0.2, 0], color=GREY_)
+        lt = Tex(r"SF 3", font_size=28, color=GREY_).next_to(ln, UP, buff=0.05)
         self.play(Create(ln), FadeIn(lt))
-        n = Tex(r"weakest link: the \O5 drive pin (that is pedal torque, not rope load). Check the 51100 rating for stainless.", font_size=28, color=YELLOW).to_edge(DOWN, buff=0.35)
+        n = Tex(r"tightest: the \O5 drive pin, and only at a cautious 40 N\,m\\still to check: the 51100 bearing rating in stainless", font_size=28, color=YELLOW).to_edge(DOWN, buff=0.35)
         self.play(FadeIn(n))
         self.wait(3.5)
         self.play(*[FadeOut(m) for m in self.mobjects])

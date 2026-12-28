@@ -7,17 +7,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-from build import MUSIC, CREATOR, duration, run
+from build import EXPORTS, MUSIC, CREATOR, duration, run
 
 HERE = Path(__file__).resolve().parent
-REELS = {1: ("R1Race", "One simulator predicts the whole race"), 2: ("R2Cone", "A tail cone saves 4 s"), 4: ("R4Hat", "Sand in the bearings turns the tow hat"), 5: ("R5Hull", "The hull out-turns the fins 5x"), 6: ("R6Foam", "One litre of foam lifts 9 N"), 7: ("R7Added", "13x more water moves sideways"), 8: ("R8Drag", "Half our drag is a guess"),
-         9: ("R9Thrust", "148 N of pull from 313 W"), 10: ("R10Props", "Swap the propeller for each event?"), 11: ("R10Guesses", "Four events, four guesses")}
+REELS = {1: ("R1Race", "One simulator predicts the whole race"), 2: ("R2Cone", "A tail cone saves 4 s"), 3: ("R3Roll", "The propeller twists the hull"), 4: ("R4Hat", "Sand in the bearings turns the tow hat"), 5: ("R5Hull", "The hull out-turns the fins 5x"), 6: ("R6Foam", "One litre of foam lifts 9 N"), 7: ("R7Added", "13x more water moves sideways"), 8: ("R8Drag", "Half our drag is a guess"),
+         9: ("R9Thrust", "148 N of pull from 313 W"), 10: ("R10Props", "Swap the propeller for each event?"), 11: ("R10Guesses", "Four guesses, solved one at a time")}
 OUT = HERE / "out" / "reels"
 
 
 def main(eps):
     OUT.mkdir(parents=True, exist_ok=True)
-    for n in ("export.js", "export2.js", "export5.js", "export7.js", "export8.js", "export9.js"):
+    for n in EXPORTS:
         run(["node", n], stdout=subprocess.DEVNULL)
     for ep in eps:
         scene, title = REELS[ep]

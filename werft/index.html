@@ -950,7 +950,8 @@ const state = {
 const pick = (arr, id) => arr.find(x => x.id === id);
 function params(d){
   const h = pick(HULLS, d.hull), pr = pick(PROPS, d.prop), g = pick(GEARS, d.gear), f = pick(FINS, d.fin), pl = pick(PILOTS, d.pilot);
-  return {L:h.L, W:h.W, H:h.H, mDry:h.mDry, Dp:pr.Dp, gear:g.g, finSpan:f.span, Ppeak:pl.Ppeak, Psus:pl.Psus, tau:pl.tau, dCd: h.id === 'blase' ? 0.16 : 0.10};
+  return {L:h.L, W:h.W, H:h.H, mDry:h.mDry, Dp:pr.Dp, gear:g.g, finSpan:f.span, Ppeak:pl.Ppeak, Psus:pl.Psus, tau:pl.tau, dCd: h.id === 'blase' ? 0.16 : 0.10,
+    turnGain: 1.1};   // cautious: the hull barely helps the rudders, so fin size still decides the slalom (the /sim default is 2)
 }
 const cache = {};
 function analyse(d){
@@ -2174,7 +2175,7 @@ SCR.result = {
     const dvm = S.drag(c, R.vmax, mode === 'slalom' ? R.kapSum/Math.max(R.raw, .1) : 0), etaAvg = S.drag(c, vavg).total*vavg/Math.max(Pavg, 1);
     const tv = T ? trimVals(T) : null;
     const L = [];
-    if (mode === 'slalom') L.push(['lTurn', 'lTurnT', {r: dec(c.Rmin, 1), q: dec(RREQ, 1)}, '<i>R</i><sub>min</sub> = ' + '<span class="fr"><span>2 <i>m</i><sub>lat</sub></span><span><i>ρ</i> <i>k</i> <i>N</i><sub>R</sub> <i>S</i><sub>F</sub> <i>C<sub>L</sub></i></span></span> = ' + dec(c.Rmin, 1) + ' m']);
+    if (mode === 'slalom') L.push(['lTurn', 'lTurnT', {r: dec(c.Rmin, 1), q: dec(RREQ, 1)}, '<i>R</i><sub>min</sub> = ' + '<span class="fr"><span>2 <i>m</i><sub>eff</sub></span><span><i>ρ</i> <i>k</i> <i>N</i><sub>R</sub> <i>S</i><sub>F</sub> <i>C<sub>L</sub></i></span></span> = ' + dec(c.Rmin, 1) + ' m']);
     L.push(d.hull === 'blase' ? ['lHullBad', 'lHullBadT', null, '<i>R</i> ∝ <i>v</i><sup>2</sup> (1 + <i>k</i>) · 1 + <i>k</i> = ' + dec(c.ffHull, 3)] : ['lHullGood', 'lHullGoodT', null, '1 + <i>k</i> = ' + dec(c.ffHull, 3)]);
     const bg = bestGear(d);
     L.push(bg.id !== d.gear && A.acc > bg.a.acc*1.02 ? ['lGear', 'lGearT', {best: pick(GEARS, bg.id).g, pct: Math.round((A.acc/bg.a.acc - 1)*100)}] : ['lGearOk', 'lGearOkT', null, '<i>J</i> = ' + dec(A.op.J, 2) + ' · <i>η</i><sub>0</sub> = ' + dec(A.op.eta0*100, 0) + ' %']);

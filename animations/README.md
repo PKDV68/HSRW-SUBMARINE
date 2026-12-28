@@ -16,7 +16,7 @@
 | 10. The five events | `isurus10.py` | `E10S0Title` … `E10S5Summary` |
 | 11. Race day is a measurement | `isurus11.py` | `E11S0Title` … `E11S4Summary` |
 | Shared opening and end card | `isurus_sting.py` | `Sting`, `EndCard` |
-| Thumbnails | `thumbs.py` | `Thumb1` … `Thumb4` |
+| Thumbnails | `thumbs.py` | `Thumb1` … `Thumb11` |
 
 This folder is not deployed to the website (excluded in `.github/workflows/deploy-ionos.yml`).
 
@@ -51,7 +51,8 @@ Output lands in `out/`: the episodes (with music), `out/silent/`, thumbnails and
 
 ## Files
 
-- `export.js`, `export2.js`, `export5.js`: run the simulator engine and write `data.json` / `data2.json` / `data5.json`. `build.py` runs them first, so the videos always use the current `sim/engine.js`.
+- `export.js`, `export2.js`, `export5.js`, `export7.js`, `export8.js`, `export9.js`, `export11.js`: run the simulator engine and write `data*.json`. `build.py` runs them first, so the videos always use the current `sim/engine.js`.
+- `verify.py`: recalculates the key numbers independently of the simulator; `build.py` runs it and stops if they disagree.
 - `music.py`: generates a soft ambient music bed in pure numpy (no samples, no licences).
 - `gen_desc.py`: YouTube descriptions with chapter timestamps from the rendered scene lengths.
 - `texpatch.py`: LaTeX fallback for machines without `dvisvgm`; does nothing on a normal TeX install.

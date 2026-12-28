@@ -75,3 +75,22 @@ class EndCard(Scene):
         self.play(FadeIn(g[2]), FadeIn(g[3]), FadeIn(g[4]))
         self.wait(2.5)
         self.play(FadeOut(g))
+
+
+# End cards that point to the next episode: End4 ... End10
+NEXT = {4: "Steering and depth", 5: "Weight and buoyancy", 6: "Added mass", 7: "Viscous drag", 8: "Propeller thrust", 9: "The five events", 10: "Race day is a measurement"}
+
+
+class _EndNext(EndCard):
+    ep = 0
+
+    def construct(self):
+        nx = VGroup(Tex(r"Next episode", font_size=30, color=GREY_), Tex(NEXT[self.ep], font_size=60)).arrange(DOWN, buff=0.3)
+        self.play(FadeIn(nx[0], shift=DOWN * 0.15), Write(nx[1]), run_time=1.2)
+        self.wait(1.6)
+        self.play(FadeOut(nx, shift=UP * 0.4), run_time=0.6)
+        super().construct()
+
+
+for _n in NEXT:
+    globals()[f"End{_n}"] = type(f"End{_n}", (_EndNext,), {"ep": _n, "__module__": __name__})

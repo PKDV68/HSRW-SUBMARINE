@@ -30,27 +30,57 @@ class E10S1Course(Scene):
         lane = Rectangle(width=0.058 * 200, height=0.9, stroke_color=GREY_, stroke_width=3).move_to([X(100), 0.6, 0])
         st, fi = Line([X(0), 0.15, 0], [X(0), 1.05, 0], color=WHITE, stroke_width=4), Line([X(200), 0.15, 0], [X(200), 1.05, 0], color=WHITE, stroke_width=4)
         self.play(Create(lane), Create(st), Create(fi))
-        poles = VGroup(*[Dot([X(50 + 10 * (i + 0.5)), 0.6 + (0.22 if i % 2 else -0.22), 0], radius=0.07, color=ORANGE_) for i in range(RU["poles"])])
+        gap, npol = RU["pole_gap_m"], RU["poles"]
+        px = [50 + gap * k for k in range(npol)]         # one line along the middle of the tank, true spacing
+        poles = VGroup(*[Dot([X(m), 0.6, 0], radius=0.07, color=ORANGE_) for m in px])
         self.play(FadeIn(poles, lag_ratio=0.1), run_time=1.2)
+        weave = ParametricFunction(lambda m: np.array([X(m), 0.6 + 0.27 * np.cos(np.pi * (m - 50) / gap), 0]), t_range=[50 - gap / 2, px[-1] + gap / 2, 0.5], color=AQUA_, stroke_width=3)
+        self.play(Create(weave), run_time=1.6)
+        straight = Line([X(0), 0.27, 0], [X(200), 0.27, 0], color=YELLOW, stroke_width=3)
         def brace(a, b, y, label, col, size=28):
             ln = Line([X(a), y, 0], [X(b), y, 0], color=col, stroke_width=5)
             t = Tex(label, font_size=size, color=col).next_to(ln, DOWN, buff=0.12)
             return VGroup(ln, t)
         b1 = brace(0, 50, -0.55, r"50 m acceleration", ORANGE_)
-        b2 = brace(50, 170, -1.45, rf"slalom, {RU['poles']} poles, {RU['pole_gap_m']} m apart", AQUA_)
-        b3 = brace(0, 200, -2.35, r"200 m sustained speed", YELLOW)
-        for b in (b1, b2, b3):
+        b2 = brace(50, px[-1], -1.45, rf"slalom, {npol} poles, {gap} m apart: weave through", AQUA_)
+        b3 = brace(0, 200, -2.35, r"200 m sustained speed: straight down one side", YELLOW)
+        for b in (b1, b2):
             self.play(FadeIn(b), run_time=0.8)
+        self.play(FadeIn(b3), weave.animate.set_stroke(opacity=0.35), Create(straight), run_time=1.2)
         sf = Tex(r"first: safety (static test), and bollard pull on a measuring rig", font_size=28, color=BLUE_).move_to([0, 2.0, 0])
         self.play(FadeIn(sf)); self.wait(1)
-        n = note(r"the course is always set up: each run, the team picks the event (draft rules)", 27).to_edge(DOWN, buff=0.3)
+        n = note(r"the course is always set up: each run, the team picks the event (draft rules, Sept 2026)", 27).to_edge(DOWN, buff=0.3)
+        self.play(FadeIn(n)); self.wait(3)
+        n2 = note(rf"{npol} poles {gap} m apart need {gap * (npol - 1)} m, the draft leaves {200 - 50 - RU['pole_end_m']} m: one number will still change", 27, YELLOW).move_to(n)
+        self.play(FadeOut(n), FadeIn(n2)); self.wait(3)
+        self.play(*[FadeOut(m) for m in self.mobjects])
+
+
+class E10S2Win(Scene):
+    """How each event is won (draft handbook) and what it really tests."""
+    def construct(self):
+        chapter(self, "Part 2", r"Same sub, five different questions")
+        rows = [("Safety", r"buoy, hatch and exit work in time", r"must be passed first", GREY_),
+                ("Bollard pull", r"highest average peak thrust", r"propeller standing still (Episode 9)", BLUE_),
+                ("50 m", r"highest average acceleration", r"mass and thrust (Episode 7)", ORANGE_),
+                ("Slalom", r"fewest faults, then shortest time", r"turning radius (Episode 5)", AQUA_),
+                ("200 m", r"fewest faults, then shortest time", r"drag (Episode 8)", YELLOW)]
+        cols = [-6.4, -3.6, 1.9]
+        hdr = VGroup(*[Tex(t, font_size=27, color=GREY_).move_to([0, 2.2, 0]).align_to([x, 0, 0], LEFT) for t, x in zip(("event", "you win with", "it tests"), cols)])
+        self.play(FadeIn(hdr))
+        for i, (ev, win, test, col) in enumerate(rows):
+            y = 1.45 - 0.82 * i
+            r = VGroup(*[Tex(t, font_size=fs, color=c).move_to([0, y, 0]).align_to([x, 0, 0], LEFT)
+                         for t, fs, c, x in ((ev, 34, col, cols[0]), (win, 30, WHITE, cols[1]), (test, 28, col, cols[2]))])
+            self.play(FadeIn(r, shift=RIGHT * 0.15), run_time=0.8); self.wait(0.7)
+        n = note(r"from the draft contestant handbook, Rev 0.1", 27).to_edge(DOWN, buff=0.35)
         self.play(FadeIn(n)); self.wait(3)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
 
-class E10S2Run(Scene):
+class E10S3Run(Scene):
     def construct(self):
-        chapter(self, "Part 2", r"What a run looks like")
+        chapter(self, "Part 3", r"What a run looks like")
         ax = Axes(x_range=[0, 140, 20], y_range=[0, 2.4, 0.5], x_length=7.4, y_length=3.7,
                   axis_config={"color": GREY_, "include_tip": False, "include_numbers": True, "font_size": 24,
                                "decimal_number_config": {"num_decimal_places": 0}},
@@ -62,7 +92,7 @@ class E10S2Run(Scene):
             m = VMobject(color=col, stroke_width=5)
             m.set_points_as_corners([ax.c2p(r[0], r[2]) for r in T]); return m
         ta, ts = tr(ACC, ORANGE_), tr(SPR, YELLOW)
-        la = Tex(rf"50 m: {R['acc']:.1f} s", font_size=29, color=ORANGE_).next_to(ax.c2p(ACC[-1, 0], ACC[-1, 2]), UP, buff=0.15)
+        la = Tex(rf"50 m: {R['acc']:.1f} s", font_size=29, color=ORANGE_).next_to(ax.c2p(ACC[-1, 0], ACC[-1, 2]), UP, buff=0.38)
         ls = Tex(rf"200 m: {R['spr']:.0f} s", font_size=29, color=YELLOW).next_to(ax.c2p(SPR[-1, 0], SPR[-1, 2]), UP, buff=0.15).shift(LEFT * 0.4)
         self.play(Create(ts), run_time=2.2); self.play(FadeIn(ls))
         self.play(Create(ta), run_time=1.6); self.play(FadeIn(la))
@@ -78,9 +108,9 @@ class E10S2Run(Scene):
         self.play(*[FadeOut(m) for m in self.mobjects])
 
 
-class E10S3Points(Scene):
+class E10S4Points(Scene):
     def construct(self):
-        chapter(self, "Part 3", r"A clean run beats a fast one")
+        chapter(self, "Part 4", r"A clean run beats a fast one")
         n1 = note(r"fastest time with the fewest faults: a clean run beats every run with faults", 28).move_to([0, 2.5, 0])
         self.play(FadeIn(n1))
         rows = VGroup()
@@ -90,16 +120,16 @@ class E10S3Points(Scene):
                             Tex(rf"{f} faults", font_size=30, color=(RED_ if f >= 8 else YELLOW)).move_to([0, y, 0]).align_to([1.2, 0, 0], LEFT)))
         self.play(LaggedStart(*[FadeIn(r, shift=RIGHT * 0.15) for r in rows], lag_ratio=0.35), run_time=3)
         pts = ", ".join(str(p) for p in RU["points_four_days"])
-        p = Tex(rf"the best run each day is ranked: {pts} points", font_size=28, color=AQUA_).move_to([0, -1.9, 0])
+        p = Tex(rf"the best run each day is ranked: {pts}, then 1 point", font_size=28, color=AQUA_).move_to([0, -1.9, 0])
         self.play(FadeIn(p)); self.wait(1)
         n2 = note(rf"{RU['run_hours']} h heats, dives of about {RU['dive_min']} min: only a few runs a day", 27).move_to([0, -2.8, 0])
         self.play(FadeIn(n2)); self.wait(3)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
 
-class E10S4Props(Scene):
+class E10S5Props(Scene):
     def construct(self):
-        chapter(self, "Part 4", r"One propeller or two?")
+        chapter(self, "Part 5", r"One propeller or two?")
         n1 = note(r"the rules let us swap the propeller between trials: does it pay?", 28).move_to([0, 2.5, 0])
         self.play(FadeIn(n1))
         pd = [q["pd"] for q in PITCH]
@@ -129,7 +159,7 @@ class E10S4Props(Scene):
         self.play(*[FadeOut(m) for m in self.mobjects])
 
 
-class E10S5Summary(Scene):
+class E10S6Summary(Scene):
     def construct(self):
         chapter(self, "Summary", r"The five events")
         items = [(ORANGE_, rf"The model predicts {R['acc']:.1f} s (50 m), {R['sl']:.0f} s (slalom), {R['spr']:.0f} s (200 m), {R['boll']:.0f} N (bollard)"),

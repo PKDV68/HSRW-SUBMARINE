@@ -96,16 +96,44 @@ class R9Thrust(Scene):
 
 class R10Guesses(Scene):
     def construct(self):
-        frame(self, 11, r"Four events,", r"four guesses")
-        F, SW = D7["f"], D8["sweep"]
-        rows = [("200 m", rf"{SW[0]['spr']:.0f} to {SW[-1]['spr']:.0f} s", YELLOW), ("50 m", rf"{F[0]['t50']:.1f} to {F[-1]['t50']:.1f} s", ORANGE_),
-                ("Slalom", rf"{F[0]['Rmin']:.1f} to {F[-1]['Rmin']:.1f} m radius", AQUA_), ("Bollard", rf"{D9['boll']['Tnet']:.0f} N to check", BLUE_)]
-        for i, (ev, v, col) in enumerate(rows):
-            y = 2.4 - 1.7 * i
-            a = line(ev, 52, col).move_to([0, y + 0.4, 0]); b = line(v, 42).move_to([0, y - 0.35, 0])
-            self.play(FadeIn(a), FadeIn(b), run_time=0.9); self.wait(0.6)
+        frame(self, 11, r"Four guesses,", r"solved one at a time")
+        g = json.load(open(f"{HERE}/data11.json"))["guess"]
+        rows = [("1. Bollard pull", "gives the propeller", rf"{g['prop']['a']['boll']:.0f} to {g['prop']['z']['boll']:.0f} N", BLUE_),
+                ("2. The 200 m", "gives the drag", rf"{g['dCd']['a']['t200']:.0f} to {g['dCd']['z']['t200']:.0f} s", YELLOW),
+                ("3. The 50 m", "gives the flood water", rf"{g['f']['a']['t50']:.1f} to {g['f']['z']['t50']:.1f} s", ORANGE_),
+                ("4. A turning circle", "gives the help of the hull", rf"{g['gain']['z']['R']:.0f} to {g['gain']['a']['R']:.0f} m", AQUA_)]
+        for i, (ev, what, v, col) in enumerate(rows):
+            y = 2.7 - 1.75 * i
+            a = line(ev, 50, col).move_to([0, y + 0.45, 0]); b = line(rf"{what}: {v}", 38).move_to([0, y - 0.25, 0])
+            self.play(FadeIn(a), FadeIn(b), run_time=0.9); self.wait(1.0)
         n = line(r"what the model predicts, until we measure it", 32, GREY_).move_to([0, -4.5, 0])
         self.play(FadeIn(n)); self.wait(3)
+
+
+class R3Roll(Scene):
+    """The hull heels live: cruise, bollard pull, and what 5 mm of BG would have meant."""
+    def construct(self):
+        rl, bg = D2["roll"], L6["ledger"]["bg_full"]
+        mg = rl["m"] * rl["g"]
+        heel = lambda q, b: float(np.degrees(np.arcsin(q / (mg * b / 1000))))
+        frame(self, 3, r"The propeller", r"twists the hull")
+        c, k = np.array([0, 1.2, 0]), 6.0
+        phi = ValueTracker(0)
+
+        def sub():
+            h = Ellipse(width=rl["W"] * k, height=rl["H"] * k, color=WHITE, stroke_width=4, fill_color="#0d2a52", fill_opacity=1)
+            hatch = Arc(radius=0.55, start_angle=PI * 0.25, angle=PI * 0.5, color=AQUA_, stroke_width=7).move_to(h.get_top() + DOWN * 0.1)
+            keel = Line(h.get_bottom(), h.get_bottom() + DOWN * 0.35, color=GREY_, stroke_width=6)
+            return VGroup(h, hatch, keel).rotate(phi.get_value() * DEGREES, about_point=ORIGIN).shift(c)
+        tw = Arc(radius=2.55, start_angle=PI * 0.62, angle=PI * 0.5, arc_center=c, color=ORANGE_, stroke_width=7).add_tip(tip_length=0.3)
+        ang = always_redraw(lambda: MathTex(rf"{phi.get_value():.0f}^\circ", font_size=96, color=YELLOW).move_to([0, -2.3, 0]))
+        self.play(FadeIn(always_redraw(sub)), Create(tw)); self.add(ang)
+        lab = line(rf"cruising: {rl['Qcruise']:.1f} N m of torque", 42).move_to([0, -3.4, 0])
+        self.play(FadeIn(lab), phi.animate.set_value(heel(rl["Qcruise"], bg)), run_time=2); self.wait(1.4)
+        l2 = line(rf"full power, standing still: {rl['Qboll']:.1f} N m", 42, ORANGE_).move_to(lab)
+        self.play(FadeOut(lab), FadeIn(l2), phi.animate.set_value(heel(rl["Qboll"], bg)), run_time=2); self.wait(1.4)
+        l3 = VGroup(line(r"what holds it up: $B$ sits only", 40), line(rf"{bg:.0f} mm above $G$ (estimate)", 40, YELLOW)).arrange(DOWN, buff=0.15).move_to([0, -3.7, 0])
+        self.play(FadeOut(l2), FadeIn(l3)); self.wait(3)
 
 
 class R2Cone(Scene):

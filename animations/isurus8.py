@@ -25,7 +25,7 @@ class E8S0Title(Scene):
 class E8S1Speed(Scene):
     def construct(self):
         chapter(self, "Part 1", r"Drag grows almost with speed squared")
-        eq = MathTex(r"R", r"\propto", rf"v^{{{A['exponent']:.2f}}}", font_size=46).to_edge(UP, buff=1.0)
+        eq = MathTex(r"R", r"\propto", rf"v^{{{A['exponent']:.2f}}}", font_size=46).to_edge(UP, buff=1.0).shift(RIGHT * 1.6)
         eq[0].set_color(ORANGE_)
         self.play(Write(eq))
         n1 = note(rf"doubling the speed multiplies the drag by about ${2 ** A['exponent']:.1f}$ (local slope at cruise)", 27).next_to(eq, DOWN, buff=0.15)
@@ -59,7 +59,7 @@ class E8S1Speed(Scene):
 class E8S2Power(Scene):
     def construct(self):
         chapter(self, "Part 2", r"Speed costs power")
-        eq = MathTex(r"P_\text{drag}", r"=", r"R\,v", font_size=46).to_edge(UP, buff=1.0)
+        eq = MathTex(r"P_\text{drag}", r"=", r"R\,v", font_size=46).to_edge(UP, buff=1.0).shift(RIGHT * 1.6)
         eq[0].set_color(BLUE_)
         self.play(Write(eq))
         n1 = note(r"the power that actually pushes the sub against the water", 27).next_to(eq, DOWN, buff=0.15)
@@ -68,7 +68,7 @@ class E8S2Power(Scene):
         ax = Axes(x_range=[0, 2.4, 0.4], y_range=[0, 400, 100], x_length=6.6, y_length=3.7,
                   axis_config={"color": GREY_, "include_tip": False, "include_numbers": True, "font_size": 24,
                                "decimal_number_config": {"num_decimal_places": 0}},
-                  x_axis_config={"decimal_number_config": {"num_decimal_places": 1}}).shift(LEFT * 2.5 + DOWN * 0.9)
+                  x_axis_config={"decimal_number_config": {"num_decimal_places": 1}}).shift(LEFT * 2.85 + DOWN * 0.9)
         xl = Tex(r"speed $v$ (m/s)", font_size=27, color=GREY_).next_to(ax, DOWN, buff=0.12).align_to(ax, RIGHT)
         yl = Tex(r"W", font_size=27, color=GREY_).next_to(ax.get_corner(UL), UP, buff=0.12)
         curve = VMobject(color=BLUE_, stroke_width=5)
@@ -84,7 +84,7 @@ class E8S2Power(Scene):
                    Tex(rf"$10\,\%$ faster: ${p1:.0f}$ W ($+{(A['P10'] - 1) * 100:.0f}\,\%$)", font_size=30, color=ORANGE_),
                    Tex(rf"pilot: {A['Ppilot']:.0f} W; {p0:.0f} W ({100 * p0 / A['Ppilot']:.0f}\,\%) fights drag", font_size=28),
                    Tex(r"the drivetrain and the propeller take the rest", font_size=27, color=GREY_)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        g.move_to([3.6, 0.2, 0]); g.align_to([0.7, 0, 0], LEFT)
+        g.move_to([3.6, 0.2, 0]); g.align_to([1.25, 0, 0], LEFT)
         for t in g:
             self.play(FadeIn(t, shift=LEFT * 0.15), run_time=0.9); self.wait(0.7)
         self.wait(2.5)

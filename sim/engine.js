@@ -71,15 +71,19 @@ function prepare(p) {
   const mInt = Math.max(0, rho * Venv - p.mDry) * p.entrain;      // neutral sub: solids displace mDry
   const mA1 = sph.k1 * rho * Venv, mA2 = sph.k2 * rho * Venv;
   const mLong = p.mDry + mInt + mA1, mLat = p.mDry + mInt + mA2;
-  // turning: rudder lift with hull as endplate
+  // Mass that has to be turned. In a turn the sub still moves almost nose-first, so the momentum that changes direction is
+  // mLong*u: Kirchhoff's equations give the side force (m + m11)*u*r, with the SURGE added mass. The sway mass mLat only
+  // counts when the sub is accelerated sideways. (Until Dec 2026 this used mLat, which made the turn 1.8 times too wide.)
+  const mTurn = mLong;
+  // turning: rudder lift with hull as endplate; turnGain = side force on the whole sub / rudder lift (a guess, measure it)
   const ARe = 2 * p.finSpan / p.finChord;
   const cla = 2 * Math.PI * ARe / (2 + Math.sqrt(ARe * ARe + 4)); // Helmbold, per rad
   const CLr = Math.min(p.finClMax, cla * p.finDelta * Math.PI / 180);
-  const Rmin = p.Rmeas > 0 ? p.Rmeas : 2 * mLat / (rho * p.turnGain * p.nRud * Sfin * CLr);
+  const Rmin = p.Rmeas > 0 ? p.Rmeas : 2 * mTurn / (rho * p.turnGain * p.nRud * Sfin * CLr);
   // propeller fit (B3-50 style, linear in J)
   const J0T = 0.12 + 0.94 * p.PD, J0Q = 1.12 * J0T;
   const KT0 = 0.42 * Math.pow(p.PD, 1.2) * p.propQ, KQ0 = 0.052 * Math.pow(p.PD, 1.8);
-  return { p, rho, nu, Deq, Sw, Venv, Af, ffHull, Sfin, ffFin, Ahole, hubCdA, mInt, mA1, mA2, mLong, mLat,
+  return { p, rho, nu, Deq, Sw, Venv, Af, ffHull, Sfin, ffFin, Ahole, hubCdA, mInt, mA1, mA2, mLong, mLat, mTurn,
     k1: sph.k1, k2: sph.k2, ARe, cla, CLr, Rmin, J0T, J0Q, KT0, KQ0, cOpt: p.cad / 60 };
 }
 
@@ -93,7 +97,7 @@ function drag(c, v, kappa) { // kappa: path curvature 1/m (slalom); returns comp
   const hub = q * c.hubCdA;
   const allow = q * c.Af * p.dCd;
   let turn = 0;
-  if (kappa && v > 0.01) { const F = c.mLat * v * v * kappa; turn = F * F / (q * Math.PI * p.tailSpan ** 2); }
+  if (kappa && v > 0.01) { const F = c.mTurn * v * v * kappa; turn = F * F / (q * Math.PI * p.tailSpan ** 2); }
   return { hull, fins, holes, hub, allow, turn, total: hull + fins + holes + hub + allow + turn };
 }
 

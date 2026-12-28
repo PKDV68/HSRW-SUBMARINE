@@ -7,7 +7,7 @@ import texpatch  # noqa: F401
 
 HERE = Path(__file__).resolve().parent
 from manim import *
-from isurus2 import glue, chapter, note, episode_title, BLUE_, ORANGE_, AQUA_, GREY_, RED_
+from isurus2 import glue, chapter, note, one, episode_title, BLUE_, ORANGE_, AQUA_, GREY_, RED_
 
 config.background_color = "#000000"
 D = json.load(open(f"{HERE}/data5.json"))
@@ -67,23 +67,48 @@ class E5S1Rudder(Scene):
         self.play(FadeIn(vals))
         self.wait(2.5)
         self.play(FadeOut(VGroup(hint, vals, eqs, turn, lev, levl)))
-        # the turn: side force balances the centripetal force, speed cancels
-        t1 = MathTex(r"m_\text{lat}\,", r"u^2", r"/R", r"=", r"k\,\tfrac12\rho", r"u^2", r"\,nS\,C_L", font_size=42)
-        t2 = MathTex(r"R", r"=", r"\frac{2\,m_\text{lat}}{\rho\,k\,n\,S\,C_L}", font_size=46, color=YELLOW)
-        g = VGroup(t1, t2).arrange(DOWN, buff=0.5).to_edge(RIGHT, buff=1.0).shift(UP * 0.6)
+        # what really pushes the sub round: the rudder swings the tail OUT, the hull then meets the water at an angle and is pushed IN
+        self.play(FadeOut(L, Ll, cgl, ul))
+        th = ValueTracker(0.0)
+        hw = 2.6
+        c0 = cg.get_center()
+
+        def turned():
+            a = th.get_value() * DEGREES
+            h = hull_top().move_to([-2.6, 1.3, 0]).rotate(a, about_point=c0)
+            tail = c0 + (hw + 0.2) * np.array([np.cos(a), np.sin(a), 0])
+            r = Line(tail, tail + 0.7 * np.array([np.cos(a - D["delta"] * DEGREES), np.sin(a - D["delta"] * DEGREES), 0]), color=ORANGE_, stroke_width=9)
+            return VGroup(h, r)
+        live = always_redraw(turned)
+        rud.clear_updaters()
+        self.remove(sub, hull, cg, rud); self.add(live)
+        self.play(th.animate.set_value(12), run_time=1.4)
+        tl = c0 + (hw + 0.45) * np.array([np.cos(12 * DEGREES), np.sin(12 * DEGREES), 0])
+        fo = Arrow(tl, tl + UP * 0.75, buff=0, color=BLUE_, stroke_width=6)
+        fol = Tex(r"rudder: tail out", font_size=28, color=BLUE_).next_to(fo, RIGHT, buff=0.12).shift(UP * 0.2)
+        fi = Arrow(c0 + DOWN * 0.1, c0 + DOWN * 1.75, buff=0, color=AQUA_, stroke_width=8)
+        fil = Tex(r"hull at an angle: pushed into the turn", font_size=28, color=AQUA_).next_to(fi.get_end(), DOWN, buff=0.1)
+        self.play(GrowArrow(fo), FadeIn(fol))
+        self.play(GrowArrow(fi), FadeIn(fil))
+        self.wait(1.8)
+        t1 = MathTex(r"m_\text{eff}\,", r"u^2", r"/R", r"=", r"g_t\,\tfrac12\rho", r"u^2", r"\,nS\,C_L", font_size=42)
+        t2 = MathTex(r"R", r"=", r"\frac{2\,m_\text{eff}}{\rho\,g_t\,n\,S\,C_L}", font_size=46, color=YELLOW)
+        g = VGroup(t1, t2).arrange(DOWN, buff=0.4).to_edge(RIGHT, buff=0.8).shift(UP * 0.35)
         self.play(Write(t1))
         cross = VGroup(*[Line(t1[i].get_corner(DL), t1[i].get_corner(UR), color=RED_, stroke_width=4) for i in (1, 5)])
         self.play(Create(cross))
         self.play(TransformMatchingTex(t1.copy(), t2))
-        msg = note(r"$u^2$ cancels: the tightest turn is the same at any speed", 32, WHITE).next_to(t2, DOWN, buff=0.45).to_edge(RIGHT, buff=0.8)
+        msg = note(r"$u^2$ cancels: same tightest turn at any speed", 30, WHITE).next_to(t2, DOWN, buff=0.35)
+        msg.shift(LEFT * max(0, msg.get_right()[0] - 6.8))
         self.play(FadeIn(msg))
         rows = VGroup(
-            Tex(rf"$m_\text{{lat}} = {D['mLat']:.0f}$ kg: sub, flooded water and sideways added mass (Episode 1)", font_size=28, color=GREY_),
-            Tex(r"$k \approx 2$: the hull at an angle adds lift (an estimate, see Part 3)", font_size=28, color=GREY_),
-            Tex(rf"$R = {D['Rmin']:.1f}$ m, the slalom asks for {D['Rreq']:.1f} m (Episode 2)", font_size=32, color=YELLOW),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.22).to_edge(DOWN, buff=0.7).to_edge(LEFT, buff=0.8)
+            one(rf"$m_\text{{eff}} = {D['mTurn']:.0f}$ kg: the sub still moves nose-first, so the forward added mass counts (Episode 7)", 28, GREY_),
+            one(r"$g_t$: side force on the whole sub over the rudder lift; 2 is our guess, 1 means no help", 28, GREY_),
+            one(rf"$R = {D['Rmin']:.1f}$ m with $g_t = 2$, or {D['Rmin1']:.1f} m with $g_t = 1$; the slalom asks for {D['Rreq']:.1f} m", 32, YELLOW),
+        )
+        rows.arrange(DOWN, aligned_edge=LEFT, buff=0.18).to_edge(DOWN, buff=0.62).to_edge(LEFT, buff=0.6)
         for r in rows:
-            self.play(FadeIn(r, shift=RIGHT * 0.2), run_time=0.7)
+            self.play(FadeIn(r, shift=RIGHT * 0.2), run_time=0.7); self.wait(0.6)
         self.wait(3)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
@@ -98,11 +123,11 @@ class E5S2Planes(Scene):
         cap = note(r"the same fins, turned flat, carry whatever the trim got wrong ($\Delta m$)", 28).next_to(top, DOWN, buff=0.3)
         self.play(FadeIn(cap))
         self.play(Write(eq2))
-        ax = Axes(x_range=[0.3, 2.0, 0.5], y_range=[0, 40, 10], x_length=6.4, y_length=3.4, tips=False,
+        ax = Axes(x_range=[0.3, 2.0, 0.5], y_range=[0, 40, 10], x_length=6.4, y_length=3.1, tips=False,
                   axis_config={"color": GREY_, "include_numbers": True, "font_size": 24, "decimal_number_config": {"num_decimal_places": 1}},
                   y_axis_config={"decimal_number_config": {"num_decimal_places": 0}}).to_corner(DL, buff=1.05).shift(RIGHT * 0.3)
         xl = MathTex(r"u\ \text{(m/s)}", font_size=28, color=GREY_).next_to(ax.x_axis, DOWN, buff=0.35).align_to(ax, RIGHT)
-        yl = Tex(r"plane angle $\delta$ ($^\circ$)", font_size=27, color=GREY_).next_to(ax, UP, buff=0.1).align_to(ax, LEFT)
+        yl = MathTex(r"\delta\ (^\circ)", font_size=28, color=GREY_).next_to(ax, UP, buff=0.1).align_to(ax, LEFT)
         self.play(Create(ax), FadeIn(xl), FadeIn(yl))
         stall = DashedLine(ax.c2p(0.3, D["dStall"]), ax.c2p(2.0, D["dStall"]), color=RED_, stroke_width=3)
         stl = Tex(rf"stall, {D['dStall']:.0f}$^\circ$", font_size=27, color=RED_).next_to(ax.c2p(2.0, D["dStall"]), UP, buff=0.1, aligned_edge=RIGHT).shift(LEFT * 0.1)
@@ -137,14 +162,14 @@ class E5S3Hull(Scene):
         base = hull_top(4.6, 1.1)
         piv = base[1].get_center()
         sub = always_redraw(lambda: base.copy().move_to([-3.0, 1.3, 0]).rotate(al.get_value() * DEGREES, about_point=[-3.0 + piv[0], 1.3 + piv[1], 0]))
-        flow = VGroup(*[Arrow([-6.6, y, 0], [-5.7, y, 0], buff=0, color=GREY_, stroke_width=3, max_tip_length_to_length_ratio=0.25) for y in (0.7, 1.3, 1.9)])
+        flow = VGroup(*[Arrow([-6.95, y, 0], [-6.1, y, 0], buff=0, color=GREY_, stroke_width=3, max_tip_length_to_length_ratio=0.25) for y in (0.7, 1.3, 1.9)])
         self.play(FadeIn(sub), FadeIn(flow))
         self.play(al.animate.set_value(10), run_time=1.2)
         # angle of attack at the nose: hull axis against the flow
         pc = np.array([-3.0 + piv[0], 1.3 + piv[1], 0])
-        ref = DashedLine(pc, pc + LEFT * 2.6, color=GREY_, stroke_width=2)
-        arc = Arc(radius=1.9, start_angle=PI, angle=10 * DEGREES, arc_center=pc, color=YELLOW, stroke_width=3)
-        alab = MathTex(r"\alpha", font_size=32, color=YELLOW).next_to(arc, LEFT, buff=0.08).shift(DOWN * 0.1)
+        ref = DashedLine(pc, pc + LEFT * 2.65, color=GREY_, stroke_width=2)
+        arc = Arc(radius=2.4, start_angle=PI, angle=10 * DEGREES, arc_center=pc, color=YELLOW, stroke_width=3)
+        alab = MathTex(r"\alpha", font_size=32, color=YELLOW).next_to(arc, DOWN, buff=0.1)
         # Munk moment turns the hull further broadside: tail swings up, nose down
         tail = pc + np.array([np.cos(10 * DEGREES), np.sin(10 * DEGREES), 0]) * 2.1
         mun = CurvedArrow(tail + DOWN * 0.05, tail + UP * 0.9 + LEFT * 0.35, angle=PI / 3, color=ORANGE_)
@@ -170,8 +195,8 @@ class E5S3Hull(Scene):
             bars.add(VGroup(b, lab))
         self.play(*[GrowFromEdge(b[0], LEFT) for b in bars], *[FadeIn(b[1]) for b in bars], run_time=1.2)
         verdict = VGroup(
-            MathTex(r"\text{the same angle also lifts the hull: } L = \tfrac12\rho\,\alpha\, C_L A\, u^2 \ \Rightarrow\ k \approx 2 \text{ in Part 1}", font_size=30, color=BLUE_),
-            Tex(rf"ideal-flow theory: the hull wins by about {D['munk'] / D['finM']:.0f} times, so the sub drifts off course", font_size=31, color=YELLOW),
+            Tex(r"the same angle also pushes the hull sideways: that is the help $g_t$ in Part 1", font_size=30, color=BLUE_),
+            Tex(rf"ideal-flow theory: the hull wins by about {D['munk'] / D['finM']:.0f} times: let go and it veers off", font_size=31, color=YELLOW),
             Tex(r"real flow separates at the tail and weakens this, so the truth is in between", font_size=28, color=GREY_),
             Tex(r"pool test: centre the rudder, let go, and watch whether the sub wanders", font_size=28, color=GREY_),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).to_edge(DOWN, buff=0.55).to_edge(LEFT, buff=0.8)
@@ -199,7 +224,7 @@ class E5S4Coupling(Scene):
         self.play(FadeIn(sec))
         cap0 = note(r"seen from behind: two rudders, one up, one down", 28).next_to(c0 + DOWN * 2.4, DOWN, buff=0.2)
         self.play(FadeIn(cap0))
-        F = D["Fturn"]
+        F = D["Lr"]                                             # both rudders at full deflection, from Part 1
         sc = 2.2 / F
 
         def forces():
@@ -213,11 +238,11 @@ class E5S4Coupling(Scene):
 
         fv = always_redraw(forces)
         self.play(FadeIn(fv))
-        eqs = VGroup(MathTex(r"F = m_\text{lat}\,\frac{u^2}{R} = " + f"{F:.0f}" + r"\ \text{N}", font_size=36, color=BLUE_),
+        eqs = VGroup(MathTex(r"F = \tfrac12\rho u^2\, nS\, C_L = " + f"{F:.0f}" + r"\ \text{N}", font_size=36, color=BLUE_),
                      MathTex(r"F_\text{vertical} = F\,\sin\varphi", font_size=36, color=RED_)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         eqs.shift([0.2 - eqs.get_left()[0], 1.9 - eqs.get_center()[1], 0])
         self.play(Write(eqs[0]))
-        note1 = note(r"the side force for one slalom turn at cruise", 28).next_to(eqs[0], DOWN, buff=0.15).align_to(eqs[0], LEFT)
+        note1 = note(rf"both rudders at {D['delta']}$^\circ$, at cruise (Part 1)", 28).next_to(eqs[0], DOWN, buff=0.15).align_to(eqs[0], LEFT)
         self.play(FadeIn(note1))
         self.play(FadeOut(note1), Write(eqs[1]))
         lab = VGroup(Tex(r"heel", font_size=31, color=GREY_), DecimalNumber(0, num_decimal_places=0, font_size=36), Tex(r"$^\circ$", font_size=36))
@@ -238,15 +263,20 @@ class E5S4Coupling(Scene):
         fz[1].add_updater(lambda m: m.set_value(F * np.sin(phi.get_value() * DEGREES)))
         kg[1].add_updater(lambda m: m.set_value(F * np.sin(phi.get_value() * DEGREES) / G))
         self.play(FadeIn(rows))
-        self.play(phi.animate.set_value(D["phi"]), run_time=2.5)
-        t1 = Tex(r"as trimmed now ($\overline{BG} = 5$ mm, Episode 3)", font_size=29, color=YELLOW).next_to(rows, DOWN, buff=0.4).align_to(rows, LEFT)
+        case = lambda t, c: Tex(t, font_size=29, color=c).next_to(rows, DOWN, buff=0.4).align_to(rows, LEFT)
+        self.play(phi.animate.set_value(D["phiOld"]), run_time=2.5)
+        t1 = case(r"if $\overline{BG}$ were 5 mm (our first estimate)", RED_)
         self.play(FadeIn(t1))
-        self.wait(2.5)
-        self.play(phi.animate.set_value(D["phiFix"]), FadeOut(t1), run_time=2.5)
-        t2 = Tex(r"with the Episode 3 fix ($\overline{BG} = 33$ mm)", font_size=29, color=AQUA_).next_to(rows, DOWN, buff=0.4).align_to(rows, LEFT)
+        self.wait(2)
+        self.play(phi.animate.set_value(D["phi"]), FadeOut(t1), run_time=2)
+        t2 = case(rf"trim ledger today: $\overline{{BG}} = {D['BG'] * 1000:.0f}$ mm", YELLOW)
         self.play(FadeIn(t2))
+        self.wait(2)
+        self.play(phi.animate.set_value(D["phiFix"]), FadeOut(t2), run_time=1.5)
+        t3 = case(r"Episode 3 target: $\overline{BG} = 33$ mm", AQUA_)
+        self.play(FadeIn(t3))
         self.wait(1.5)
-        msg = note(r"every turn pushes the sub up, the next one down: fix the roll first", 30, WHITE).to_edge(DOWN, buff=0.45).to_edge(LEFT, buff=0.8)
+        msg = note(r"one turn pushes the sub up, the next one down: the planes must cancel it every time", 30, WHITE).to_edge(DOWN, buff=0.45).to_edge(LEFT, buff=0.6)
         self.play(FadeOut(cap0), FadeIn(msg))
         self.wait(3)
         self.play(*[FadeOut(m) for m in self.mobjects])
@@ -256,10 +286,10 @@ class E5S5Summary(Scene):
     def construct(self):
         chapter(self, "Summary", r"What to do with it")
         items = VGroup(
-            Tex(rf"Rudders: the tightest turn ({D['Rmin']:.1f} m) is set by fin size, not speed", font_size=31),
+            Tex(rf"Rudders: the tightest turn is set by fin size, not speed ({D['Rmin']:.0f} to {D['Rmin1']:.0f} m, measure it)", font_size=31),
             Tex(rf"Hydroplanes: 1 kg off trim needs {D['kg1']:.1f}$^\circ$, and stalls below {D['vMin1']:.1f} m/s", font_size=31),
             Tex(r"Hull: it wants to turn sideways; check in the pool whether the fins win", font_size=31),
-            Tex(r"Coupling: roll turns the rudders into hydroplanes, so fix the roll first", font_size=31),
+            Tex(r"Coupling: roll turns the rudders into hydroplanes, so keep the sub upright", font_size=31),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.42).shift(DOWN * 0.1)
         dots = VGroup(*[Dot(radius=0.06, color=c).next_to(it, LEFT, buff=0.3) for it, c in zip(items, [BLUE_, AQUA_, ORANGE_, YELLOW])])
         for it, dt in zip(items, dots):

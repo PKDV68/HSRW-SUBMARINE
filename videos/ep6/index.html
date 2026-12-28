@@ -24,10 +24,17 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
-{"@type":"VideoObject","name":"How the Isurus simulator works","description":"Every formula in the Isurus performance simulator, animated.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep1.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep1.mp4","uploadDate":"2026-12-04","duration":"PT3M0S"},
-{"@type":"VideoObject","name":"Three design decisions for Isurus","description":"Propeller pitch, tail hub and rudder size, tested with the simulator.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep2.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep2.mp4","uploadDate":"2026-12-04","duration":"PT1M58S"},
-{"@type":"VideoObject","name":"Why the submarine wants to roll","description":"Propeller torque against the righting moment of the hull.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep3.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep3.mp4","uploadDate":"2026-12-04","duration":"PT1M38S"},
-{"@type":"VideoObject","name":"The bollard-pull tow point","description":"The self-righting top hat, strength at 1 kN and the danger of a slack line.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep4.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep4.mp4","uploadDate":"2026-12-04","duration":"PT1M39S"},{"@type":"VideoObject","name":"Steering and depth","description":"Rudder, hydroplanes, hull lift and coupling: how a human-powered submarine turns and holds its depth.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep5.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep5.mp4","uploadDate":"2026-12-05","duration":"PT2M10S"}]}</script>
+{"@type":"VideoObject","name":"How the Isurus simulator works","description":"Every formula in the Isurus performance simulator, animated.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep1.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep1.mp4","uploadDate":"2026-12-04","duration":"PT3M7S"},
+{"@type":"VideoObject","name":"Three design decisions for Isurus","description":"Propeller pitch, tail hub and rudder size, tested with the simulator.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep2.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep2.mp4","uploadDate":"2026-12-04","duration":"PT2M5S"},
+{"@type":"VideoObject","name":"Why the submarine wants to roll","description":"Propeller torque against the righting moment of the hull.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep3.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep3.mp4","uploadDate":"2026-12-04","duration":"PT1M42S"},
+{"@type":"VideoObject","name":"The bollard-pull tow point","description":"The self-righting top hat, strength at 1 kN and the danger of a slack line.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep4.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep4.mp4","uploadDate":"2026-12-04","duration":"PT1M52S"},
+{"@type":"VideoObject","name":"Steering and depth","description":"Rudder, hydroplanes, hull lift and coupling: how a human-powered submarine turns and holds its depth.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep5.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep5.mp4","uploadDate":"2026-12-05","duration":"PT2M25S"},
+{"@type":"VideoObject","name":"Weight and buoyancy of a flooded submarine","description":"Archimedes, foam and where the forces act on Isurus.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep6.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep6.mp4","uploadDate":"2026-12-28","duration":"PT2M13S"},
+{"@type":"VideoObject","name":"Added mass","description":"Pushing the hull also pushes the water: how much extra mass Isurus carries.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep7.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep7.mp4","uploadDate":"2026-12-28","duration":"PT2M23S"},
+{"@type":"VideoObject","name":"Viscous drag","description":"Drag grows almost with speed squared: what it costs Isurus and the pilot.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep8.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep8.mp4","uploadDate":"2026-12-28","duration":"PT1M45S"},
+{"@type":"VideoObject","name":"Propeller thrust","description":"A propeller is a water pump: thrust, bollard pull and the pilot’s cadence.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep9.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep9.mp4","uploadDate":"2026-12-28","duration":"PT1M38S"},
+{"@type":"VideoObject","name":"The five events","description":"One course, five events: how Isurus is predicted to do at STT 2027.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep10.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep10.mp4","uploadDate":"2026-12-28","duration":"PT2M3S"},
+{"@type":"VideoObject","name":"Race day is a measurement","description":"Each event measures one of the numbers we had to guess.","thumbnailUrl":"https://hsrwsubmarine.de/videos/ep11.webp","contentUrl":"https://hsrwsubmarine.de/videos/ep11.mp4","uploadDate":"2026-12-28","duration":"PT1M54S"}]}</script>
 <style>
 :root{--navy:#061a2e;--deep:#030f1c;--teal:#0c3b52;--cyan:#4fd1e8;--blue:#1e6fd9;--off:#f4f7fa;--line:#dbe5ee;--soft:#4a6076}
 *{box-sizing:border-box;min-width:0}
@@ -95,7 +102,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
   <div class="player">
     <div class="screen"><video id="vid" controls playsinline preload="metadata" poster="/videos/ep6.webp"><source id="src" src="/videos/ep6.mp4" type="video/mp4">Your browser cannot play this video. <a id="dl" href="/videos/ep1.mp4">Download it</a> instead.</video></div>
     <div class="side">
-      <div class="ep" id="pEp">Episode 1 · 3:00</div>
+      <div class="ep" id="pEp">Episode 1 · 3:07</div>
       <h2 id="pTitle">How the simulator works</h2>
       <ol class="chap" id="chap" aria-label="Chapters"></ol>
     </div>
@@ -118,39 +125,39 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 <script>
 'use strict';
 const EPS=[
- {n:1,title:'How the simulator works',dur:181.2,short:'Every formula in the simulator, from hull resistance to the pilot’s power.',
+ {n:1,title:'How the simulator works',dur:186.8,short:'Every formula in the simulator, from hull resistance to the pilot’s power.',
   desc:'Everything starts from Newton’s second law: effective mass times acceleration equals thrust minus resistance. The episode goes through the drag of the hull, why a flooded submarine accelerates like 454 kg instead of 122 kg, how the propeller and the pilot share the work, and how the simulator races the 50 m, the 200 m and the slalom.',
-  ch:[[0,'Intro'],[8.1,'The equation behind everything'],[30.3,'Resistance'],[58.9,'A flooded sub is heavy'],[81.6,'The propeller'],[98.9,'The pilot'],[120,'Putting it together'],[141.3,'The slalom'],[162.6,'Air for every run']]},
- {n:2,title:'Three design decisions',dur:117.8,short:'Propeller pitch, tail hub and rudder size, tested in the simulator.',
-  desc:'We sweep the propeller pitch and find it changes every event by only one or two percent, because the pilot’s cadence absorbs the difference, so the gear ratio matters more. A faired tail cone instead of the top-hat tow bearing saves about four seconds on the 200 m, and rudders of about 17 by 20 cm clear the slalom poles fully.',
-  ch:[[0,'Intro'],[8.1,'Three decisions'],[19.9,'Propeller pitch'],[52,'Tail hub'],[71.2,'Rudder size'],[100.3,'What to change']]},
- {n:3,title:'Why the sub wants to roll',dur:100.4,short:'The propeller twists the hull. How much stability does Isurus need?',
-  desc:'The propeller pushes the water round one way and the water pushes the hull round the other. Only the small gap between the centre of buoyancy and the centre of gravity resists it. With our current estimate of 5 mm, the model predicts a 35° heel at cruise and a roll-over at full bollard pull, which is why we are aiming for about 33 mm.',
+  ch:[[0,'Intro'],[8.1,'The equation behind everything'],[30.3,'Resistance'],[58.9,'A flooded sub is heavy'],[81.6,'The propeller'],[98.9,'The pilot'],[120,'Putting it together'],[141.3,'The slalom'],[168.2,'Air for every run']]},
+ {n:2,title:'Three design decisions',dur:124.7,short:'Propeller pitch, tail hub and rudder size, tested in the simulator.',
+  desc:'We sweep the propeller pitch and find it changes every event by only one or two percent, because the pilot’s cadence absorbs the difference. A faired tail cone instead of the top-hat tow bearing saves about four seconds on the 200 m. How much the hull helps its rudders is a guess, so we check both ends of it: rudders of about 17 by 20 cm clear the slalom poles fully even if the hull adds nothing.',
+  ch:[[0,'Intro'],[8.1,'Three decisions'],[19.9,'Propeller pitch'],[52,'Tail hub'],[71.2,'Rudder size'],[107.2,'What to change']]},
+ {n:3,title:'Why the sub wants to roll',dur:101.9,short:'The propeller twists the hull. How much stability does Isurus need?',
+  desc:'The propeller pushes the water round one way and the water pushes the hull round the other. Only the small gap between the centre of buoyancy and the centre of gravity resists it. With the 20 mm of our trim ledger the model predicts a heel of 8° at cruise and 16° at full bollard pull; with 5 mm the sub would roll over, and to stay below 10° we need about 33 mm.',
   ch:[[0,'Intro'],[14.1,'The righting moment'],[39.5,'The propeller twists the hull'],[68.6,'How much stability we need']]},
- {n:4,title:'The tow point',dur:99,short:'Holding a pulling submarine still without twisting the rope.',
-  desc:'For the bollard-pull event the submarine pulls on a line to a load cell on the tank wall. We show why the tow eye sits exactly on the propeller axis, how the self-righting top hat keeps the rope from twisting, how every part holds up under a 1 kN snatch load, and why the real danger is a slack line drifting into the propeller.',
-  ch:[[0,'Intro'],[14.1,'Why the eye sits on the prop axis'],[32.9,'The self-righting top hat'],[58.5,'Will it hold a 1 kN snatch?'],[74.1,'The real danger: the line']]},
- {n:5,title:'Steering and depth',dur:129.8,short:'Rudder, hydroplanes, hull lift and coupling.',
-  desc:'How a human-powered submarine turns and holds its depth. We show why the tightest turn depends on fin size and not on speed, how much hydroplane it takes to carry one kilogram of trim error and why that fails at low speed, why the hull itself wants to turn sideways (the Munk moment), and why a heeled sub turns its rudders into hydroplanes.',
-  ch:[[0,'Intro'],[14.1,'The rudder turns the sub'],[41.5,'Hydroplanes hold the depth'],[59.6,'The hull wants to turn sideways'],[82.7,'Coupling: a heeled rudder is a hydroplane'],[110.3,'What to do with it']]},
- {n:6,title:'Weight and buoyancy (draft)',dur:93.2,short:'Draft preview. Archimedes, foam and where the forces act.',
-  desc:'Underwater only the solid parts of a flooded submarine count. We add up what Isurus weighs and what it displaces, show how foam trims the difference and why it matters where the forces act, not just how big they are. This is a draft preview without music; the final version follows.',
-  ch:[[0,'Intro'],[6.0,'A flooded sub: only the solid parts count'],[22.1,'Foam trims the rest'],[43.6,'Where the forces act'],[64.7,'What is still open'],[78.7,'What to do with it']]},
- {n:7,title:'Added mass (draft)',dur:92.3,short:'Draft preview. Pushing the hull also pushes the water around it.',
-  desc:'To speed up, Isurus has to drag the surrounding water along. We size that extra mass with Lamb’s coefficients, show what it costs in each event and why the real unknown is the flooded water inside the hull. This is a draft preview without music; the final version follows.',
-  ch:[[0,'Intro'],[6.0,'Pushing the hull pushes the water'],[25.1,'How much: Lamb’s coefficients'],[39.3,'What it costs'],[61.8,'The real unknown'],[77.9,'What to do with it']]},
- {n:8,title:'Viscous drag (draft)',dur:86.7,short:'Draft preview. Drag grows almost with speed squared, and so does the power.',
-  desc:'Why drag grows almost with speed squared, what that means for the power a pilot has to give, which part of our drag estimate we cannot trust yet, and what saving one newton is worth on race day. This is a draft preview without music; the final version follows.',
-  ch:[[0,'Intro'],[6.0,'Drag grows almost with speed squared'],[21.9,'Speed costs power'],[41.0,'The part we cannot trust'],[56.6,'What one newton is worth'],[72.3,'What to do with it']]},
- {n:9,title:'Propeller thrust (draft)',dur:78.9,short:'Draft preview. A propeller is a water pump.',
-  desc:'Momentum theory for the propeller: why standing still is the hardest case, how much a perfect propeller could pull, and where the pilot’s legs and the propeller have to meet through the gearing. This is a draft preview without music; the final version follows.',
-  ch:[[0,'Intro'],[6.0,'A propeller is a water pump'],[24.8,'Standing still is the hardest case'],[42.7,'Where the legs meet the propeller'],[64.4,'What the propeller asks of the pilot']]},
- {n:10,title:'The five events (draft)',dur:82.7,short:'Draft preview. One course, five events, as the simulator sees them.',
-  desc:'The course, what a 50 m, slalom and 200 m run look like in the simulator, how points are scored and why one propeller is enough for every event. Based on the draft STT 2027 rules. This is a draft preview without music; the final version follows.',
-  ch:[[0,'Intro'],[6.0,'One course, five events'],[20.2,'What a run looks like'],[39.4,'A clean run beats a fast one'],[53.0,'One propeller or two?'],[68.2,'The five events']]},
- {n:11,title:'Race day is a measurement (draft)',dur:63.2,short:'Draft preview. Each event measures one guessed number.',
-  desc:'The series ends where it started: every number we had to guess is measured by one of the events. How much each guess moves the result, and how we put the measurement back in the simulator. This is a draft preview without music; the final version follows.',
-  ch:[[0,'Intro'],[6.0,'Each event measures one guess'],[19.2,'How much the guess moves the result'],[33.9,'Measure, then put it back in the simulator'],[48.7,'The series in one line']]}];
+ {n:4,title:'The tow point',dur:112.5,short:'Holding a pulling submarine still without twisting the rope.',
+  desc:'For the bollard-pull event the submarine pulls on a line to a load cell on the tank wall. We show why the tow eye sits exactly on the propeller axis, why a rope at an angle pulls the sub back into line, how the self-righting top hat keeps the rope from twisting, how every part holds up under a 1 kN snatch load, and why the real danger is a slack line drifting into the propeller.',
+  ch:[[0,'Intro'],[14.1,'Why the eye sits on the prop axis'],[42.3,'The self-righting top hat'],[67.9,'Will it hold a 1 kN snatch?'],[84.2,'The real danger: the line']]},
+ {n:5,title:'Steering and depth',dur:144.7,short:'Rudder, hydroplanes, hull lift and coupling.',
+  desc:'How a human-powered submarine turns and holds its depth. The rudder only swings the tail out; the hull, now at an angle, is pushed into the turn. We show why the tightest turn depends on fin size and not on speed, how much hydroplane it takes to carry one kilogram of trim error and why that fails at low speed, why the hull itself wants to turn sideways (the Munk moment), and why a heeled sub turns its rudders into hydroplanes.',
+  ch:[[0,'Intro'],[14.1,'The rudder turns the sub'],[49.5,'Hydroplanes hold the depth'],[67.6,'The hull wants to turn sideways'],[90.7,'Coupling: a heeled rudder is a hydroplane'],[121.8,'What to do with it']]},
+ {n:6,title:'Weight and buoyancy',dur:133.2,short:'Archimedes, foam and where the forces act.',
+  desc:'Underwater only the solid parts of a flooded submarine count. We add up what Isurus weighs and what it displaces, show how foam trims the difference, and why one millimetre between the centre of gravity and the centre of buoyancy is enough to tip the sub by more than three degrees.',
+  ch:[[0,'Intro'],[14.1,'A flooded sub: only the solid parts count'],[32.4,'Foam trims the rest'],[54,'Where the forces act'],[93,'What is still open'],[109,'What to do with it']]},
+ {n:7,title:'Added mass',dur:142.9,short:'Pushing the hull also pushes the water around it.',
+  desc:'To speed up, Isurus has to drag the surrounding water along. We size that extra mass with Lamb’s coefficients, show what it costs on the 50 m, explain why a turn uses the forward mass and not the sideways one, and why the drag has to be measured before the flood water inside the hull.',
+  ch:[[0,'Intro'],[14.1,'Pushing the hull pushes the water'],[33.2,'How much: Lamb’s coefficients'],[51.9,'What it costs'],[74.4,'A trap: which mass counts in a turn?'],[101.6,'The real unknown'],[118.7,'What to do with it']]},
+ {n:8,title:'Viscous drag',dur:105.1,short:'Drag grows almost with speed squared, and so does its price.',
+  desc:'Why drag grows almost with speed squared, what that means for the power a pilot has to give, which part of our drag estimate we cannot trust yet, and what saving one newton is worth on race day.',
+  ch:[[0,'Intro'],[14.1,'Drag grows almost with speed squared'],[29.9,'Speed costs power'],[49,'The part we cannot trust'],[65.2,'What one newton is worth'],[80.9,'What to do with it']]},
+ {n:9,title:'Propeller thrust',dur:97.7,short:'A propeller is a water pump.',
+  desc:'Momentum theory for the propeller: why standing still is the hardest case, how much a perfect propeller could pull, and where the pilot’s legs and the propeller meet through the gearing.',
+  ch:[[0,'Intro'],[14.1,'A propeller is a water pump'],[32.8,'Standing still is the hardest case'],[50.8,'Where the legs meet the propeller'],[73.5,'What the propeller asks of the pilot']]},
+ {n:10,title:'The five events',dur:122.6,short:'One course, five events, as the simulator sees them.',
+  desc:'The course, how each event is won, what a 50 m, slalom and 200 m run look like in the simulator, how faults and points are counted and why one propeller is enough for every event. Based on the draft STT 2027 rules, which may still change.',
+  ch:[[0,'Intro'],[14.1,'One course, five events'],[34.3,'Same sub, five different questions'],[50.4,'What a run looks like'],[69.6,'A clean run beats a fast one'],[83.2,'One propeller or two?'],[98.4,'The five events']]},
+ {n:11,title:'Race day is a measurement',dur:114.4,short:'Four guesses, solved one test at a time.',
+  desc:'Four numbers in the simulator are guesses. We run it with each guess at both ends of its range and find a staircase: the bollard pull gives the propeller, the 200 m the drag, the 50 m the flood water and a turning circle the rest. Tested in that order, every event measures exactly one number.',
+  ch:[[0,'Intro'],[14.1,'Four numbers we guessed'],[29.5,'Which guess moves which event?'],[62.5,'What each measurement decides'],[78.8,'Measure, then put it back in the simulator'],[93.6,'The series in one line']]}];
 const $=id=>document.getElementById(id), vid=$('vid');
 const mmss=t=>{t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 let cur=null;
@@ -172,7 +179,7 @@ function mark(){const e=EPS.find(x=>x.n===cur);if(!e)return;let k=0;e.ch.forEach
   $('chap').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k))}
 vid.addEventListener('timeupdate',mark);vid.addEventListener('seeked',mark);
 vid.addEventListener('ended',()=>{if(cur<EPS.length)load(cur+1,false,true)});
-const h=/^#ep(\d)$/.exec(location.hash);load(+document.body.dataset.ep||(h?+h[1]:1),false);
+const h=/^#ep(\d+)$/.exec(location.hash);load(+document.body.dataset.ep||(h?+h[1]:1),false);
 </script>
 <script>/* cookieless visit counter, see api/hit.php */(()=>{try{if(navigator.webdriver||localStorage.getItem('hsrw-nostats'))return}catch(e){}try{const q=new URLSearchParams(location.search),d=JSON.stringify({p:location.pathname,r:document.referrer,s:q.get('utm_source')||q.get('ref')||'',w:screen.width});navigator.sendBeacon?navigator.sendBeacon('/api/hit.php',d):fetch('/api/hit.php',{method:'POST',body:d,keepalive:true})}catch(e){}})()</script>
 </body>

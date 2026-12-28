@@ -38,14 +38,14 @@ class E6S0Title(Scene):
 class E6S1Archimedes(Scene):
     def construct(self):
         chapter(self, "Part 1", r"A flooded sub: only the solid parts count")
-        eq = MathTex(r"F_\text{net}", r"=", r"g\sum_i\left(\rho_w V_i - m_i\right)", font_size=44).to_edge(UP, buff=1.1)
+        eq = MathTex(r"F_\text{net}", r"=", r"g\sum_i\left(\rho_w V_i - m_i\right)", font_size=44).to_edge(UP, buff=1.0).shift(RIGHT * 1.6)
         eq[0].set_color(BLUE_)
         self.play(Write(eq))
         n1 = note(r"the water inside cancels: only each part's own volume $V_i$ and mass $m_i$ count", 27).next_to(eq, DOWN, buff=0.15)
         self.play(FadeIn(n1))
 
-        # waterfall: every part pushes the running total towards "floats" (left) or "sinks" (right)
-        rows = sorted(FUSION_ROWS + [("13 other parts", FUSION_OTHER)], key=lambda r: r[1])
+        # waterfall: every part pushes the running total towards "floats" (right, +) or "sinks" (left, -), the same signs as the formula
+        rows = sorted([(n, -v) for n, v in FUSION_ROWS + [("13 other parts", FUSION_OTHER)]], key=lambda r: -r[1])
         steps, c = [], 0.0
         for name, v in rows:
             steps.append((name, v, c, c + v)); c += v
@@ -53,19 +53,20 @@ class E6S1Archimedes(Scene):
         sc = 7.2 / (hi - lo)
         X = lambda k: -1.9 + (k - lo) * sc
         y0, dy, h = 0.75, 0.40, 0.28
-        zero = Line([X(0), y0 + 0.3, 0], [X(0), y0 - dy * len(steps) - 0.62, 0], color=GREY_, stroke_width=2)
-        floats = Tex(r"$\leftarrow$ floats", font_size=27, color=BLUE_).next_to([X(0), y0 + 0.42, 0], LEFT, buff=0.15)
-        sinks = Tex(r"sinks $\rightarrow$", font_size=27, color=ORANGE_).next_to([X(0), y0 + 0.42, 0], RIGHT, buff=0.15)
-        self.play(Create(zero), FadeIn(floats, sinks))
+        zero = Line([X(0), y0 + 0.3, 0], [X(0), y0 - dy * len(steps) - 0.46, 0], color=GREY_, stroke_width=2)
+        floats = Tex(r"floats $\rightarrow$", font_size=27, color=BLUE_).next_to([X(0), y0 + 0.42, 0], RIGHT, buff=0.15)
+        sinks = Tex(r"$\leftarrow$ sinks", font_size=27, color=ORANGE_).next_to([X(0), y0 + 0.42, 0], LEFT, buff=0.15)
+        unit = Tex(r"net lift in water, kg", font_size=27, color=GREY_).next_to(floats, RIGHT, buff=0.9)
+        self.play(Create(zero), FadeIn(floats, sinks, unit))
 
         groups, links = [], []
         for i, (name, v, c0, c1) in enumerate(steps):
             yy = y0 - dy * i
-            col = BLUE_ if v < 0 else ORANGE_
+            col = BLUE_ if v > 0 else ORANGE_
             lab = Tex(name, font_size=27).move_to([-6.5, yy, 0], aligned_edge=LEFT)
             bar = Rectangle(width=abs(v) * sc, height=h, stroke_width=0, fill_color=col, fill_opacity=1)
             bar.move_to([(X(c0) + X(c1)) / 2, yy, 0])
-            val = Tex(f"{v:+.2f}", font_size=27, color=col)
+            val = Tex(f"${v:+.2f}$", font_size=27, color=col)
             val.next_to(bar, LEFT if v < 0 else RIGHT, buff=0.12)
             groups.append(AnimationGroup(FadeIn(lab, shift=RIGHT * 0.2), GrowFromEdge(bar, RIGHT if v < 0 else LEFT), FadeIn(val)))
             if i:   # dotted link from the previous bar's end to this bar's start
@@ -76,10 +77,10 @@ class E6S1Archimedes(Scene):
         yt = y0 - dy * len(steps) - 0.28
         tbar = Rectangle(width=abs(c) * sc, height=h + 0.06, stroke_width=0, fill_color=YELLOW, fill_opacity=1).move_to([(X(0) + X(c)) / 2, yt, 0])
         tl = Tex(rf"total, {L6['n_parts']} modelled parts", font_size=27, color=YELLOW).move_to([-6.5, yt, 0], aligned_edge=LEFT)
-        tv = Tex(rf"\textbf{{{FUSION_TOTAL:+.2f} kg}}: it sinks", font_size=30, color=YELLOW).next_to(tbar, LEFT, buff=0.2)
+        tv = Tex(rf"${-FUSION_TOTAL:+.2f}$ kg: it sinks", font_size=30, color=YELLOW).next_to(tbar, RIGHT, buff=0.2)
         tlink = DashedLine([X(c), y0 - dy * (len(steps) - 1) - h / 2, 0], [X(c), yt + h / 2, 0], color=GREY_, stroke_width=1.5, dash_length=0.06)
-        self.play(FadeIn(tlink), FadeIn(tl, shift=RIGHT * 0.2), GrowFromEdge(tbar, LEFT), run_time=1.2)
-        self.play(FadeIn(tv, shift=LEFT * 0.2))
+        self.play(FadeIn(tlink), FadeIn(tl, shift=RIGHT * 0.2), GrowFromEdge(tbar, RIGHT), run_time=1.2)
+        self.play(FadeIn(tv, shift=RIGHT * 0.2))
         n2 = note(r"not in yet: air cylinders, Seabike drive unit, pilot (Fusion model, 2 Dec)", 27).to_edge(DOWN, buff=0.3)
         self.play(FadeIn(n2))
         self.wait(2.5)
@@ -150,9 +151,17 @@ class E6S3Where(Scene):
         self.play(FadeIn(zn))
         t1 = VGroup(Tex(r"along the hull (pitch)", font_size=32),
                     VGroup(Tex(rf"$X_G = {L6['XG']}$ mm", font_size=30, color=ORANGE_), Tex(rf"$X_B = {L6['XB']}$ mm", font_size=30, color=BLUE_)).arrange(RIGHT, buff=0.8),
-                    Tex(rf"only {L6['XG'] - L6['XB']:.1f} mm apart: it sits level", font_size=30, color=AQUA_)).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([-2.3, -2.2, 0])
+                    Tex(rf"only {L6['XG'] - L6['XB']:.1f} mm apart: is that level?", font_size=30, color=AQUA_)).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([-2.3, -2.2, 0])
         self.play(FadeIn(t1))
+        self.wait(2)
+        # not quite: the sub tips until G hangs straight below B, and B is only BG above G
+        tilt = float(np.degrees(np.arctan2(L6["XG"] - L6["XB"], LED["bg_full"])))
+        t2 = VGroup(MathTex(rf"\tan\theta = \frac{{{L6['XG'] - L6['XB']:.1f}\ \text{{mm}}}}{{\overline{{BG}} = {LED['bg_full']}\ \text{{mm}}}}\ \Rightarrow\ \theta = {tilt:.1f}^\circ", font_size=36, color=YELLOW),
+                    Tex(r"it tips until $G$ hangs under $B$: a millimetre matters", font_size=30)).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to(t1)
+        self.play(FadeOut(t1), FadeIn(t2))
+        self.play(Rotate(VGroup(hull, Gd, Bd), -tilt * DEGREES, about_point=c), run_time=1.8)
         self.wait(2.5)
+        t1 = t2
         self.play(FadeOut(hull, Gd, Bd, ring, inset, z1, z2, iG, iB, gl, bl, arrG, arrB, zn, t1))
 
         # ---- roll: cross-section that really heels while the propeller torque pushes on it
@@ -199,7 +208,7 @@ class E6S3Where(Scene):
         c2 = Tex(r"bollard pull", font_size=30, color=ORANGE_).move_to(c1, aligned_edge=LEFT)
         self.play(phi.animate.set_value(-hb), FadeOut(c1), FadeIn(c2), run_time=2.2)
         self.wait(1.5)
-        n = note(r"Episode 3 used the earlier 5 mm estimate (26 Nov) and found a roll-over; both are below target, the lesson is the same", 27).to_edge(DOWN, buff=0.3)
+        n = note(r"with our first 5 mm estimate it would roll over (Episode 3): 20 mm holds, but it is still below target", 27).to_edge(DOWN, buff=0.3)
         self.play(FadeIn(n)); self.wait(3)
         self.play(*[FadeOut(m) for m in self.mobjects])
 

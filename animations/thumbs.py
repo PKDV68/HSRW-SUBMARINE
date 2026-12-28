@@ -68,7 +68,7 @@ class Thumb11(Scene):
     def construct(self):
         t = base(self, 11, "Race day is\na measurement", img_y=-2.2)
         big = Tex(r"4 guesses", font_size=130, color=YELLOW).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
-        self.add(big, sub_line(big, r"and the four events that measure them"))
+        self.add(big, sub_line(big, r"solved one test at a time"))
 
 
 class Thumb10(Scene):
@@ -88,8 +88,8 @@ class Thumb2(Scene):
 class Thumb3(Scene):
     def construct(self):
         t = base(self, 3, "Why it wants\nto roll", img="sketch", img_w=7.2, img_y=-2.75)
-        big = MathTex(r"\varphi = 35^\circ", font_size=130, color=YELLOW).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
-        self.add(big, sub_line(big, r"heel at cruise, as trimmed now"))
+        big = MathTex(r"\varphi = 16^\circ", font_size=130, color=YELLOW).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(big, sub_line(big, r"heel at full bollard pull (model)"))
 
 
 class Thumb5(Scene):
