@@ -1,31 +1,26 @@
-"""Writes videos/ep1/ … videos/ep5/ from videos/index.html.
+"""Fills videos/index.html from videos/episodes.json and writes videos/ep1/ … videos/ep8/ from it.
 
 Each episode page is the same player with that episode preselected, plus its own title, description,
 canonical URL and link preview (og:image = that episode's thumbnail), so a shared link shows the right
-episode on WhatsApp, LinkedIn and others. Edit videos/index.html only, then run:  python3 tools/build_videos.py
+episode on WhatsApp, LinkedIn and others. Texts live in animations/episodes.py; build.py --publish writes episodes.json. Then run:  python3 tools/build_videos.py
 Runs in the deploy too."""
-import html, os, re
+import html, json, os, re
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://hsrwsubmarine.de'
-EPS = {
-    1: ('How the Isurus simulator works', 'Every formula in our human-powered submarine simulator, animated: drag, flooded mass, propeller, pilot and the STT 2027 events.'),
-    2: ('Three design decisions for Isurus', 'Propeller pitch, tail hub and rudder size for our human-powered submarine, tested in the simulator.'),
-    3: ('Why the submarine wants to roll', 'The propeller twists the hull. How much stability does Isurus need to stay upright at full bollard pull?'),
-    4: ('The bollard-pull tow point', 'Holding a pulling submarine still: the self-righting top hat, strength at 1 kN and the danger of a slack line.'),
-    5: ('Steering and depth', 'Rudder, hydroplanes, hull lift and coupling: how a human-powered submarine turns and holds its depth.'),
-    6: ('Weight and buoyancy of a flooded submarine', 'Archimedes, foam and where the forces act on Isurus.'),
-    7: ('Added mass', 'Pushing the hull also pushes the water: how much extra mass Isurus carries.'),
-    8: ('Viscous drag', 'Drag grows almost with speed squared: what it costs Isurus and the pilot.'),
-    9: ('Propeller thrust', 'A propeller is a water pump: thrust, bollard pull and the pilot’s cadence.'),
-    10: ('The five events', 'One course, five events: how Isurus is predicted to do at STT 2027.'),
-    11: ('Race day is a measurement', 'Each event measures one of the numbers we had to guess.'),
-}
-
 
 def build():
-    src = open(os.path.join(root, 'videos/index.html'), encoding='utf-8').read()
-    for n, (title, desc) in EPS.items():
+    page = os.path.join(root, 'videos/index.html')
+    src = open(page, encoding='utf-8').read()
+    eps = json.load(open(os.path.join(root, 'videos/episodes.json'), encoding='utf-8'))
+    js = 'const EPS=[\n' + ',\n'.join(' ' + json.dumps(e, ensure_ascii=False, separators=(',', ':')) for e in eps) + '];\n'
+    src = re.sub(r'const EPS=\[.*?\];\n(?=const \$=)', lambda m: js, src, count=1, flags=re.S)
+    ld = {'@context': 'https://schema.org', '@graph': [{'@type': 'VideoObject', 'name': e['title'], 'description': e['short'], 'thumbnailUrl': f'{SITE}/videos/ep{e["n"]}.webp',
+          'contentUrl': f'{SITE}/videos/ep{e["n"]}.mp4', 'uploadDate': '2026-12-28', 'duration': f'PT{round(e["dur"]) // 60}M{round(e["dur"]) % 60}S'} for e in eps]}
+    src = re.sub(r'<script type="application/ld\+json">.*?</script>', lambda m: '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', src, count=1, flags=re.S)
+    open(page, 'w', encoding='utf-8').write(src)
+    for e in eps:
+        n, title, desc = e['n'], e['title'], e['short']
         t, d, url = html.escape(title + ' · Isurus series'), html.escape(desc), f'{SITE}/videos/ep{n}/'
         p = src
         p = re.sub(r'<title>.*?</title>', f'<title>{t} · HSRW Submarine Team</title>', p, count=1)
@@ -43,7 +38,7 @@ def build():
         d_ = os.path.join(root, 'videos', f'ep{n}')
         os.makedirs(d_, exist_ok=True)
         open(os.path.join(d_, 'index.html'), 'w', encoding='utf-8').write(p)
-    print(f'videos: {len(EPS)} episode pages built')
+    print(f'videos: {len(eps)} episode pages built')
 
 
 if __name__ == '__main__':

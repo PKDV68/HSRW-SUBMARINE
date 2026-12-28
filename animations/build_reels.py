@@ -1,7 +1,7 @@
 """Build the vertical Reels / Shorts (1080x1920, 30 fps) from reels.py, with the same generated music as the episodes.
 
   python build_reels.py            # all reels
-  python build_reels.py 8 9        # only the reels of episodes 8 and 9
+  python build_reels.py 3 4        # only the reels of episodes 3 and 4
 Output: out/reels/Isurus Reel Ep N.mp4. Needs the data files (run build.py once, or the exportN.js scripts)."""
 import subprocess
 import sys
@@ -10,8 +10,9 @@ from pathlib import Path
 from build import EXPORTS, MUSIC, CREATOR, duration, run
 
 HERE = Path(__file__).resolve().parent
-REELS = {1: ("R1Race", "One simulator predicts the whole race"), 2: ("R2Cone", "A tail cone saves 4 s"), 3: ("R3Roll", "The propeller twists the hull"), 4: ("R4Hat", "Sand in the bearings turns the tow hat"), 5: ("R5Hull", "The hull out-turns the fins 5x"), 6: ("R6Foam", "One litre of foam lifts 9 N"), 7: ("R7Added", "13x more water moves sideways"), 8: ("R8Drag", "Half our drag is a guess"),
-         9: ("R9Thrust", "148 N of pull from 313 W"), 10: ("R10Props", "Swap the propeller for each event?"), 11: ("R10Guesses", "Four guesses, solved one at a time")}
+REELS = {1: ("R1Foam", "One litre of foam lifts 9 N"), 2: ("R2Added", "13x more water moves sideways"), 3: ("R3Drag", "Half our drag is a guess"),
+         4: ("R4Thrust", "148 N of pull from 313 W"), 5: ("R5Turn", "Slower does not turn tighter"), 6: ("R6Tilt", "One degree of hydroplane tilts the sub 7 degrees"),
+         7: ("R7Hull", "The hull out-turns the fins 4x"), 8: ("R8Roll", "The propeller twists the hull")}
 OUT = HERE / "out" / "reels"
 
 

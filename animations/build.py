@@ -3,7 +3,7 @@
   python build.py                 # everything, final quality (1080p60)
   python build.py -q low          # quick 480p15 check of everything
   python build.py -e 3            # only episode 3
-  python build.py --scene E3S2Torque -q low   # one scene, then open it
+  python build.py --scene E8Torque -q low   # one scene, then open it
   python build.py --no-music      # silent episodes only
   python build.py --publish       # after a final build: copy episodes + posters to ../videos/ for the website
 
@@ -14,43 +14,21 @@ import subprocess
 import sys
 from pathlib import Path
 
+from episodes import SERIES, TRAILER, name
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 
-STING = ("isurus_sting.py", "Sting")
-END = ("isurus_sting.py", "EndCard")
-EPISODES = {
-    0: ("Isurus Trailer - The maths of a human-powered submarine",
-        [STING] + [("isurus0.py", s) for s in "T0Title T1Topics T2Plan T3End".split()] + [END]),
-    1: ("Isurus Ep1 - How the simulator works",
-        [STING] + [("isurus.py", s) for s in "S0Intro S1Resistance S2Mass S3Propeller S4Pilot S5Race S6Slalom S7Air".split()]),
-    2: ("Isurus Ep2 - Three design decisions",
-        [STING] + [("isurus2.py", s) for s in "E2S0Title E2S1Pitch E2S2Tail E2S3Rudders E2S4Summary".split()] + [END]),
-    3: ("Isurus Ep3 - Why the sub wants to roll",
-        [STING] + [("isurus2.py", s) for s in "E3S0Title E3S1Righting E3S2Torque E3S3Fix".split()]),
-    4: ("Isurus Ep4 - The tow point",
-        [STING] + [("isurus4.py", s) for s in "E4S0Title E4S1Axis E4S2Hat E4S3Strength E4S4Wrap".split()] + [("isurus_sting.py", "End4")]),
-    5: ("Isurus Ep5 - Steering and depth",
-        [STING] + [("isurus5.py", s) for s in "E5S0Title E5S1Rudder E5S2Planes E5S3Hull E5S4Coupling E5S5Summary".split()] + [("isurus_sting.py", "End5")]),
-    6: ("Isurus Ep6 - Weight and buoyancy",
-        [STING] + [("isurus6.py", s) for s in "E6S0Title E6S1Archimedes E6S2Foam E6S3Where E6S4Open E6S5Summary".split()] + [("isurus_sting.py", "End6")]),
-    7: ("Isurus Ep7 - Added mass",
-        [STING] + [("isurus7.py", s) for s in "E7S0Title E7S1Water E7S2Lamb E7S3Cost E7S4Turn E7S5Unknown E7S6Summary".split()] + [("isurus_sting.py", "End7")]),
-    8: ("Isurus Ep8 - Viscous drag",
-        [STING] + [("isurus8.py", s) for s in "E8S0Title E8S1Speed E8S2Power E8S3Guess E8S4Worth E8S5Summary".split()] + [("isurus_sting.py", "End8")]),
-    9: ("Isurus Ep9 - Propeller thrust",
-        [STING] + [("isurus9.py", s) for s in "E9S0Title E9S1Disk E9S2Static E9S3Cadence E9S4Summary".split()] + [("isurus_sting.py", "End9")]),
-    10: ("Isurus Ep10 - The five events",
-        [STING] + [("isurus10.py", s) for s in "E10S0Title E10S1Course E10S2Win E10S3Run E10S4Points E10S5Props E10S6Summary".split()] + [("isurus_sting.py", "End10")]),
-    11: ("Isurus Ep11 - Race day is a measurement",
-        [STING] + [("isurus11.py", s) for s in "E11S0Title E11S1Guesses E11S2Matrix E11S3Ranges E11S4Plan E11S5Summary".split()] + [END]),
-}
-MUSIC = {0: (0, 3), 1: (0, 7), 2: (-3, 14), 3: (2, 21), 4: (-5, 28), 5: (3, 35), 6: (-2, 42), 7: (4, 49), 8: (-4, 56), 9: (1, 63), 10: (-2, 70), 11: (3, 77)}   # (transpose, seed) per episode
+STING = ("sting.py", "Sting")
+EPISODES = {0: (TRAILER[0], [STING] + [("trailer.py", s) for s in TRAILER[1]] + [("sting.py", "EndCard")])}
+for _n, (_, _scenes, *_rest) in SERIES.items():
+    EPISODES[_n] = (name(_n), [STING] + [(f"ep{_n}.py", s) for s, _ in _scenes] + [("sting.py", f"End{_n}")])
+MUSIC = {0: (0, 3), 1: (-2, 42), 2: (4, 49), 3: (-4, 56), 4: (1, 63), 5: (3, 35), 6: (-5, 28), 7: (-3, 14), 8: (2, 21)}   # (transpose, seed) per episode
 QUALITY = {"low": (["-ql"], "480p15"), "hd": (["--resolution", "1920,1080", "--frame_rate", "30"], "1080p30"),
            "final": (["--resolution", "1920,1080", "--frame_rate", "60"], "1080p60")}
 
 
-EXPORTS = ("export.js", "export2.js", "export5.js", "export7.js", "export8.js", "export9.js", "export11.js")
+EXPORTS = ("export.js", "export2.js", "export5.js", "export7.js", "export8.js", "export9.js", "export12.js")
 CREATOR = "Pablo De Villota"
 
 
@@ -194,7 +172,24 @@ def publish(eps):
             from PIL import Image
             Image.open(thumb).convert("RGB").save(site / f"ep{ep}.webp", "WEBP", quality=82)
         print(f"  published ep{ep}: {duration(site / f'ep{ep}.mp4'):.1f} s")
-    print("If an episode's length or chapters changed, update the EPS list in ../videos/index.html.")
+    write_site_list(eps)
+
+
+def write_site_list(eps):
+    """Titles, lengths and chapter times for the website player, measured on the finished files."""
+    import json
+    f = HERE.parent / "videos" / "episodes.json"
+    old = {e["n"]: e for e in json.loads(f.read_text(encoding="utf-8"))} if f.exists() else {}
+    for n in [e for e in eps if e]:
+        title, scenes, short, desc = SERIES[n]
+        t, ch = duration(video(*STING, "final")), [[0, "Intro"]]
+        for s, c in scenes:
+            if c:
+                ch.append([round(t, 1), c])
+            t += duration(video(f"ep{n}.py", s, "final"))
+        old[n] = {"n": n, "title": title, "dur": round(duration(f.parent / f"ep{n}.mp4"), 1), "short": short, "desc": desc, "ch": ch}
+    f.write_text(json.dumps([old[k] for k in sorted(old)], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("wrote videos/episodes.json; now run python ../tools/build_videos.py")
 
 
 def main():
@@ -208,7 +203,7 @@ def main():
     a = ap.parse_args()
 
     if a.publish:
-        return publish(a.episode or list(EPISODES))
+        return publish(a.episode or list(SERIES))
 
     if a.scene:
         for _, parts in EPISODES.values():

@@ -13,7 +13,7 @@ from scipy.integrate import quad, solve_ivp
 from scipy.optimize import brentq
 
 H = Path(__file__).resolve().parent
-J = {n: json.load(open(H / f"{n}.json")) for n in ("data", "data2", "data5", "data7", "data8", "data9", "data11", "ledger6")}
+J = {n: json.load(open(H / f"{n}.json")) for n in ("data", "data2", "data5", "data7", "data8", "data9", "data12", "ledger6")}
 P, C, R = J["data"]["p"], J["data"]["c"], J["data"]["r"]
 bad, n_ok = [], 0
 
@@ -109,14 +109,48 @@ check("rudder lift", lift, J["data5"]["Lr"])
 check("vertical part of the rudder force", lift * Q / (P["mDry"] * 9.81 * led["bg_full"] / 1000), J["data5"]["Fv"])
 check("Munk moment", q * 2 * V * (k2 - k1), J["data5"]["munk"])
 
-# episode 11 only works if the table of guesses is a staircase: zeros above the diagonal
-g = J["data11"]["guess"]
-for i, ev in enumerate(("boll", "t200", "t50", "R")):
-    for k in ("prop", "dCd", "f", "gain")[i + 1:]:
-        if g[k]["swing"][ev] >= 1.0:
-            bad.append(f"  staircase broken: {k} moves {ev} by {g[k]['swing'][ev]:.1f} %")
-        else:
-            n_ok += 1
+# ---- parts added with the eight-episode series (data12.json)
+X, led6, G = J["data12"], J["ledger6"], 9.81
+# parts table: total, and the centre of gravity of the mass-properties document (148.9 cm, +2.40 kg)
+pm, pv = sum(p[2] for p in led6["parts"]), sum(p[1] for p in led6["parts"])
+check("parts table, net in water", pm - 0.998 * pv, led6["fusion_total"]); check("parts table, G from the nose", sum(p[2] * p[3] for p in led6["parts"]) / pm, 148.9, 0.001)
+check("number of parts", len(led6["parts"]), led6["n_parts"])
+
+
+def lamb_rot(A1, B1, C1):   # rotation in the plane of A1 and B1, from Lamb's integrals of a general ellipsoid
+    al = lambda q: A1 * B1 * C1 * quad(lambda s: 1 / ((q * q + s) * sqrt((A1 * A1 + s) * (B1 * B1 + s) * (C1 * C1 + s))), 0, np.inf)[0]
+    d_, s_, x = A1 ** 2 - B1 ** 2, A1 ** 2 + B1 ** 2, al(B1) - al(A1)
+    return d_ ** 2 * x / ((2 * d_ - s_ * x) * s_)
+
+
+ro = X["rot"]
+check("k' rotation", lamb_rot(a, b, b), ro["k"]); check("k' curve at b/a = 0.5", lamb_rot(1, .5, .5), np.interp(.5, *zip(*ro["curve"])))
+check("inertia of the water outside", lamb_rot(a, b, b) * rho * V / 5 * (a * a + b * b), ro["Iw"])
+xr = 0.45 * P["L"]
+sol = solve_ivp(lambda t, y: [y[1], lift * xr / (ro["Ib"] + ro["Iw"])], (0, 5), [0, 0], max_step=0.01, events=lambda t, y: y[0] - 10 * pi / 180)
+check("first 10 degrees", sol.t_events[0][0], ro["t10"])
+# blade formula, integrated numerically along the blade
+bl = X["blade"]
+for nm, T_, n_, u_ in (("cruise", Tg, n, v * (1 - P["wake"])), ("bollard", T0, n0, 0.0)):
+    k = "cruise" if nm == "cruise" else "boll"
+    per = quad(lambda r: 0.5 * (u_ ** 2 + (2 * pi * n_ * r) ** 2), 0, P["Dp"] / 2)[0] / (P["Dp"] / 2)
+    check(f"blade lift coefficient, {nm}", T_ / (rho * per * 0.5 * disk), bl[k]["CL"])
+# hydroplanes against weight and buoyancy
+pl, mb = X["plane"], P["mDry"] * G * led["bg_full"] / 1000
+Lp = q * 2 * Sf * slope * pi / 180
+check("tilt per degree of plane", degrees(asin(Lp * xr / mb)), pl["pitch1"]); check("largest plane angle that balances", mb / (Lp * xr), pl["dMax"])
+check("tilt from 1 kg half a metre off", degrees(brentq(lambda t: 0.5 * np.cos(t) - P["mDry"] * led["bg_full"] / 1000 * np.sin(t), 0, 1.5)), pl["tilt"])
+# hull lift and moment: ideal cross-flow integrated from the nose to 90.5 % of the length (NACA RM A51C14)
+hl, xe = X["lift"], a * (2 * (0.378 + 0.527) - 1)
+dS = lambda x: -2 * pi * b * b * x / a ** 2
+check("hull lift per rad", 2 * q * (k2 - k1) * quad(dS, -a, xe)[0], hl["Lh"])
+check("hull moment with separation", -2 * q * (k2 - k1) * quad(lambda x: x * dS(x), -a, xe)[0], hl["Mreal"])
+check("hull moment, ideal", -2 * q * (k2 - k1) * quad(lambda x: x * dS(x), -a, a)[0], hl["munk"])
+ks = [lamb(s_ / 2, a, P["W"] / 2, P["H"] / 2) for s_ in (P["L"], P["W"], P["H"])]
+check("wide side against narrow side", (ks[2] - ks[0]) / (ks[1] - ks[0]), hl["flatRatio"])
+an = 2 * hl["spanNeutral"] / P["finChord"]
+check("fin span that holds the course", q * 2 * hl["spanNeutral"] * P["finChord"] * 2 * pi * an / (2 + sqrt(an * an + 4)) * xr, hl["Mreal"])
+check("sinking with 1 kg too much", 0.5 * G / (P["mDry"] + flood + ks[2] * rho * V) * 100, X["sink"]["z10"])
 
 if bad:
     print("verify.py: these numbers do not agree, fix them before rendering:\n" + "\n".join(bad))

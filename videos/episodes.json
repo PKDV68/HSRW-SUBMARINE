@@ -1,0 +1,266 @@
+[
+ {
+  "n": 1,
+  "title": "Gravity and buoyancy",
+  "dur": 125.1,
+  "short": "What floats, what sinks, and where the forces act.",
+  "desc": "Underwater only the solid parts of a flooded submarine count. We add up weight and buoyancy part by part and slice by slice along the hull, show how foam trims the difference, and why one millimetre between the centre of gravity and the centre of buoyancy tips the sub by more than three degrees.",
+  "ch": [
+   [
+    0,
+    "Intro"
+   ],
+   [
+    14.1,
+    "Only the solid parts count"
+   ],
+   [
+    32.4,
+    "Slice by slice"
+   ],
+   [
+    61.4,
+    "Foam trims the rest"
+   ],
+   [
+    83.0,
+    "A millimetre matters"
+   ],
+   [
+    100.9,
+    "What to do with it"
+   ]
+  ]
+ },
+ {
+  "n": 2,
+  "title": "Added mass and inertia",
+  "dur": 125.2,
+  "short": "The water you have to push along, and swing around.",
+  "desc": "To speed up, Isurus has to drag the surrounding water along, and to turn, it has to swing that water round. We size both with Lamb's coefficients, including the third curve for a hull that rotates, and show what they cost on the 50 m start and at the rudder.",
+  "ch": [
+   [
+    0,
+    "Intro"
+   ],
+   [
+    14.1,
+    "Pushing the hull pushes the water"
+   ],
+   [
+    33.2,
+    "How much: Lamb's coefficients"
+   ],
+   [
+    51.9,
+    "Turning swings water too"
+   ],
+   [
+    78.5,
+    "What it costs"
+   ],
+   [
+    101.0,
+    "What to do with it"
+   ]
+  ]
+ },
+ {
+  "n": 3,
+  "title": "Viscous drag",
+  "dur": 131.4,
+  "short": "What the water takes, and which part of it we can trust.",
+  "desc": "Drag starts with friction on the wet skin and grows almost with the square of the speed. We show what that costs the pilot in watts, why half of our drag is still a guess, and how a tail cone saves about four seconds on the 200 m.",
+  "ch": [
+   [
+    0,
+    "Intro"
+   ],
+   [
+    14.1,
+    "Water sticks to the skin"
+   ],
+   [
+    36.9,
+    "Drag grows almost with speed squared"
+   ],
+   [
+    52.7,
+    "Speed costs power"
+   ],
+   [
+    71.8,
+    "The part we cannot trust"
+   ],
+   [
+    88.0,
+    "Four seconds from one part"
+   ],
+   [
+    107.2,
+    "What to do with it"
+   ]
+  ]
+ },
+ {
+  "n": 4,
+  "title": "Propeller thrust",
+  "dur": 127.3,
+  "short": "How the pilot's legs become newtons.",
+  "desc": "Every propeller blade is a small wing. We build the thrust formula from one strip of blade, find out where the sixth in front of the tip speed comes from, look at the same propeller as a water pump, and see where the pilot's legs and the propeller meet through the gearing.",
+  "ch": [
+   [
+    0,
+    "Intro"
+   ],
+   [
+    14.1,
+    "Every blade is a small wing"
+   ],
+   [
+    43.7,
+    "The propeller as a water pump"
+   ],
+   [
+    62.4,
+    "Standing still is the hardest case"
+   ],
+   [
+    80.4,
+    "Where the legs meet the propeller"
+   ],
+   [
+    103.1,
+    "What to do with it"
+   ]
+  ]
+ },
+ {
+  "n": 5,
+  "title": "Moments on the rudder",
+  "dur": 136.8,
+  "short": "How a small fin turns half a tonne.",
+  "desc": "The rudder only swings the tail out; the hull, now at an angle, is pushed into the turn. We show why the tightest turn does not depend on speed, which mass counts in a turn (an easy trap), and how big the rudders have to be to clear the slalom poles even if the hull does not help.",
+  "ch": [
+   [
+    0,
+    "Intro"
+   ],
+   [
+    14.1,
+    "The rudder turns the sub"
+   ],
+   [
+    49.5,
+    "Which mass counts in a turn?"
+   ],
+   [
+    76.7,
+    "How big should the rudders be?"
+   ],
+   [
+    112.7,
+    "What to do with it"
+   ]
+  ]
+ },
+ {
+  "n": 6,
+  "title": "Moments on the hydroplanes",
+  "dur": 126.7,
+  "short": "How flat fins hold the depth, and why they tilt the sub.",
+  "desc": "Hydroplanes carry what the trim got wrong, but they sit at the tail, so they tilt the whole submarine first. We balance that moment against weight and buoyancy, see why the same movement does little at low speed and a lot at cruise, and what one kilogram in the wrong place does.",
+  "ch": [
+   [
+    0,
+    "Intro"
+   ],
+   [
+    14.1,
+    "Flat fins carry the trim error"
+   ],
+   [
+    32.2,
+    "But they sit at the tail"
+   ],
+   [
+    57.4,
+    "Lazy when slow, nervous when fast"
+   ],
+   [
+    77.2,
+    "One kilogram in the wrong place"
+   ],
+   [
+    102.5,
+    "What to do with it"
+   ]
+  ]
+ },
+ {
+  "n": 7,
+  "title": "Lift on the hull",
+  "dur": 129.0,
+  "short": "A hull at an angle is a wing, and it wants to turn away.",
+  "desc": "In perfect water a hull at an angle makes no lift at all, only a twist. We show where the real lift comes from, why the hull turns itself away harder than the fins can hold it, what the oval shape of Isurus changes, and why the pilot has to steer all the time.",
+  "ch": [
+   [
+    0,
+    "Intro"
+   ],
+   [
+    14.1,
+    "A hull at an angle"
+   ],
+   [
+    42.3,
+    "The hull wants to turn sideways"
+   ],
+   [
+    65.4,
+    "The wide side is the lively one"
+   ],
+   [
+    86.2,
+    "What would keep it straight?"
+   ],
+   [
+    104.8,
+    "What to do with it"
+   ]
+  ]
+ },
+ {
+  "n": 8,
+  "title": "Coupling",
+  "dur": 148.7,
+  "short": "Nothing on a submarine happens alone.",
+  "desc": "The propeller pushes the water round one way and the water twists the hull the other way. Only the small gap between the centre of buoyancy and the centre of gravity holds it up. We show how far Isurus heels, how much stability it needs, and why a heeled submarine turns its rudders into hydroplanes.",
+  "ch": [
+   [
+    0,
+    "Intro"
+   ],
+   [
+    14.1,
+    "What keeps it upright"
+   ],
+   [
+    37.5,
+    "The propeller twists the hull"
+   ],
+   [
+    66.6,
+    "How much stability we need"
+   ],
+   [
+    93.4,
+    "A heeled rudder is a hydroplane"
+   ],
+   [
+    124.5,
+    "What to do with it"
+   ]
+  ]
+ }
+]
