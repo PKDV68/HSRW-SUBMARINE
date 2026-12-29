@@ -28,6 +28,17 @@ def sub_line(big, text):
     return Tex(text, font_size=44, color=GREY_).next_to(big, DOWN, buff=0.2, aligned_edge=LEFT)
 
 
+class Thumb0(Scene):
+    """Trailer."""
+    def construct(self):
+        pic = ImageMobject(f"{HERE}/img/render.png").scale_to_fit_width(8.8).move_to([2.6, -2.4, 0])
+        tag = Tex(r"\textbf{ISURUS} \quad trailer", font_size=40, color=BLUE_).to_corner(UL, buff=0.55)
+        t = VGroup(Tex(r"The maths of a", font_size=92), Tex(r"human-powered submarine", font_size=92)).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
+        t.next_to(tag, DOWN, buff=0.35, aligned_edge=LEFT)
+        big = Tex(r"8 topics", font_size=130, color=YELLOW).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(pic, tag, t, big, sub_line(big, r"one short episode each"))
+
+
 class Thumb1(Scene):
     def construct(self):
         t = base(self, 1, 'Gravity and\nbuoyancy', img_y=-2.4)

@@ -227,7 +227,7 @@ def main():
                     render(f, s, a.quality); done.add((f, s))
         stitch(title, parts, a.quality, not a.no_music, ep)
     if a.quality == "final":
-        for i in [e for e in eps if e]:
+        for i in eps:
             run([sys.executable, "-m", "manim", "-s", "--resolution", "1280,720", "--disable_caching", "-o", f"Thumb{i}", "thumbs.py", f"Thumb{i}"])
             src = HERE / "media" / "images" / "thumbs" / f"Thumb{i}.png"
             (OUT / f"Isurus Ep{i} thumbnail.png").write_bytes(src.read_bytes())

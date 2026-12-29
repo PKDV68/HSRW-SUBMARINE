@@ -12,6 +12,10 @@ HOOKS = [(r"one litre of foam lifts 9 N", BLUE_),
          (r"pedal harder, and it rolls", AQUA_)]
 
 
+# seconds each line stays alone on screen: the length of its voice clip plus a short breath (see narration.json)
+PACE = [3.25, 3.45, 2.95, 2.75, 3.15, 3.55, 2.75, 2.25]
+
+
 class T0Title(Scene):
     def construct(self):
         g = VGroup(Tex(r"ISURUS", font_size=40, color=BLUE_), Tex(r"The maths of a human-powered submarine", font_size=56),
@@ -29,9 +33,9 @@ class T1Topics(Scene):
             n = Tex(str(k + 1), font_size=30, color=BLACK).move_to(sq)
             a = Tex(t, font_size=33).move_to([0, y, 0]).align_to([-5.5, 0, 0], LEFT)
             b = Tex(h, font_size=30, color=c).move_to([0, y, 0]).align_to([0.6, 0, 0], LEFT)
-            self.play(FadeIn(sq, n, a), run_time=0.5); self.play(FadeIn(b, shift=LEFT * 0.15), run_time=0.6); self.wait(0.7)
+            self.play(FadeIn(sq, n, a), run_time=0.5); self.play(FadeIn(b, shift=LEFT * 0.15), run_time=0.6); self.wait(PACE[k] - 1.1)
         self.wait(0.8)
-        self.play(FadeIn(note(r"built by the HSRW Submarine Team for the Ship Tank Trials 2027 at Haslar", 28).to_edge(DOWN, buff=0.4))); self.wait(3)
+        self.play(FadeIn(note(r"built by the HSRW Submarine Team for the Ship Tank Trials 2027 at Haslar", 28).to_edge(DOWN, buff=0.4))); self.wait(5)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
 

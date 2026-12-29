@@ -8,7 +8,7 @@ BLUE_, ORANGE_, AQUA_, GREY_ = ManimColor("#338ced"), ManimColor("#e76624"), Man
 HULL = ManimColor("#123e7a")
 config.background_color = "#000000"
 
-L, W, H = 2.6, 0.67, 0.50   # ISURUS hull (m); drawn at 1 m = 1.9 units
+L, W, H = 2.6, 0.50, 0.67   # ISURUS hull (m); drawn at 1 m = 1.9 units
 K = 1.9
 
 
@@ -27,7 +27,7 @@ def fin(angle):
     a = L / 2 * K
     # root follows the hull surface near the tail, tips at ~0.33 m from the axis (CAD: +-132/165 mm fins on a tapered tail)
     def r_at(x):
-        u = np.arccos(np.clip(x / a, -1, 1)); return 0.6 * (W / 2 * K) * np.sin(u) * (1 + 0.08 * np.cos(u)) + 0.4 * (H / 2 * K) * np.sin(u)
+        u = np.arccos(np.clip(x / a, -1, 1)); return (H if abs(np.cos(angle)) > 0.5 else W) / 2 * K * np.sin(u) * (1 + 0.08 * np.cos(u))   # top and bottom fins sit on the tall side
     x0, x1, t0, t1 = 0.74 * a, 0.93 * a, 0.86 * a, 0.97 * a
     pts = [[x0, 0, r_at(x0) - 0.02], [x1, 0, r_at(x1) - 0.02], [t1, 0, 0.66], [t0, 0, 0.66]]
     poly = Polygon(*[np.array(p) for p in pts], fill_color=ORANGE_, fill_opacity=1, stroke_color=WHITE, stroke_width=1.2)

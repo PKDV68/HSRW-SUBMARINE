@@ -3,13 +3,15 @@
   python voiceover.py --dry-run   count what would be generated (no API calls, no cost)
   python voiceover.py -e 1        one episode
   python voiceover.py             everything in narration.json
+  python voiceover.py --clips     only generate the missing clips, no mixing
 
 Needs ffmpeg and the environment variable ELEVENLABS_API_KEY. Clips are cached in out/vo,
-so only changed lines (or a changed voice) are generated and paid for again."""
-import argparse, hashlib, json, os, subprocess, sys, urllib.error, urllib.request
+so only changed lines (or a changed voice) are generated and paid for again.
+Each video also gets an .srt subtitle file, timed to the voice."""
+import argparse, hashlib, json, os, re, subprocess, sys, textwrap, time, urllib.error, urllib.request
 from pathlib import Path
 
-VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", "jvcMcno3QtjOzGtfpjoI")  # David - British Documentary
+VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", "qAZH0aMXY8tw1QufPN0D")  # Flint - Deep, Raspy, and Warm
 MODEL = "eleven_v4"
 HERE = Path(__file__).resolve().parent
 VIDEOS = HERE.parent.parent / "sub videos" / "Isurus series - 8 episodes"
@@ -32,11 +34,18 @@ def speak(text):
     body = json.dumps({"model_id": MODEL, "inputs": [{"text": text, "voice_id": VOICE_ID}]}).encode()
     req = urllib.request.Request("https://api.elevenlabs.io/v1/text-to-dialogue?output_format=mp3_44100_128",
                                  data=body, headers={"xi-api-key": key, "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=180) as r:
-            audio = r.read()
-    except urllib.error.HTTPError as e:
-        sys.exit(f"ElevenLabs error {e.code}: {e.read().decode(errors='replace')[:500]}")
+    for wait in (5, 15, 30, 60, None):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                audio = r.read()
+            break
+        except urllib.error.HTTPError as e:
+            sys.exit(f"ElevenLabs error {e.code}: {e.read().decode(errors='replace')[:500]}")
+        except urllib.error.URLError as e:   # could not connect: nothing was generated, so trying again costs nothing
+            if wait is None:
+                sys.exit(f"Could not reach ElevenLabs ({e.reason}). Check the internet connection and run this again; finished lines are kept.")
+            print(f"  no connection, trying again in {wait} s")
+            time.sleep(wait)
     CACHE.mkdir(parents=True, exist_ok=True)
     path.write_bytes(audio)
     return path
@@ -47,9 +56,29 @@ def seconds(path):
                                           "-of", "csv=p=0", str(path)]))
 
 
+def stamp(t):
+    ms = round(t * 1000)
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def subtitles(path, spoken):
+    """One cue per sentence (long ones split at a word), sharing each clip's time by number of characters."""
+    cues = []
+    for at, length, text in spoken:
+        parts = []
+        for s in re.split(r"(?<=[.!?])\s+", text):
+            parts += textwrap.wrap(s, max(42, len(s) // -(-len(s) // 84) + 8)) if len(s) > 84 else [s]
+        t, total = at, sum(map(len, parts))
+        for p in parts:
+            d = length * len(p) / total
+            cues.append((t, t + d, "\n".join(textwrap.wrap(p, 46))))
+            t += d
+    path.write_text("\n".join(f"{i}\n{stamp(a)} --> {stamp(b)}\n{c}\n" for i, (a, b, c) in enumerate(cues, 1)), encoding="utf-8")
+
+
 def mix(video, lines):
     total = seconds(video)
-    cmd, parts, free = ["ffmpeg", "-v", "error", "-y", "-i", str(video)], [], 0.0
+    cmd, parts, spoken, free = ["ffmpeg", "-v", "error", "-y", "-i", str(video)], [], [], 0.0
     for i, (start, text) in enumerate(lines):
         clip = speak(text)
         length = seconds(clip)
@@ -59,6 +88,7 @@ def mix(video, lines):
         if at + length > total:
             print(f"  WARNING line {i + 1} runs past the end of the video: shorten it")
         free = at + length + 0.3
+        spoken.append((at, length, text))
         cmd += ["-i", str(clip)]
         parts.append(f"[{i + 1}:a]{FMT},adelay={int(at * 1000)}:all=1[v{i}];")
     n = len(lines)
@@ -70,6 +100,7 @@ def mix(video, lines):
     target = OUT / f"{video.stem} - voiceover.mp4"
     subprocess.run(cmd + ["-filter_complex", graph, "-map", "0:v", "-map", "[a]", "-c:v", "copy",
                           "-c:a", "aac", "-b:a", "192k", "-t", str(total), str(target)], check=True)
+    subtitles(target.with_suffix(".srt"), spoken)
     print(f"  -> {target}")
 
 
@@ -77,6 +108,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-e", type=int, help="episode number")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--clips", action="store_true", help="only generate the missing clips")
     args = ap.parse_args()
     script = json.loads((HERE / "narration.json").read_text(encoding="utf-8"))
     new = 0
@@ -89,7 +121,10 @@ def main():
         chars = sum(len(t) for _, t in lines if not cached(t).exists())
         new += chars
         print(f"{found[0].name}: {len(lines)} lines, {chars} new characters")
-        if not args.dry_run:
+        if args.clips:
+            for _, t in lines:
+                speak(t)
+        elif not args.dry_run:
             mix(found[0], lines)
     print(f"Total new characters: {new}")
 

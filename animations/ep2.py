@@ -128,7 +128,7 @@ class E2Rotate(Scene):
         self.play(FadeOut(sp, n1))
         r1 = one(rf"{Q['Ib']:.0f} kg\,m$^2$ of sub, pilot and flood water (spread evenly, an assumption) + {Q['Iw']:.0f} kg\,m$^2$ of water outside", 29).move_to([0, -2.42, 0])
         r2 = one(rf"full rudder at cruise ({Q['N']:.0f} N\,m): the first 10$^\circ$ take {Q['t10']:.1f} s, without the water outside {Q['t10dry']:.1f} s", 30, YELLOW).move_to([0, -2.95, 0])
-        r3 = note(r"drag left out; our oval hull swings less water in yaw and more in pitch than this round one", 27).move_to([0, -3.48, 0])
+        r3 = note(r"drag left out; our oval hull swings more water in yaw and less in pitch than this round one", 27).move_to([0, -3.48, 0])
         for r_ in (r1, r2, r3):
             self.play(FadeIn(r_, shift=UP * 0.1), run_time=0.8); self.wait(1.2)
         self.wait(2)
