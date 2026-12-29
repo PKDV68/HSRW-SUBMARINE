@@ -1,0 +1,95 @@
+{
+"Isurus Ep1 -": [
+[1.0,"Isurus is a human-powered submarine. Part one of eight: what floats, what sinks, and where the forces act."],
+[14.6,"The hull is flooded, so the water inside cancels out. Only the solid parts count. Add them up one by one, and the modelled parts come out slightly heavy: they sink."],
+[32.6,"Now cut the submarine into slices. Each slice has water pushed aside, lifting it, and solid parts pulling it down. Run the sum from nose to tail and we get the same total. Weight each slice by its position, and we also find the centre of gravity and the centre of buoyancy. Just one kilogram too heavy, and the model sinks about half a metre in ten seconds, ignoring drag."],
+[61.6,"Foam trims the rest. Each litre gives about nine newtons of lift. Today the ledger says we are too buoyant. Add the internals, still an estimate, and it sinks. A few more litres of foam brings it back into the target."],
+[83.6,"A millimetre matters. Gravity and buoyancy sit just one point two millimetres apart along the hull. That tips the sub by three point four degrees, until gravity hangs straight below buoyancy."],
+[101.6,"So, what do we do with it? Count only the solid parts. Add them up slice by slice, to see whether we float or sink, and where. Use foam as the trim knob. And keep gravity straight below buoyancy. These are model predictions, which we still have to check in the pool."]
+],
+"Isurus Ep2 -": [
+[1.0,"Part two: added mass and inertia. The water you have to push along, and swing around."],
+[14.6,"To speed up the hull, you also have to speed up the water around it. It behaves like extra mass."],
+[33.6,"How much? Lamb's coefficients tell us. For a slender hull, moving sideways drags far more water than moving nose first."],
+[52.6,"Turning swings water too. The nose and tail shove it aside, while the middle hardly moves any. A perfect sphere could spin without moving water at all."],
+[78.6,"So what does it cost? On the fifty metre start, the flood water carried inside matters far more than the water pushed outside."],
+[101.6,"Remember: pushing the hull pushes water. Going forward, the flood water inside costs us the most."]
+],
+"Isurus Ep3 -": [
+[1.0,"Part three: viscous drag. What the water takes, and which part of it we can trust."],
+[14.6,"Water sticks to the skin. We start with the friction line used for ships, then correct it for the shape of the hull. The skin alone explains only part of the drag."],
+[37.6,"Drag grows almost with the square of the speed. Go faster, and it climbs quickly."],
+[53.6,"And speed costs power. A little more speed asks a lot more from the pilot's legs."],
+[72.6,"One part we cannot trust: the allowance for a flooded hull. It is a guess, and it has to be measured."],
+[88.6,"The tow bearing on the hub adds drag. For racing, we swap in a faired tail cone, and the model saves about four seconds on the two hundred metres."],
+[107.6,"Drag sets the power we need. Measure the guess, and fit the tail cone."]
+],
+"Isurus Ep4 -": [
+[1.0,"Part four: propeller thrust. How the pilot's legs become newtons."],
+[14.6,"Every blade is a small wing. A strip of blade meets two flows: the submarine's own speed, and its spin. Add up the strips from hub to tip, and on average the blade feels only a third of the tip speed squared. That is where the sixth in the thrust formula comes from."],
+[44.6,"The same propeller is also a water pump. A bigger disc moves more water more slowly, and wastes less."],
+[62.6,"Standing still is the hardest case. The propeller has to make all of the water speed by itself."],
+[80.6,"Legs and propeller meet through the gearing. In our estimate, eight to one suits this pilot best."],
+[103.6,"Thrust comes from the tip speed, and the gear ratio decides where the pilot works."]
+],
+"Isurus Ep5 -": [
+[1.0,"Part five: moments on the rudder. How a small fin turns half a tonne."],
+[14.6,"The rudder only swings the tail out. The hull, now at an angle, is pushed into the turn. Here is a nice result: the speed cancels out, so the tightest turn is the same at any speed. How much the hull helps is still our guess."],
+[50.6,"Now a trap. Which mass counts in a turn: forward, or sideways? The submarine still moves nose first, so it is the forward mass. The force turns that momentum."],
+[77.6,"How big should the rudders be? Big enough to clear the slalom poles, even if the hull helps less than we hope. We size them for that cautious case."],
+[113.6,"The rudder swings the tail, the hull does the turning, and the forward mass is what counts."]
+],
+"Isurus Ep6 -": [
+[1.0,"Part six: moments on the hydroplanes. How flat fins hold the depth."],
+[14.6,"The same fins, turned flat, carry whatever the trim got wrong. At low speed they stall, so trim neutral first."],
+[32.6,"But they sit at the tail. Before they lift the submarine, they tilt it. Only weight and buoyancy pull it back to level."],
+[57.6,"Lazy when slow, nervous when fast. The planes grow with the square of speed. The pull back to level does not."],
+[77.6,"One kilogram in the wrong place tips the nose. Moving, the planes can hold it level. Standing still, nothing helps."],
+[102.6,"So move the weight, not the planes. Trim it level before the start."]
+],
+"Isurus Ep7 -": [
+[1.0,"Part seven: lift on the hull. A hull at an angle is a wing."],
+[14.6,"In perfect water, the nose is pushed one way and the tail the other, so there is no lift at all. Real water leaves the hull before the end, and that missing push is where the lift comes from."],
+[42.6,"The two pushes also twist the hull. It wants to turn sideways, harder than the fins can hold it."],
+[65.6,"Our hull is oval, and it twists more across its wide side. That is worth knowing before the hatch is cut."],
+[86.6,"What would keep it straight? Much longer fins, which cost drag. So the pilot is the missing fin."],
+[105.6,"The pilot steers all the time. The pool will show how much."]
+],
+"Isurus Ep8 -": [
+[1.0,"Part eight: coupling. Nothing on a submarine happens alone."],
+[14.6,"What keeps it upright? The centre of buoyancy sits about twenty millimetres above the centre of gravity. That small gap is all there is."],
+[38.6,"The propeller pushes the water round one way, and the water twists the hull the other way. So the submarine heels as the pilot pedals. With a gap of only five millimetres, it would roll over."],
+[67.6,"So how much stability do we need? Enough to stay close to upright, both at cruise and at full bollard pull. Foam goes high, lead and cylinders go low."],
+[93.6,"And a heeled rudder is partly a hydroplane. In one turn it pushes the submarine up, in the next one down, and the planes have to cancel it."],
+[124.6,"Keep it upright, and everything else gets easier."]
+],
+"Isurus Ep9 ": [
+[1.0,"A bonus episode: the tow point. Holding a pulling submarine still without twisting the rope."],
+[14.6,"The tow eye sits on the propeller axis, so rope and thrust share one line. If the rope pulls at an angle, it draws the tail back into line."],
+[42.6,"The top hat rights itself, with sealed air on one side and lead on the other. Sand in the bearings can beat it, so we add a seal, flush holes and a swivel."],
+[68.6,"Every part is checked against a one kilonewton snatch load."],
+[84.6,"The real danger is a slack line drifting back into the propeller. A stiff sleeve and a line that does not float keep it away."]
+],
+"Isurus Ep10 ": [
+[1.0,"A bonus episode: the five events."],
+[14.6,"First comes the safety test. Then one course serves the timed runs, based on the draft rules, which may still change."],
+[34.6,"Same submarine, different questions: thrust, acceleration, turning and drag."],
+[50.6,"Here is what the runs look like in our simulator. These are predictions, not measurements."],
+[70.6,"A clean run beats a faster one with faults."],
+[83.6,"One propeller or two? Swapping gains very little, so one is enough."],
+[98.6,"Fly clean, carry one propeller, and test every prediction in the pool."]
+],
+"Isurus Ep11 ": [
+[1.0,"A bonus episode: race day is a measurement."],
+[14.6,"Four numbers in our simulator are guesses. No textbook gives them for our hull."],
+[30.6,"So we run each guess from one end of its range to the other, and see which events it moves. A staircase appears. The bollard pull gives the propeller. The two hundred metres gives the drag. Then the fifty metres, and a turning circle."],
+[62.6,"Each measurement settles one guess."],
+[79.6,"After each test, we fit one number, and predict the next test. If the prediction misses, the model is wrong."],
+[94.6,"Test in the right order, and the simulator stops guessing."]
+],
+"Isurus Trailer": [
+[0.8,"Isurus: the maths of a human-powered submarine."],
+[9.0,"Eight short episodes, one for each line of the list."],
+[42.0,"Simple, right? Start with gravity and buoyancy."]
+]
+}

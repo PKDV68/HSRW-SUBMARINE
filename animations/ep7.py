@@ -120,12 +120,12 @@ class E7Flat(Scene):
         k = 3.0
         sec = lambda ang: Ellipse(width=U["W"] * k, height=U["H"] * k, color=WHITE, stroke_width=3, fill_color="#0d2a52", fill_opacity=1).rotate(ang)
         a = sec(0).move_to([-5.0, 1.0, 0]); b = sec(PI / 2).move_to([-5.0, -1.75, 0])
-        la = VGroup(Tex(r"lying flat", font_size=30), Tex(rf"{U['W'] * 100:.0f} cm wide, {U['H'] * 100:.0f} high", font_size=27, color=GREY_)).arrange(DOWN, aligned_edge=LEFT, buff=0.08)
-        lb = VGroup(Tex(r"standing tall", font_size=30), Tex(rf"{U['H'] * 100:.0f} cm wide, {U['W'] * 100:.0f} high", font_size=27, color=GREY_)).arrange(DOWN, aligned_edge=LEFT, buff=0.08)
+        la = VGroup(Tex(r"ours: standing tall", font_size=30), Tex(rf"{U['W'] * 100:.0f} cm wide, {U['H'] * 100:.0f} high", font_size=27, color=GREY_)).arrange(DOWN, aligned_edge=LEFT, buff=0.08)
+        lb = VGroup(Tex(r"lying flat", font_size=30), Tex(rf"{U['H'] * 100:.0f} cm wide, {U['W'] * 100:.0f} high", font_size=27, color=GREY_)).arrange(DOWN, aligned_edge=LEFT, buff=0.08)
         la.next_to(a, UP, buff=0.12).align_to(a, LEFT); lb.next_to(b, UP, buff=0.12).align_to(a, LEFT)
         q = MathTex(r"M_\text{hull} = \tfrac12\rho u^2\cdot 2V\,(k_\text{side} - k_1)\,\alpha", font_size=36, color=ORANGE_).move_to([2.6, 2.75, 0])
         self.play(Write(q)); self.play(FadeIn(a, la)); self.play(FadeIn(b, lb))
-        sc = 4.6 / U["pitch"]; x0 = -1.6
+        sc = 4.6 / max(U["yaw"], U["pitch"]); x0 = -1.6
         def bar(y, val, name, col):
             r = Rectangle(width=val * sc, height=0.42, stroke_width=0, fill_color=col, fill_opacity=1).move_to([x0 + val * sc / 2, y, 0])
             t = Tex(rf"{val:.0f} N\,m per rad", font_size=28).next_to(r, RIGHT, buff=0.15)
@@ -134,11 +134,11 @@ class E7Flat(Scene):
         rows = [bar(1.6, U["yaw"], r"yaw", AQUA_), bar(0.95, U["pitch"], r"pitch", ORANGE_), bar(-1.2, U["pitch"], r"yaw", AQUA_), bar(-1.85, U["yaw"], r"pitch", ORANGE_)]
         for r_ in rows:
             self.play(FadeIn(r_[0]), GrowFromEdge(r_[1], LEFT), FadeIn(r_[2]), run_time=0.9)
-        va = Tex(r"steers calmly, but the depth is nervous", font_size=29, color=YELLOW).move_to([1.5, 0.3, 0])
-        vb = Tex(r"holds its depth better, but the steering is nervous", font_size=29, color=YELLOW).move_to([1.5, -2.5, 0])
+        va = Tex(r"holds its depth better, but the steering is nervous", font_size=29, color=YELLOW).move_to([1.5, 0.3, 0])
+        vb = Tex(r"steers calmly, but the depth is nervous", font_size=29, color=YELLOW).move_to([1.5, -2.5, 0])
         self.play(FadeIn(va)); self.wait(1); self.play(FadeIn(vb)); self.wait(1.4)
-        n = one(rf"the oval makes {U['flatRatio']:.1f} times the twist across its wide side: worth knowing before the hatch is cut", 30).move_to([0, -3.1, 0])
-        n2 = note(r"cruise speed, ideal flow: Lamb's coefficients for the real 67 $\times$ 50 cm section (Episode 2)", 27).move_to([0, -3.58, 0])
+        n = one(rf"the oval makes {max(U['yaw'], U['pitch']) / min(U['yaw'], U['pitch']):.1f} times the twist across its wide side: worth knowing before the hatch is cut", 30).move_to([0, -3.1, 0])
+        n2 = note(r"cruise speed, ideal flow: Lamb's coefficients for the real 50 $\times$ 67 cm section (Episode 2)", 27).move_to([0, -3.58, 0])
         self.play(FadeIn(n)); self.play(FadeIn(n2)); self.wait(3.2)
         self.play(*[FadeOut(m) for m in self.mobjects])
 
@@ -174,5 +174,5 @@ class E7Summary(Scene):
         chapter(self, "Summary", r"What to do with it")
         takeaways(self, [(BLUE_, rf"A hull at 10$^\circ$ makes about {U['L10']:.0f} N of lift, more than its fins"),
                  (ORANGE_, rf"But it also turns itself away, {U['real']:.0f} to {U['ideal']:.0f} times harder than the fins hold"),
-                 (AQUA_, rf"The wide side is the lively one: {U['flatRatio']:.1f} times the twist"),
+                 (AQUA_, rf"The wide side is the lively one: {max(U['yaw'], U['pitch']) / min(U['yaw'], U['pitch']):.1f} times the twist"),
                  (YELLOW, r"So the pilot steers all the time; the pool shows how much")])

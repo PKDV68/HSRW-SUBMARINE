@@ -11,8 +11,8 @@ const DEFAULTS = {
   depth: 3,           // m, running depth (air use only)
   // hull
   L: 2.60,            // m, hull length nose tip to tail
-  W: 0.67,            // m, max width
-  H: 0.50,            // m, max height (check against CAD)
+  W: 0.50,            // m, max width
+  H: 0.67,            // m, max height (check against CAD)
   autoGeom: true,     // estimate wetted area and envelope volume from L, W, H
   Sw: 3.6,            // m², wetted area if not automatic (CAD shells hull + hatch + nose)
   Venv: 0.46,         // m³, volume inside the hull skin if not automatic

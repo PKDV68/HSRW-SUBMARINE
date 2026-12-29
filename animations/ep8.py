@@ -199,9 +199,9 @@ class E8Rudder(Scene):
         c0 = np.array([-3.4, 0.3, 0])
 
         def front():
-            hull = Ellipse(width=0.67 * 5, height=0.50 * 5, color=WHITE, stroke_width=3, fill_color="#0d2a52", fill_opacity=1).move_to(c0)
-            rt = Line(c0 + UP * 1.25, c0 + UP * 2.2, color=ORANGE_, stroke_width=9)
-            rb = Line(c0 + DOWN * 1.25, c0 + DOWN * 2.2, color=ORANGE_, stroke_width=9)
+            hull = Ellipse(width=0.50 * 4.4, height=0.67 * 4.4, color=WHITE, stroke_width=3, fill_color="#0d2a52", fill_opacity=1).move_to(c0)
+            rt = Line(c0 + UP * 1.47, c0 + UP * 2.3, color=ORANGE_, stroke_width=9)
+            rb = Line(c0 + DOWN * 1.47, c0 + DOWN * 2.3, color=ORANGE_, stroke_width=9)
             return VGroup(hull, rt, rb).rotate(-phi.get_value() * DEGREES, about_point=c0)
 
         sec = always_redraw(front)
@@ -213,7 +213,7 @@ class E8Rudder(Scene):
 
         def forces():
             p = phi.get_value() * DEGREES
-            o = c0 + np.array([np.sin(p), np.cos(p), 0]) * 1.7  # on the upper rudder
+            o = c0 + np.array([np.sin(p), np.cos(p), 0]) * 1.85  # on the upper rudder
             dvec = np.array([np.cos(p), -np.sin(p), 0])         # rudder force, square to the rudder
             main = Arrow(o, o + dvec * F * sc, buff=0, color=BLUE_, stroke_width=6, max_tip_length_to_length_ratio=0.12)
             h = DashedLine(o, o + RIGHT * F * sc * np.cos(p), color=GREY_, stroke_width=3)

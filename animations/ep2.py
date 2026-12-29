@@ -79,7 +79,7 @@ class E2Lamb(Scene):
         # honest limit of the model: the real cross-section is an ellipse, not a circle
         el = A["ell"]
         n2 = VGroup(Tex(rf"this assumes a round hull; ours is {A['W'] * 100:.0f} $\times$ {A['H'] * 100:.0f} cm. Lamb's formula for an ellipsoid:", font_size=28, color=WHITE),
-                    Tex(rf"{el['m'][1]:.0f} kg moving edge-on, {el['m'][2]:.0f} kg moving flat-on", font_size=30, color=YELLOW)).arrange(DOWN, buff=0.14).to_edge(DOWN, buff=0.3)
+                    Tex(rf"{el['m'][1]:.0f} kg moving sideways, {el['m'][2]:.0f} kg moving up or down", font_size=30, color=YELLOW)).arrange(DOWN, buff=0.14).to_edge(DOWN, buff=0.3)
         self.play(FadeOut(n), FadeIn(n2))
         self.wait(4)
         self.play(*[FadeOut(m) for m in self.mobjects])

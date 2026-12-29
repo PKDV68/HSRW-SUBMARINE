@@ -45,7 +45,7 @@ for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (mom(m) < Mreal) lo =
 out.lift = { x0, Lh, Lhdeg: Lh * d2r, L10: Lh * 10 * d2r, CLa: Lh / (q * side), side, finL, finLdeg: finL * d2r, finA: 2 * c.Sfin, areaRatio: side / (2 * c.Sfin),
   munk, Mreal, keep: Mreal / munk, finM, ideal: munk / finM, real: Mreal / finM, yaw, pitch: pit, flatRatio: pit / yaw, span: p.finSpan, spanNeutral: lo, ba: b / a, W: p.W, H: p.H };
 
-// ---- episode 1: one kilogram too heavy, how fast it sinks (moving flat-on: the vertical added mass of the real 67 x 50 cm section)
+// ---- episode 1: one kilogram too heavy, how fast it sinks (moving flat-on: the vertical added mass of the real 50 x 67 cm section)
 const mz = p.mDry + c.mInt + D7[2] * M;
 out.sink = { m: mz, a: G / mz, z10: 0.5 * G / mz * 100 };
 require('fs').writeFileSync(path.join(__dirname, 'data12.json'), JSON.stringify(out));
