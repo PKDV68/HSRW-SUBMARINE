@@ -4,7 +4,7 @@ import texpatch  # noqa: F401
 
 HERE = Path(__file__).resolve().parent
 from manim import *
-from common import TOPICS, X, D, data
+from common import label, X, D, data
 
 from common import BLUE_, ORANGE_, AQUA_, GREY_, RED_
 config.background_color = "#000000"
@@ -16,7 +16,7 @@ K7, K8, K9 = data("data7"), data("data8"), data("data9")
 
 def base(scene, ep, title, img="render", img_w=8.8, img_y=-1.35):
     pic = ImageMobject(f"{HERE}/img/{img}.png").scale_to_fit_width(img_w).move_to([2.6, img_y, 0])
-    tag = Tex(rf"\textbf{{ISURUS}} \quad {ep} of 8", font_size=40, color=BLUE_).to_corner(UL, buff=0.55)
+    tag = Tex(rf"\textbf{{ISURUS}} \quad {label(ep)}", font_size=40, color=BLUE_).to_corner(UL, buff=0.55)
     # title lines left-aligned (Tex centres multi-line text)
     t = VGroup(*[Tex(line, font_size=92) for line in title.split("\n")]).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
     t.next_to(tag, DOWN, buff=0.35, aligned_edge=LEFT)
@@ -82,3 +82,24 @@ class Thumb8(Scene):
         t = base(self, 8, 'Coupling', img_y=-2.4)
         big = Tex(r"16$^\circ$", font_size=150, color=YELLOW).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
         self.add(big, sub_line(big, r"of heel at full pull (model)"))
+
+
+class Thumb9(Scene):
+    def construct(self):
+        t = base(self, 9, 'The tow point', img_y=-2.4)
+        big = Tex(r"1 kN", font_size=150, color=ORANGE_).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(big, sub_line(big, r"snatch load, every part checked"))
+
+
+class Thumb10(Scene):
+    def construct(self):
+        t = base(self, 10, 'The five\nevents', img_y=-2.4)
+        big = Tex(r"%d s" % round(D["r"]["spr"]), font_size=150, color=YELLOW).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(big, sub_line(big, r"predicted 200 m, before the first pool test"))
+
+
+class Thumb11(Scene):
+    def construct(self):
+        t = base(self, 11, 'Race day is\na measurement', img_y=-2.4)
+        big = Tex(r"4 guesses", font_size=130, color=AQUA_).next_to(t, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.add(big, sub_line(big, r"solved one test at a time"))

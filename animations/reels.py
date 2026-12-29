@@ -7,7 +7,7 @@ import texpatch  # noqa: F401
 
 HERE = Path(__file__).resolve().parent
 from manim import *
-from common import BLUE_, ORANGE_, AQUA_, GREY_, RED_, X
+from common import BLUE_, ORANGE_, AQUA_, GREY_, RED_, X, label
 
 config.background_color = "#000000"
 config.frame_height = 16.0 * 8 / 9 * 1.0   # 14.22 units tall
@@ -24,7 +24,7 @@ G = 9.81
 def frame(scene, ep, hook, hook2=None):
     """Top hook (2 lines max) and a fixed footer with the episode and the site."""
     t = VGroup(*[Tex(l, font_size=64) for l in ([hook] + ([hook2] if hook2 else []))]).arrange(DOWN, buff=0.18).move_to([0, 5.1, 0])
-    foot = VGroup(Tex(rf"ISURUS  {ep} of 8", font_size=36, color=BLUE_), Tex(r"hsrwsubmarine.de", font_size=32, color=GREY_)).arrange(DOWN, buff=0.15).move_to([0, -6.0, 0])
+    foot = VGroup(Tex(rf"ISURUS  {label(ep)}", font_size=36, color=BLUE_), Tex(r"hsrwsubmarine.de", font_size=32, color=GREY_)).arrange(DOWN, buff=0.15).move_to([0, -6.0, 0])
     scene.add(foot)
     scene.play(Write(t), run_time=1.4)
     return t
@@ -172,3 +172,51 @@ class R8Roll(Scene):
         self.play(FadeOut(lab), FadeIn(l2), phi.animate.set_value(heel(rl["Qboll"], bg)), run_time=2); self.wait(1.4)
         l3 = VGroup(line(r"what holds it up: $B$ sits only", 40), line(rf"{bg:.0f} mm above $G$ (estimate)", 40, YELLOW)).arrange(DOWN, buff=0.15).move_to([0, -3.7, 0])
         self.play(FadeOut(l2), FadeIn(l3)); self.wait(3)
+
+
+class R9Hat(Scene):
+    def construct(self):
+        frame(self, 9, r"Sand in the bearings", r"turns the tow hat")
+        M, r_ = 0.032, 0.0085     # max righting moment (N m) and bearing friction radius (m) from the D47 hand calcs
+        cases = [("clean bearings, 80 N", 0.003, 80, AQUA_), ("gritty bearings, 80 N", 0.02, 80, YELLOW), ("gritty, 200 N surge", 0.02, 200, RED_)]
+        for i, (nm, mu, F, col) in enumerate(cases):
+            y = 2.0 - 2.1 * i
+            x = mu * F * r_ / M
+            a = line(nm, 42, col).move_to([0, y + 0.55, 0])
+            res = rf"hat hangs {np.degrees(np.arcsin(x)):.0f}$^\circ$" if x < 0.9 else r"marginal: it may creep round"
+            b = line(res, 50).move_to([0, y - 0.25, 0])
+            self.play(FadeIn(a), FadeIn(b), run_time=1.0); self.wait(0.8)
+        n = line(r"so: labyrinth seal, flush holes, a swivel as backup", 32, GREY_).move_to([0, -4.5, 0])
+        self.play(FadeIn(n)); self.wait(3)
+
+
+class R10Props(Scene):
+    def construct(self):
+        P = D2["pitch"]
+        cur = next(q for q in P if abs(q["pd"] - 1.0) < 1e-9)
+        bb, bs = max(P, key=lambda q: q["boll"]), min(P, key=lambda q: q["spr"])
+        gn, gs = bb["boll"] - cur["boll"], cur["spr"] - bs["spr"]
+        frame(self, 10, r"Swap the propeller", r"for each event?")
+        rows = [("best for bollard pull", rf"pitch {bb['pd']:.2f}: {bb['boll']:.1f} N", BLUE_), ("best for the 200 m", rf"pitch {bs['pd']:.2f}: {bs['spr']:.1f} s", ORANGE_),
+                ("what we have", rf"pitch {cur['pd']:.2f}: {cur['boll']:.1f} N, {cur['spr']:.1f} s", YELLOW)]
+        for i, (a, b, col) in enumerate(rows):
+            y = 2.2 - 2.0 * i
+            self.play(FadeIn(line(a, 42, col).move_to([0, y + 0.45, 0])), FadeIn(line(b, 42).move_to([0, y - 0.25, 0])), run_time=1.0); self.wait(0.7)
+        v = line(rf"a swap gains {gn:.1f} N and {gs:.1f} s: not worth it", 38, GREY_).move_to([0, -3.2, 0])
+        self.play(FadeIn(v)); self.wait(3)
+
+
+class R11Guesses(Scene):
+    def construct(self):
+        frame(self, 11, r"Four guesses,", r"solved one at a time")
+        g = json.load(open(f"{HERE}/data11.json"))["guess"]
+        rows = [("1. Bollard pull", "gives the propeller", rf"{g['prop']['a']['boll']:.0f} to {g['prop']['z']['boll']:.0f} N", BLUE_),
+                ("2. The 200 m", "gives the drag", rf"{g['dCd']['a']['t200']:.0f} to {g['dCd']['z']['t200']:.0f} s", YELLOW),
+                ("3. The 50 m", "gives the flood water", rf"{g['f']['a']['t50']:.1f} to {g['f']['z']['t50']:.1f} s", ORANGE_),
+                ("4. A turning circle", "gives the help of the hull", rf"{g['gain']['z']['R']:.0f} to {g['gain']['a']['R']:.0f} m", AQUA_)]
+        for i, (ev, what, v, col) in enumerate(rows):
+            y = 2.7 - 1.75 * i
+            a = line(ev, 50, col).move_to([0, y + 0.45, 0]); b = line(rf"{what}: {v}", 38).move_to([0, y - 0.25, 0])
+            self.play(FadeIn(a), FadeIn(b), run_time=0.9); self.wait(1.0)
+        n = line(r"what the model predicts, until we measure it", 32, GREY_).move_to([0, -4.5, 0])
+        self.play(FadeIn(n)); self.wait(3)

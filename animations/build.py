@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from episodes import SERIES, TRAILER, name
+from episodes import MAIN, SERIES, TRAILER, name
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
@@ -23,12 +23,12 @@ STING = ("sting.py", "Sting")
 EPISODES = {0: (TRAILER[0], [STING] + [("trailer.py", s) for s in TRAILER[1]] + [("sting.py", "EndCard")])}
 for _n, (_, _scenes, *_rest) in SERIES.items():
     EPISODES[_n] = (name(_n), [STING] + [(f"ep{_n}.py", s) for s, _ in _scenes] + [("sting.py", f"End{_n}")])
-MUSIC = {0: (0, 3), 1: (-2, 42), 2: (4, 49), 3: (-4, 56), 4: (1, 63), 5: (3, 35), 6: (-5, 28), 7: (-3, 14), 8: (2, 21)}   # (transpose, seed) per episode
+MUSIC = {0: (0, 3), 1: (-2, 42), 2: (4, 49), 3: (-4, 56), 4: (1, 63), 5: (3, 35), 6: (-5, 28), 7: (-3, 14), 8: (2, 21), 9: (-1, 84), 10: (4, 70), 11: (0, 77)}   # (transpose, seed) per episode
 QUALITY = {"low": (["-ql"], "480p15"), "hd": (["--resolution", "1920,1080", "--frame_rate", "30"], "1080p30"),
            "final": (["--resolution", "1920,1080", "--frame_rate", "60"], "1080p60")}
 
 
-EXPORTS = ("export.js", "export2.js", "export5.js", "export7.js", "export8.js", "export9.js", "export12.js")
+EXPORTS = ("export.js", "export2.js", "export5.js", "export7.js", "export8.js", "export9.js", "export11.js", "export12.js")
 CREATOR = "Pablo De Villota"
 
 
@@ -187,7 +187,7 @@ def write_site_list(eps):
             if c:
                 ch.append([round(t, 1), c])
             t += duration(video(f"ep{n}.py", s, "final"))
-        old[n] = {"n": n, "title": title, "dur": round(duration(f.parent / f"ep{n}.mp4"), 1), "short": short, "desc": desc, "ch": ch}
+        old[n] = {"n": n, "title": title, "dur": round(duration(f.parent / f"ep{n}.mp4"), 1), "bonus": n > MAIN, "short": short, "desc": desc, "ch": ch}
     f.write_text(json.dumps([old[k] for k in sorted(old)], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("wrote videos/episodes.json; now run python ../tools/build_videos.py")
 

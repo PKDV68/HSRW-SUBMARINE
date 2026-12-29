@@ -3,6 +3,7 @@
   "n": 1,
   "title": "Gravity and buoyancy",
   "dur": 125.1,
+  "bonus": false,
   "short": "What floats, what sinks, and where the forces act.",
   "desc": "Underwater only the solid parts of a flooded submarine count. We add up weight and buoyancy part by part and slice by slice along the hull, show how foam trims the difference, and why one millimetre between the centre of gravity and the centre of buoyancy tips the sub by more than three degrees.",
   "ch": [
@@ -36,6 +37,7 @@
   "n": 2,
   "title": "Added mass and inertia",
   "dur": 125.2,
+  "bonus": false,
   "short": "The water you have to push along, and swing around.",
   "desc": "To speed up, Isurus has to drag the surrounding water along, and to turn, it has to swing that water round. We size both with Lamb's coefficients, including the third curve for a hull that rotates, and show what they cost on the 50 m start and at the rudder.",
   "ch": [
@@ -69,6 +71,7 @@
   "n": 3,
   "title": "Viscous drag",
   "dur": 131.4,
+  "bonus": false,
   "short": "What the water takes, and which part of it we can trust.",
   "desc": "Drag starts with friction on the wet skin and grows almost with the square of the speed. We show what that costs the pilot in watts, why half of our drag is still a guess, and how a tail cone saves about four seconds on the 200 m.",
   "ch": [
@@ -106,6 +109,7 @@
   "n": 4,
   "title": "Propeller thrust",
   "dur": 127.3,
+  "bonus": false,
   "short": "How the pilot's legs become newtons.",
   "desc": "Every propeller blade is a small wing. We build the thrust formula from one strip of blade, find out where the sixth in front of the tip speed comes from, look at the same propeller as a water pump, and see where the pilot's legs and the propeller meet through the gearing.",
   "ch": [
@@ -139,6 +143,7 @@
   "n": 5,
   "title": "Moments on the rudder",
   "dur": 136.8,
+  "bonus": false,
   "short": "How a small fin turns half a tonne.",
   "desc": "The rudder only swings the tail out; the hull, now at an angle, is pushed into the turn. We show why the tightest turn does not depend on speed, which mass counts in a turn (an easy trap), and how big the rudders have to be to clear the slalom poles even if the hull does not help.",
   "ch": [
@@ -168,6 +173,7 @@
   "n": 6,
   "title": "Moments on the hydroplanes",
   "dur": 126.7,
+  "bonus": false,
   "short": "How flat fins hold the depth, and why they tilt the sub.",
   "desc": "Hydroplanes carry what the trim got wrong, but they sit at the tail, so they tilt the whole submarine first. We balance that moment against weight and buoyancy, see why the same movement does little at low speed and a lot at cruise, and what one kilogram in the wrong place does.",
   "ch": [
@@ -201,6 +207,7 @@
   "n": 7,
   "title": "Lift on the hull",
   "dur": 129.0,
+  "bonus": false,
   "short": "A hull at an angle is a wing, and it wants to turn away.",
   "desc": "In perfect water a hull at an angle makes no lift at all, only a twist. We show where the real lift comes from, why the hull turns itself away harder than the fins can hold it, what the oval shape of Isurus changes, and why the pilot has to steer all the time.",
   "ch": [
@@ -234,6 +241,7 @@
   "n": 8,
   "title": "Coupling",
   "dur": 148.7,
+  "bonus": false,
   "short": "Nothing on a submarine happens alone.",
   "desc": "The propeller pushes the water round one way and the water twists the hull the other way. Only the small gap between the centre of buoyancy and the centre of gravity holds it up. We show how far Isurus heels, how much stability it needs, and why a heeled submarine turns its rudders into hydroplanes.",
   "ch": [
@@ -259,6 +267,108 @@
    ],
    [
     124.5,
+    "What to do with it"
+   ]
+  ]
+ },
+ {
+  "n": 9,
+  "title": "The tow point",
+  "dur": 112.5,
+  "bonus": true,
+  "short": "Holding a pulling submarine still without twisting the rope.",
+  "desc": "For the bollard-pull event the submarine pulls on a line to a load cell on the tank wall. We show why the tow eye sits exactly on the propeller axis, why a rope at an angle pulls the sub back into line, how the self-righting top hat keeps the rope from twisting, how every part holds up under a 1 kN snatch load, and why the real danger is a slack line drifting into the propeller.",
+  "ch": [
+   [
+    0,
+    "Intro"
+   ],
+   [
+    14.1,
+    "Why the eye sits on the prop axis"
+   ],
+   [
+    42.3,
+    "The self-righting top hat"
+   ],
+   [
+    67.9,
+    "Will it hold a 1 kN snatch?"
+   ],
+   [
+    84.2,
+    "The real danger: the line"
+   ]
+  ]
+ },
+ {
+  "n": 10,
+  "title": "The five events",
+  "dur": 122.6,
+  "bonus": true,
+  "short": "One course, five events, as the simulator sees them.",
+  "desc": "The course, how each event is won, what a 50 m, slalom and 200 m run look like in the simulator, how faults and points are counted and why one propeller is enough for every event. Based on the draft STT 2027 rules, which may still change.",
+  "ch": [
+   [
+    0,
+    "Intro"
+   ],
+   [
+    14.1,
+    "One course, five events"
+   ],
+   [
+    34.3,
+    "Same sub, five different questions"
+   ],
+   [
+    50.4,
+    "What a run looks like"
+   ],
+   [
+    69.6,
+    "A clean run beats a fast one"
+   ],
+   [
+    83.2,
+    "One propeller or two?"
+   ],
+   [
+    98.4,
+    "The five events"
+   ]
+  ]
+ },
+ {
+  "n": 11,
+  "title": "Race day is a measurement",
+  "dur": 117.8,
+  "bonus": true,
+  "short": "Four guesses, solved one test at a time.",
+  "desc": "Four numbers in the simulator are guesses. We run it with each guess at both ends of its range and find a staircase: the bollard pull gives the propeller, the 200 m the drag, the 50 m the flood water and a turning circle the rest. Tested in that order, every event measures exactly one number.",
+  "ch": [
+   [
+    0,
+    "Intro"
+   ],
+   [
+    14.1,
+    "Four numbers we guessed"
+   ],
+   [
+    29.5,
+    "Which guess moves which event?"
+   ],
+   [
+    62.5,
+    "What each measurement decides"
+   ],
+   [
+    78.8,
+    "Measure, then put it back in the simulator"
+   ],
+   [
+    93.6,
     "What to do with it"
    ]
   ]

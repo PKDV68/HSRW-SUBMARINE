@@ -2,7 +2,7 @@
 import numpy as np
 import texpatch  # noqa: F401
 from manim import *
-from common import TOPICS
+from common import TOPICS, BONUS
 
 BLUE_, ORANGE_, AQUA_, GREY_ = ManimColor("#338ced"), ManimColor("#e76624"), ManimColor("#00a888"), ManimColor("#8a8a8a")
 HULL = ManimColor("#123e7a")
@@ -78,15 +78,19 @@ class EndCard(Scene):
         self.play(FadeOut(g))
 
 
-# End cards: End1 ... End7 point to the next line of the list, End8 closes it
+# End cards: End1 ... End7 point to the next line of the list, End8 leads to the bonus videos
 class _EndNext(EndCard):
     ep = 0
 
     def construct(self):
         if self.ep < 8:
             top, big = rf"Next, {self.ep + 1} of 8", TOPICS[self.ep]
+        elif self.ep == 8:
+            top, big = r"That was the whole list", r"Next: three bonus videos"
+        elif self.ep < 11:
+            top, big = rf"Next, bonus {self.ep + 1}", BONUS[self.ep - 8]
         else:
-            top, big = r"That was the whole list", r"Eight topics, one submarine"
+            top, big = r"That was the last one", r"See you at the pool"
         nx = VGroup(Tex(top, font_size=30, color=GREY_), Tex(big, font_size=60)).arrange(DOWN, buff=0.3)
         self.play(FadeIn(nx[0], shift=DOWN * 0.15), Write(nx[1]), run_time=1.2)
         self.wait(1.6)
@@ -94,5 +98,5 @@ class _EndNext(EndCard):
         super().construct()
 
 
-for _n in range(1, 9):
+for _n in range(1, 12):
     globals()[f"End{_n}"] = type(f"End{_n}", (_EndNext,), {"ep": _n, "__module__": __name__})

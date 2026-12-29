@@ -17,6 +17,9 @@ One episode per line of the slide, same numbers, same order. The first version h
 | 6 | Moments on the hydroplanes | trim error; they tilt the sub; slow and fast; 1 kg in the wrong place |
 | 7 | Lift on the hull | where the lift comes from; the hull turns itself away; flat or tall; fins against pilot |
 | 8 | Coupling | righting moment; propeller torque; how much BG; heeled rudder |
+| Bonus 9 | The tow point | eye on the prop axis; self-righting top hat; 1 kN; the line |
+| Bonus 10 | The five events | course; how each is won; runs; points; one propeller |
+| Bonus 11 | Race day is a measurement | four guesses; staircase; ranges; plan |
 
 Trailer: `python build.py -e 0`, one line per topic. Post it first.
 

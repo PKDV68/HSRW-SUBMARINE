@@ -13,7 +13,7 @@ from scipy.integrate import quad, solve_ivp
 from scipy.optimize import brentq
 
 H = Path(__file__).resolve().parent
-J = {n: json.load(open(H / f"{n}.json")) for n in ("data", "data2", "data5", "data7", "data8", "data9", "data12", "ledger6")}
+J = {n: json.load(open(H / f"{n}.json")) for n in ("data", "data2", "data5", "data7", "data8", "data9", "data11", "data12", "ledger6")}
 P, C, R = J["data"]["p"], J["data"]["c"], J["data"]["r"]
 bad, n_ok = [], 0
 
@@ -151,6 +151,15 @@ check("wide side against narrow side", (ks[2] - ks[0]) / (ks[1] - ks[0]), hl["fl
 an = 2 * hl["spanNeutral"] / P["finChord"]
 check("fin span that holds the course", q * 2 * hl["spanNeutral"] * P["finChord"] * 2 * pi * an / (2 + sqrt(an * an + 4)) * xr, hl["Mreal"])
 check("sinking with 1 kg too much", 0.5 * G / (P["mDry"] + flood + ks[2] * rho * V) * 100, X["sink"]["z10"])
+
+# bonus 11 only works if the table of guesses is a staircase: zeros above the diagonal
+g = J["data11"]["guess"]
+for i, ev in enumerate(("boll", "t200", "t50", "R")):
+    for k in ("prop", "dCd", "f", "gain")[i + 1:]:
+        if g[k]["swing"][ev] >= 1.0:
+            bad.append(f"  staircase broken: {k} moves {ev} by {g[k]['swing'][ev]:.1f} %")
+        else:
+            n_ok += 1
 
 if bad:
     print("verify.py: these numbers do not agree, fix them before rendering:\n" + "\n".join(bad))

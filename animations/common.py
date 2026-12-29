@@ -25,6 +25,12 @@ L6 = data("ledger6")                                    # team documents (source
 # The series follows Prof. Megill's list "Physics of Submarining", one episode per line, same order.
 TOPICS = ["Gravity and buoyancy", "Added mass and inertia", "Viscous drag", "Propeller thrust",
           "Moments on the rudder", "Moments on the hydroplanes", "Lift on the hull", "Coupling"]
+# Bonus videos after the list: useful for the team, but not a line on the slide.
+BONUS = ["The tow point", "The five events", "Race day is a measurement"]
+
+
+def label(ep):
+    return rf"{ep} of {len(TOPICS)}" if ep <= len(TOPICS) else rf"Bonus {ep}"
 
 
 def chapter(scene, num, title):
@@ -106,12 +112,14 @@ def lerp_list(rows, key, x):
 
 def episode_title(scene, ep, sub):
     """Title card: the topic, and where it sits on the list of eight."""
-    e = Tex(rf"Physics of submarining, {ep} of 8", font_size=34, color=BLUE_)
-    t = Tex(TOPICS[ep - 1], font_size=64)
+    bonus = ep > len(TOPICS)
+    last = len(TOPICS) + (len(BONUS) if bonus else 0)
+    e = Tex(label(ep) if bonus else rf"Physics of submarining, {label(ep)}", font_size=34, color=BLUE_)
+    t = Tex((TOPICS + BONUS)[ep - 1], font_size=64)
     s = one(sub, 30, GREY_)
     g = VGroup(e, t, s).arrange(DOWN, buff=0.35).shift(UP * 0.9)
     marks = VGroup()
-    for i in range(1, 9):
+    for i in range(1, last + 1):
         on = i == ep
         sq = RoundedRectangle(width=0.62, height=0.62, corner_radius=0.12, stroke_width=0 if on else 2, stroke_color=GREY_, fill_color=BLUE_, fill_opacity=1 if on else 0)
         marks.add(VGroup(sq, Tex(str(i), font_size=34, color=BLACK if on else GREY_).move_to(sq)))
@@ -135,3 +143,33 @@ def rudder_at(hull, delta_deg, length=0.7):
     tail = hull.get_right() + LEFT * 0.05
     r = Line(tail, tail + RIGHT * length, color=ORANGE_, stroke_width=9)
     return r.rotate(-delta_deg * DEGREES, about_point=tail)
+
+
+def sub_img(width, center):
+    """real Isurus render, nose left, prop right. Returns Group(axis_ref, image); axis_ref spans nose tip to prop hub."""
+    img = ImageMobject(f"{HERE}/img/render_flip.png").scale_to_fit_width(width).move_to(center)
+    cx, cy = img.get_center()[0], img.get_center()[1]
+    ref = Line([cx - width / 2 + width * 0.015, cy, 0], [cx + width / 2 - width * 0.012, cy, 0], stroke_opacity=0)
+    return Group(ref, img)
+
+
+def tophat():
+    return VGroup(RoundedRectangle(width=0.75, height=0.46, corner_radius=0.08, color=WHITE, fill_color=GREY_, fill_opacity=1, stroke_width=2).move_to([3.82, 0, 0]),
+                  Circle(radius=0.11, color=ORANGE_, stroke_width=4).move_to([4.3, 0, 0]))
+
+
+def cone():
+    return VGroup(Polygon([3.45, 0.23, 0], [4.35, 0.02, 0], [4.35, -0.02, 0], [3.45, -0.23, 0], color=WHITE, fill_color=GREY_, fill_opacity=1, stroke_width=2),
+                  VectorizedPoint([4.35, 0, 0]))
+
+
+def sub_side(hub="tophat"):
+    hull = Ellipse(width=6.0, height=1.3, color=WHITE, stroke_width=3, fill_color="#0d2a52", fill_opacity=1)
+    nose = Arc(radius=0.66, start_angle=PI / 2, angle=PI, color=WHITE, stroke_width=0).move_to(hull.get_left() + RIGHT * 0.33)
+    fin_t = Polygon([2.2, 0.5, 0], [2.75, 1.15, 0], [3.05, 1.15, 0], [2.85, 0.3, 0], color=WHITE, fill_color=ORANGE_, fill_opacity=1, stroke_width=2)
+    fin_b = fin_t.copy().flip(RIGHT).shift(DOWN * 0)
+    fin_b.move_to([fin_t.get_x(), -fin_t.get_y(), 0])
+    shaft = Line([3.0, 0, 0], [3.35, 0, 0], color=GREY_, stroke_width=4)
+    blades = VGroup(Ellipse(width=0.16, height=0.75, color=WHITE, fill_color=ORANGE_, fill_opacity=1, stroke_width=1.5).move_to([3.35, 0.37, 0]),
+                    Ellipse(width=0.16, height=0.75, color=WHITE, fill_color=ORANGE_, fill_opacity=1, stroke_width=1.5).move_to([3.35, -0.37, 0]))
+    return VGroup(hull, fin_t, fin_b, shaft, blades)

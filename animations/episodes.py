@@ -2,7 +2,7 @@
 build.py, gen_desc.py and publish all read this file."""
 
 TEAM = ("The HSRW Submarine Team at Hochschule Rhein-Waal (HSRW) in Kleve is building Isurus, a human-powered submarine, for the Ship Tank Trials (STT) 2027 "
-        "at the QinetiQ Haslar ship tank in Gosport, UK. This series follows the classic list \"Physics of Submarining\" by Prof. William Megill, one episode per line.")
+        "at the QinetiQ Haslar ship tank in Gosport, UK. This series follows the classic list \"Physics of Submarining\" by Prof. William Megill, one episode per line, plus three bonus videos.")
 
 # n: (title, [(scene, chapter name or None)], short text for the card, description)
 SERIES = {
@@ -30,9 +30,20 @@ SERIES = {
     8: ("Coupling", [("E8Title", None), ("E8Righting", "What keeps it upright"), ("E8Torque", "The propeller twists the hull"), ("E8Need", "How much stability we need"), ("E8Rudder", "A heeled rudder is a hydroplane"), ("E8Summary", "What to do with it")],
         "Nothing on a submarine happens alone.",
         "The propeller pushes the water round one way and the water twists the hull the other way. Only the small gap between the centre of buoyancy and the centre of gravity holds it up. We show how far Isurus heels, how much stability it needs, and why a heeled submarine turns its rudders into hydroplanes."),
+    # bonus videos: not a line on the slide
+    9: ("The tow point", [("E9Title", None), ("E9Axis", "Why the eye sits on the prop axis"), ("E9Hat", "The self-righting top hat"), ("E9Strength", "Will it hold a 1 kN snatch?"), ("E9Line", "The real danger: the line")],
+        "Holding a pulling submarine still without twisting the rope.",
+        "For the bollard-pull event the submarine pulls on a line to a load cell on the tank wall. We show why the tow eye sits exactly on the propeller axis, why a rope at an angle pulls the sub back into line, how the self-righting top hat keeps the rope from twisting, how every part holds up under a 1 kN snatch load, and why the real danger is a slack line drifting into the propeller."),
+    10: ("The five events", [("E10Title", None), ("E10Course", "One course, five events"), ("E10Win", "Same sub, five different questions"), ("E10Run", "What a run looks like"), ("E10Points", "A clean run beats a fast one"), ("E10Props", "One propeller or two?"), ("E10Summary", "The five events")],
+        "One course, five events, as the simulator sees them.",
+        "The course, how each event is won, what a 50 m, slalom and 200 m run look like in the simulator, how faults and points are counted and why one propeller is enough for every event. Based on the draft STT 2027 rules, which may still change."),
+    11: ("Race day is a measurement", [("E11Title", None), ("E11Guesses", "Four numbers we guessed"), ("E11Matrix", "Which guess moves which event?"), ("E11Ranges", "What each measurement decides"), ("E11Plan", "Measure, then put it back in the simulator"), ("E11Summary", "What to do with it")],
+        "Four guesses, solved one test at a time.",
+        "Four numbers in the simulator are guesses. We run it with each guess at both ends of its range and find a staircase: the bollard pull gives the propeller, the 200 m the drag, the 50 m the flood water and a turning circle the rest. Tested in that order, every event measures exactly one number."),
 }
+MAIN = 8          # episodes above this number are bonus videos
 TRAILER = ("Isurus Trailer - The maths of a human-powered submarine", ["T0Title", "T1Topics", "T3End"])
 
 
 def name(n):
-    return f"Isurus Ep{n} - {SERIES[n][0]}"
+    return f"Isurus Ep{n}{' Bonus' if n > MAIN else ''} - {SERIES[n][0]}"

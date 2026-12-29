@@ -2,7 +2,7 @@
 
 Manim CE 0.19 explainer videos about the Isurus human-powered submarine (HSRW Submarine Team, STT 2027 at Haslar). Pablo (chief engineer) owns this. See README.md for setup.
 
-**Structure (Pablo, 28 Dec 2026):** exactly eight episodes, one per line of Prof. Megill's list "Physics of Submarining", same order, similar length. Do not add episodes; put new material into the episode of its topic. The first version (11 episodes) is archived in `series11/`.
+**Structure (Pablo, 28 Dec 2026):** exactly eight episodes, one per line of Prof. Megill's list "Physics of Submarining", same order, similar length. Three bonus videos follow as 9 to 11 (tow point, five events, race day; Pablo, 29 Dec 2026). Do not add more; put new material into the episode of its topic. The first version (11 episodes) is archived in `series11/`.
 
 ## Workflow
 - Iterate one scene at a time: `python build.py --scene <Scene> -q low` (renders and opens it). Pablo can watch the preview and give feedback directly.

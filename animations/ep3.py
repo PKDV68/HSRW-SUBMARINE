@@ -153,24 +153,6 @@ class E3Guess(Scene):
         self.play(*[FadeOut(m) for m in self.mobjects])
 
 
-def sub_img(width, center):
-    """real Isurus render, nose left, prop right. Returns Group(axis_ref, image); axis_ref spans nose tip to prop hub."""
-    img = ImageMobject(f"{HERE}/img/render_flip.png").scale_to_fit_width(width).move_to(center)
-    cx, cy = img.get_center()[0], img.get_center()[1]
-    ref = Line([cx - width / 2 + width * 0.015, cy, 0], [cx + width / 2 - width * 0.012, cy, 0], stroke_opacity=0)
-    return Group(ref, img)
-
-
-def tophat():
-    return VGroup(RoundedRectangle(width=0.75, height=0.46, corner_radius=0.08, color=WHITE, fill_color=GREY_, fill_opacity=1, stroke_width=2).move_to([3.82, 0, 0]),
-                  Circle(radius=0.11, color=ORANGE_, stroke_width=4).move_to([4.3, 0, 0]))
-
-
-def cone():
-    return VGroup(Polygon([3.45, 0.23, 0], [4.35, 0.02, 0], [4.35, -0.02, 0], [3.45, -0.23, 0], color=WHITE, fill_color=GREY_, fill_opacity=1, stroke_width=2),
-                  VectorizedPoint([4.35, 0, 0]))
-
-
 class E3Tail(Scene):
     def construct(self):
         chapter(self, "Part 5", r"Four seconds from one part")

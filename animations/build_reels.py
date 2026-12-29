@@ -12,7 +12,8 @@ from build import EXPORTS, MUSIC, CREATOR, duration, run
 HERE = Path(__file__).resolve().parent
 REELS = {1: ("R1Foam", "One litre of foam lifts 9 N"), 2: ("R2Added", "13x more water moves sideways"), 3: ("R3Drag", "Half our drag is a guess"),
          4: ("R4Thrust", "148 N of pull from 313 W"), 5: ("R5Turn", "Slower does not turn tighter"), 6: ("R6Tilt", "One degree of hydroplane tilts the sub 7 degrees"),
-         7: ("R7Hull", "The hull out-turns the fins 4x"), 8: ("R8Roll", "The propeller twists the hull")}
+         7: ("R7Hull", "The hull out-turns the fins 4x"), 8: ("R8Roll", "The propeller twists the hull"),
+         9: ("R9Hat", "Sand in the bearings turns the tow hat"), 10: ("R10Props", "Swap the propeller for each event?"), 11: ("R11Guesses", "Four guesses, solved one at a time")}
 OUT = HERE / "out" / "reels"
 
 

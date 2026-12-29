@@ -2,7 +2,7 @@
 import subprocess
 from pathlib import Path
 
-from episodes import SERIES, TEAM, name
+from episodes import MAIN, SERIES, TEAM, name
 
 HERE = Path(__file__).resolve().parent
 V = HERE / "media" / "videos"
@@ -25,6 +25,6 @@ for n, (title, scenes, _, desc) in SERIES.items():
         if c:
             lines.append(f"{ts(t)} {c}")
         t += dur(f"ep{n}", s)
-    text = f"{title} | Isurus, a human-powered submarine ({n} of 8)\n\n{desc}\n\n{TEAM}\n\nChapters\n" + "\n".join(lines) + f"\n\n{OUTRO}\n"
+    text = f"{title} | Isurus, a human-powered submarine ({f'{n} of {MAIN}' if n <= MAIN else f'bonus video {n}'})\n\n{desc}\n\n{TEAM}\n\nChapters\n" + "\n".join(lines) + f"\n\n{OUTRO}\n"
     (HERE / "out" / f"{name(n)} - YouTube description.txt").write_text(text, encoding="utf-8")
     print(name(n), ts(t + dur("sting", f"End{n}")))
