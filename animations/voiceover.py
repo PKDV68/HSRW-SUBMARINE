@@ -66,7 +66,7 @@ def subtitles(path, spoken):
     cues = []
     for at, length, text in spoken:
         parts = []
-        for s in re.split(r"(?<=[.!?])\s+", text):
+        for s in re.split(r"(?<=[^.!?]{7}[.!?])\s+", text):
             parts += textwrap.wrap(s, max(42, len(s) // -(-len(s) // 84) + 8)) if len(s) > 84 else [s]
         t, total = at, sum(map(len, parts))
         for p in parts:
